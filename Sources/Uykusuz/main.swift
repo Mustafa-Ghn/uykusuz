@@ -34,6 +34,11 @@ if let status = VoiceCheckCommand.run(Array(CommandLine.arguments.dropFirst())) 
 if let status = MacSnapshotCommand.run(Array(CommandLine.arguments.dropFirst())) {
     exit(status)
 }
+// The API key and the hotspot password typed in a terminal, hidden: the
+// same keychain items Settings saves.
+if let status = SecretEntryCommand.run(Array(CommandLine.arguments.dropFirst())) {
+    exit(status)
+}
 if let output = ResumeFrozenCommand.run(Array(CommandLine.arguments.dropFirst()), endAfter: ResumeFrozenCommand.endProcess) {
     for line in output.lines { print(line) }
     exit(output.status)

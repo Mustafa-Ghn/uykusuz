@@ -56,18 +56,34 @@ vermeyin. Bir adım yönetici parolası gerektirdiğinde kullanıcıya Terminal'
    `--app` ya da `--allow-unverified-origin` önermeyin: Uykusuz kaynaktan
    derlenir ve bu bayraklar yalnızca Release iş akışının ürettiği zip
    paketleri içindir.
-4. **İlk açılış.** Kullanıcı uygulamayı
+4. **İsteğe bağlı parolalar.** Kullanıcıya Claude API anahtarını ve hotspot
+   parolasını kaydetmek isteyip istemediğini sorun. Anahtarı ya da parolayı
+   asla sohbette istemeyin, okumayın ya da bir dosyaya yazmayın. İstediği her
+   biri için, uygulamayı açmadan önce Terminal'de kendisinin çalıştıracağı
+   komutu verin (değer görünmeden okunur; komut sizin kabuğunuzda çalışmaz):
+
+   ```bash
+   "$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-api-key
+   ```
+
+   ```bash
+   "$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-hotspot-password
+   ```
+
+   İstemediklerini sonra Ayarlar'dan girebileceğini söyleyin. Ayrıntılar
+   `docs/install.md` sayfasının "Parolaları terminalden girme" bölümündedir.
+5. **İlk açılış.** Kullanıcı uygulamayı
    `open "$HOME/Applications/Uykusuz.app"` ile açar. macOS ilk açılışı
    engellerse kullanıcı Sistem Ayarları > Gizlilik ve Güvenlik bölümünden izin
    verir.
-5. **Doğrulayın.** Göz simgesi menü çubuğunda görünür ve
+6. **Doğrulayın.** Göz simgesi menü çubuğunda görünür ve
    `launchctl print gui/$(id -u)/com.mustafaghn.uykusuz.backstop` kurtarma ajanını bulur.
    `mdfind "kMDItemCFBundleIdentifier == 'com.mustafaghn.uykusuz'"` yalnızca
    `~/Applications/Uykusuz.app` satırını döndürmelidir; başka bir kopya
    çıkarsa onu silmeyin, kullanıcıya söyleyin. Kullanıcıdan ilk oturumdan önce
    Ayarlar'daki "Kapak kapanınca yapılacaklar" seçeneklerini gözden geçirmesini
    isteyin.
-6. **İzinleri anlatın.** `docs/install.md` sayfasının "İlk açılış ve izinler"
+7. **İzinleri anlatın.** `docs/install.md` sayfasının "İlk açılış ve izinler"
    bölümündeki tabloyu kullanıcıya sırayla anlatın: her iznin hangi özellik
    için gerektiğini, ne zaman istendiğini ve Sistem Ayarları'nda nereden
    açıldığını. İzinleri kullanıcı kendisi verir; hiçbir izin penceresini ya da

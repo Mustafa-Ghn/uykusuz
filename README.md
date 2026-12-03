@@ -198,7 +198,9 @@ Aşağıdaki istemi kodlama ajanınıza yapıştırın. Ajan Mac'inizi denetler,
 klonlar ve kurulumun neyi değiştireceğini size gösterir. Parola isteyen
 `./scripts/install.sh` komutunu ise size verir: onu Terminal'de siz
 çalıştırırsınız. Sonra ajan kurulumu doğrular ve izinleri sırayla anlatır.
-Ajan hiçbir izin penceresini sizin yerinize onaylamaz. Claude Code'da komutu
+Ajan hiçbir izin penceresini sizin yerinize onaylamaz; API anahtarını ve
+hotspot parolasını da sohbette istemez, size
+[terminal komutlarını](#parolaları-terminalden-girme) verir. Claude Code'da komutu
 istem kutusuna başına `!` koyarak da çalıştırabilirsiniz.
 
 ```text
@@ -208,11 +210,40 @@ Depodaki skills/install-uykusuz/SKILL.md talimatlarını ve docs/install.md sayf
 2. Depoyu klonla; zaten bir çalışma kopyam varsa git pull ile güncelle. GitHub kimlik doğrulaması isterse onu bana bırak.
 3. Kurulumun ekleyeceği dosyaları ve /etc/sudoers.d/uykusuz kuralındaki dört pmset komutunu bana göster. Bu kuralı hesabımla çalışan her programın kullanabileceğini söyle.
 4. sudo'yu kendin çalıştırma ve hiçbir yere parola girme. Benden çalışma kopyasının kökünde ./scripts/install.sh komutunu çalıştırmamı iste ve bittiğini söylememi bekle.
-5. open "$HOME/Applications/Uykusuz.app" ile uygulamayı aç.
-6. Doğrula: mdfind "kMDItemCFBundleIdentifier == 'com.mustafaghn.uykusuz'" yalnızca ~/Applications/Uykusuz.app satırını döndürmeli ve launchctl print gui/$(id -u)/com.mustafaghn.uykusuz.backstop kurtarma ajanını bulmalı. Başka bir kopya çıkarsa silme, bana söyle.
-7. README'nin "Gerekli izinler" bölümündeki izinleri sırayla anlat: hangi özellik için gerektiğini ve Sistem Ayarları'nda nereden açılacağını söyle. Hiçbir izin penceresini benim yerime onaylama.
-8. İlk oturumdan önce Ayarlar'daki "Kapak kapanınca yapılacaklar" seçeneklerini gözden geçirmemi iste.
+5. Claude API anahtarını ve hotspot parolasını kaydetmek isteyip istemediğimi sor. Anahtarı ya da parolayı sohbette isteme. İstediklerim için README'nin "Parolaları terminalden girme" bölümündeki komutları ver; onları uygulamayı açmadan önce ben terminalde çalıştırırım ve yazdıklarım görünmez. İstemediklerimi sonra Ayarlar'dan girebileceğimi söyle.
+6. open "$HOME/Applications/Uykusuz.app" ile uygulamayı aç.
+7. Doğrula: mdfind "kMDItemCFBundleIdentifier == 'com.mustafaghn.uykusuz'" yalnızca ~/Applications/Uykusuz.app satırını döndürmeli ve launchctl print gui/$(id -u)/com.mustafaghn.uykusuz.backstop kurtarma ajanını bulmalı. Başka bir kopya çıkarsa silme, bana söyle.
+8. README'nin "Gerekli izinler" bölümündeki izinleri sırayla anlat: hangi özellik için gerektiğini ve Sistem Ayarları'nda nereden açılacağını söyle. Hiçbir izin penceresini benim yerime onaylama.
+9. İlk oturumdan önce Ayarlar'daki "Kapak kapanınca yapılacaklar" seçeneklerini gözden geçirmemi iste.
 ```
+
+### Parolaları terminalden girme
+
+Claude API anahtarı ([Sen yokken özeti](#sen-yokken-özeti), [Defter](#defter)
+ve iPhone'a giden mesajlar için) ve hotspot parolası ([hotspot'a
+geçiş](#ek-özellikler) için) isteğe bağlıdır. İkisini de Ayarlar'dan
+girebilirsiniz: anahtarı **Sen yokken özeti** bölümündeki **Claude API
+anahtarı** alanına, parolayı **Ağ yedekleme** bölümünde hotspot ağ adının altına. Daha hızlısı,
+kurulumdan hemen sonra terminalden girmektir. Hangisini istiyorsanız onun
+komutunu çalıştırın:
+
+```bash
+"$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-api-key
+```
+
+```bash
+"$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-hotspot-password
+```
+
+Komut değeri siz yazarken ekrana getirmez; değer komut satırına, kabuk
+geçmişine ve günlüğe girmez. Uykusuz onu Ayarlar'ın kullandığı Anahtar
+Zinciri kaydına yazar. Hotspot parolası iki kez sorulur. Hotspot ağ adı daha
+önce girilmemişse komut önce adı sorar; Uykusuz açıkken ad buradan
+kaydedilemez, bu yüzden komutu uygulamayı açmadan önce çalıştırın ya da adı
+Ayarlar'a girin. Komut yalnızca gerçek bir terminal penceresinde çalışır: bir
+kodlama ajanının kabuğunda değeri okumaz, ajan da anahtarınızı ya da
+parolanızı görmez. Her yeniden kurulumdan sonra hotspot parolası yeniden
+girilir; aynı komutu yeniden çalıştırmanız yeter.
 
 ### Gerekli izinler
 
@@ -230,7 +261,8 @@ istenmez ve Uykusuz'un geri kalanı izinsiz çalışır.
 
 Her yeniden kurulum ya da güncelleme uygulamayı yeniden imzalar. Bu yüzden
 Ekran ve Sistem Sesi Kaydı izni ilk kullanımda yeniden istenir ve kayıtlı
-hotspot parolası Ayarlar'da yeniden girilir. Claude Code hook'ları uygulama
+hotspot parolası Ayarlar'da ya da [terminalden](#parolaları-terminalden-girme)
+yeniden girilir. Claude Code hook'ları uygulama
 açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan oturumlarda
 geçerlidir. Kurtarma ajanı Sistem Ayarları > Genel > Giriş Öğeleri ve
 Uzantılar'da Uykusuz adıyla görünür; orada kapatılırsa kurtarma ajanı çalışmaz.

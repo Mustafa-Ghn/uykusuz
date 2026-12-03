@@ -96,6 +96,9 @@ Root olarak çalışan başka bir şey yoktur.
 - **Hotspot parolası:** Giriş Anahtar Zinciri'nde tek bir kayıt olarak
   saklanır (servis `uykusuz-hotspot`). Hiçbir zaman günlüğe yazılmaz ve komut
   satırına geçirilmez. Uygulama başka Anahtar Zinciri kayıtlarını okumaz.
+  `--set-hotspot-password` ve `--set-api-key` (0.22.0) değeri yankısız olarak
+  yalnızca `/dev/tty`'den okur; terminali olmayan bir süreçte hiçbir şey
+  kaydetmez.
   Telefonun kendisinin verdiği parola (0.17.0) yalnızca o katılma için
   bellekte tutulur; kaydedilmez ve günlüğe yazılmaz.
 - **Konum izni:** Yalnızca macOS'un Wi-Fi adlarını gösterebilmesi için

@@ -71,9 +71,34 @@ uygulamayı yeniden açmayı önerince kabul edersiniz. macOS bu izni uygulaman�
 imzasına bağlar ve `install.sh` her kurulumda yeni bir ad-hoc imza verir; bu
 yüzden Uykusuz yeni bir kurulumun ilk açılışında kendi eski izin kaydını siler
 ve izin ilk kullanımda yeniden istenir. Aynı nedenle giriş anahtar zincirindeki
-hotspot parolası okunamaz olur ve Ayarlar'da yeniden girilir. Claude Code
+hotspot parolası okunamaz olur ve Ayarlar'da ya da aşağıdaki
+`--set-hotspot-password` komutuyla yeniden girilir. Claude Code
 hook'ları uygulama açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan
 Claude Code oturumlarında geçerlidir.
+
+## Parolaları terminalden girme
+
+Claude API anahtarı ve hotspot parolası isteğe bağlıdır ve Ayarlar'dan
+girilebilir. Terminalden girmek için kurulumdan sonra, uygulamayı açmadan önce:
+
+```bash
+"$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-api-key
+```
+
+```bash
+"$HOME/Applications/Uykusuz.app/Contents/MacOS/Uykusuz" --set-hotspot-password
+```
+
+Değer `readpassphrase` ile, ekrana yansıtılmadan, yalnızca denetleyen
+terminalden (`/dev/tty`) okunur. Komut satırı argümanı, boru ya da standart
+girdi kabul edilmez; terminali olmayan bir süreçte (bir betik ya da bir
+kodlama ajanının kabuğu) komut hiçbir şey kaydetmeden çıkar. Değeri
+uygulamanın kendi programı yazdığı için kayıt, Ayarlar'ın yazdığı kayıtla
+aynıdır (servis `uykusuz-anthropic` ya da `uykusuz-hotspot`) ve uygulama onu
+Anahtar Zinciri istemi olmadan okur. Hotspot parolası iki kez sorulur ve ağ
+adının hesabına yazılır. Ad girilmemişse komut adı da sorar ve
+`config.json`'a yazar; Uykusuz açıksa kendi ayar kopyası bu adın üstüne
+yazacağı için komut adı kaydetmez ve Ayarlar'ı önerir.
 
 ## Neler kurulur
 

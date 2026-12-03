@@ -4,6 +4,13 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.22.0 — 2026-12-03
+
+### Eklenenler
+
+- **Parolaları terminalden gizlice girme.** `Uykusuz --set-api-key` Claude API anahtarını, `Uykusuz --set-hotspot-password` hotspot parolasını sorar; yazdıklarınız ekranda görünmez, komut satırına ve günlüğe girmez ve Ayarlar'ın kullandığı Anahtar Zinciri kaydına yazılır. Hotspot ağ adı girilmemişse komut onu da sorar. Komut yalnızca gerçek bir terminal penceresinde çalışır, bu yüzden bir kodlama ajanı anahtarı ya da parolayı göremez.
+- **README'de kurulumu ajana yaptırma.** Kodlama ajanına yapıştırılacak bir istem, gereken izinlerin tablosu ve kurulumdan ilk kullanıma giden bir çizim eklendi. Ajan parolaları sohbette istemez, terminal komutlarını size verir.
+
 ## 0.21.0 — 2026-12-03
 
 ### Eklenenler

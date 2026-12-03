@@ -34,6 +34,10 @@ HTTPS isteği gönderilir. İstekte oturum başlıkları, araç sayıları,
 düzenlenen dosyaların adları, Claude'un komut açıklamaları ve son mesajlarının
 sonu bulunur; dosya içerikleri, komut satırları ve komut çıktıları bulunmaz.
 Anahtar giriş Anahtar Zinciri'nde tutulur; config.json'a ve günlüğe yazılmaz.
+Anahtar ve hotspot parolası terminalden de girilebilir (`Uykusuz
+--set-api-key`, `--set-hotspot-password`, 0.22.0): değer yankısız olarak
+yalnızca denetleyen terminalden okunur, argüman ya da standart girdi kabul
+edilmez ve kaydı Ayarlar'la aynı uygulama programı yazar.
 Anahtar kayıtlı değilse özet ve mesaj yerelde yazılır ve hiçbir istek
 yapılmaz. iMessage'ı Uykusuz değil Mac'teki Mesajlar uygulaması gönderir
 (aşağıdaki "iPhone'a iMessage").
