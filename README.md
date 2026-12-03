@@ -131,8 +131,20 @@ Claude çalışırken bunu kendiliğinden de yapar.
 
 ## Kurulum
 
-Uykusuz kaynak koddan derlenerek kurulur. Depoyu klonlayın, kurulum betiğini
-çalıştırın ve uygulamayı açın:
+Uykusuz kaynak koddan derlenerek kurulur. İki yol var: komutları Terminal'de
+kendiniz çalıştırırsınız ya da kurulumu bir kodlama ajanına (Claude Code, Codex
+ya da başka bir ajan) yaptırırsınız. İki yolda da yönetici parolasını yalnızca
+siz girersiniz. Kurulumdan sonra macOS, bazı özellikler ilk kez
+kullanıldığında izin ister; hangisinin neden istendiği
+[Gerekli izinler](#gerekli-izinler) bölümündedir.
+
+<p align="center">
+  <img src="docs/assets/install-permissions.svg" alt="Kurulumdan ilk kullanıma üç adım: Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz; Aç, open komutundan sonra göz menü çubuğunda görünür; İzin ver, bir özellik ilk kullanılınca macOS izin ister, kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği dört izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken sorulur; Konum, hotspot'un Wi-Fi ağ adını okumak için, hotspot kaydedilince sorulur; Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için, ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için, ilk mesajda sorulur. Her kartta Sistem Ayarları'ndaki yeri yazar. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir." width="880">
+</p>
+
+### Terminalden
+
+Depoyu klonlayın, kurulum betiğini çalıştırın ve uygulamayı açın:
 
 ```bash
 git clone https://github.com/Mustafa-Ghn/uykusuz.git && cd uykusuz && ./scripts/install.sh
@@ -179,6 +191,49 @@ kurmadan önce kuralı gözden geçirin.
 yükseltmelerin onları nasıl değiştirdiğini açıklar.
 
 </details>
+
+### Ajana kurdurma
+
+Aşağıdaki istemi kodlama ajanınıza yapıştırın. Ajan Mac'inizi denetler, depoyu
+klonlar ve kurulumun neyi değiştireceğini size gösterir. Parola isteyen
+`./scripts/install.sh` komutunu ise size verir: onu Terminal'de siz
+çalıştırırsınız. Sonra ajan kurulumu doğrular ve izinleri sırayla anlatır.
+Ajan hiçbir izin penceresini sizin yerinize onaylamaz. Claude Code'da komutu
+istem kutusuna başına `!` koyarak da çalıştırabilirsiniz.
+
+```text
+Uykusuz'u bu Mac'e kur: https://github.com/Mustafa-Ghn/uykusuz
+Depodaki skills/install-uykusuz/SKILL.md talimatlarını ve docs/install.md sayfasını izle. Kısaca:
+1. Gereksinimleri denetle: sw_vers -productVersion (26 ya da üstü), sysctl -n hw.optional.arm64 (1), swift --version (6.2 ya da üstü). Biri eksikse dur ve bana söyle.
+2. Depoyu klonla; zaten bir çalışma kopyam varsa git pull ile güncelle. GitHub kimlik doğrulaması isterse onu bana bırak.
+3. Kurulumun ekleyeceği dosyaları ve /etc/sudoers.d/uykusuz kuralındaki dört pmset komutunu bana göster. Bu kuralı hesabımla çalışan her programın kullanabileceğini söyle.
+4. sudo'yu kendin çalıştırma ve hiçbir yere parola girme. Benden çalışma kopyasının kökünde ./scripts/install.sh komutunu çalıştırmamı iste ve bittiğini söylememi bekle.
+5. open "$HOME/Applications/Uykusuz.app" ile uygulamayı aç.
+6. Doğrula: mdfind "kMDItemCFBundleIdentifier == 'com.mustafaghn.uykusuz'" yalnızca ~/Applications/Uykusuz.app satırını döndürmeli ve launchctl print gui/$(id -u)/com.mustafaghn.uykusuz.backstop kurtarma ajanını bulmalı. Başka bir kopya çıkarsa silme, bana söyle.
+7. README'nin "Gerekli izinler" bölümündeki izinleri sırayla anlat: hangi özellik için gerektiğini ve Sistem Ayarları'nda nereden açılacağını söyle. Hiçbir izin penceresini benim yerime onaylama.
+8. İlk oturumdan önce Ayarlar'daki "Kapak kapanınca yapılacaklar" seçeneklerini gözden geçirmemi iste.
+```
+
+### Gerekli izinler
+
+Kurulum yalnızca yönetici parolasını ister. Diğer izinleri macOS, ilgili
+özellik ilk kez kullanıldığında sorar; o özelliği kullanmıyorsanız izin hiç
+istenmez ve Uykusuz'un geri kalanı izinsiz çalışır.
+
+| İzin | Ne için | Ne zaman istenir | Sonradan nereden değişir |
+| --- | --- | --- | --- |
+| Yönetici parolası | Uyku ve Düşük Güç Modu ayarları için sudoers kuralı | Kurulumda, bir kez | `./scripts/uninstall.sh` kuralı kaldırır |
+| Bildirimler | Oturum uyarıları ve "5 dakika kaldı" hatırlatması | İlk oturum başlarken | Sistem Ayarları > Bildirimler > Uykusuz |
+| Konum | Hotspot'un Wi-Fi ağ adını okumak; konumunuz hiçbir zaman istenmez | Hotspot kaydedilince ya da hotspot ayarlıyken oturum başlarken | Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri |
+| Ekran ve Sistem Sesi Kaydı | [Seçilen alanı dinleme](#seçilen-alanı-dinleme) ve okunan kelimenin ekranda işaretlenmesi | ⌃⌥S'ye ilk basışta; macOS sormaz, Sistem Ayarları açılır ve Uykusuz'u siz açarsınız | Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı |
+| Otomasyon (Mesajlar) | [Claude sizi beklerken iPhone'a haber](#claude-sizi-beklerken-iphonea-haber) | İlk iMessage gönderiminde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
+
+Her yeniden kurulum ya da güncelleme uygulamayı yeniden imzalar. Bu yüzden
+Ekran ve Sistem Sesi Kaydı izni ilk kullanımda yeniden istenir ve kayıtlı
+hotspot parolası Ayarlar'da yeniden girilir. Claude Code hook'ları uygulama
+açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan oturumlarda
+geçerlidir. Kurtarma ajanı Sistem Ayarları > Genel > Giriş Öğeleri ve
+Uzantılar'da Uykusuz adıyla görünür; orada kapatılırsa kurtarma ajanı çalışmaz.
 
 ## Güncelleme
 

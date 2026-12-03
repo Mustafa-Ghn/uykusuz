@@ -62,8 +62,19 @@ vermeyin. Bir adım yönetici parolası gerektirdiğinde kullanıcıya Terminal'
    verir.
 5. **Doğrulayın.** Göz simgesi menü çubuğunda görünür ve
    `launchctl print gui/$(id -u)/com.mustafaghn.uykusuz.backstop` kurtarma ajanını bulur.
-   Kullanıcıdan ilk oturumdan önce Ayarlar'daki "Kapak kapanınca yapılacaklar"
-   seçeneklerini gözden geçirmesini isteyin.
+   `mdfind "kMDItemCFBundleIdentifier == 'com.mustafaghn.uykusuz'"` yalnızca
+   `~/Applications/Uykusuz.app` satırını döndürmelidir; başka bir kopya
+   çıkarsa onu silmeyin, kullanıcıya söyleyin. Kullanıcıdan ilk oturumdan önce
+   Ayarlar'daki "Kapak kapanınca yapılacaklar" seçeneklerini gözden geçirmesini
+   isteyin.
+6. **İzinleri anlatın.** `docs/install.md` sayfasının "İlk açılış ve izinler"
+   bölümündeki tabloyu kullanıcıya sırayla anlatın: her iznin hangi özellik
+   için gerektiğini, ne zaman istendiğini ve Sistem Ayarları'nda nereden
+   açıldığını. İzinleri kullanıcı kendisi verir; hiçbir izin penceresini ya da
+   Sistem Ayarları anahtarını onun yerine onaylamayın ve `tccutil` ile izin
+   kaydını değiştirmeyin. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı
+   izninin yeniden isteneceğini ve hotspot parolasının yeniden girileceğini
+   söyleyin.
 
 Yükseltme aynı adımlardır: çalışma kopyasında `git pull`, ardından kullanıcının
 çalıştıracağı `./scripts/install.sh`. Kurulum betiği çalışan uygulamadan

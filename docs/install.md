@@ -46,6 +46,35 @@ derlemeden sonra `build-app.sh` bulduğu bu dosyaları listeler ve tam olarak
 bu dosyaları silen `sudo rm` komutunu yazdırır; Command Line Tools ya da
 Xcode'u yeniden kurmak da onları kaldırır.
 
+## İlk açılış ve izinler
+
+Kurulum betiği uygulamayı başlatmaz; kurulumdan sonra açın:
+
+```bash
+open "$HOME/Applications/Uykusuz.app"
+```
+
+Göz menü çubuğunda görünür. Yönetici parolası yalnızca kurulumda istenir.
+Diğer izinleri macOS, ilgili özellik ilk kez kullanıldığında sorar ve
+kullanmadığınız bir özelliğin izni hiç istenmez:
+
+| İzin | Ne için | Ne zaman istenir | Sonradan nereden değişir |
+| --- | --- | --- | --- |
+| Bildirimler | Oturum uyarıları ve "5 dakika kaldı" hatırlatması | İlk oturum başlarken | Sistem Ayarları > Bildirimler > Uykusuz |
+| Konum | Hotspot'un Wi-Fi ağ adını okumak; konumunuz hiçbir zaman istenmez | Hotspot kaydedilince ya da hotspot ayarlıyken oturum başlarken | Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri |
+| Ekran ve Sistem Sesi Kaydı | Seçilen alanı dinleme ve okunan kelimenin ekranda işaretlenmesi | ⌃⌥S'ye ilk basışta | Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı |
+| Otomasyon (Mesajlar) | Claude sizi beklerken iPhone'a iMessage | İlk gönderimde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
+
+macOS 26 ekran kaydı için iletişim kutusu göstermez: Uykusuz Sistem
+Ayarları'nın ilgili bölümünü açar, Uykusuz'u orada siz açarsınız ve macOS
+uygulamayı yeniden açmayı önerince kabul edersiniz. macOS bu izni uygulamanın
+imzasına bağlar ve `install.sh` her kurulumda yeni bir ad-hoc imza verir; bu
+yüzden Uykusuz yeni bir kurulumun ilk açılışında kendi eski izin kaydını siler
+ve izin ilk kullanımda yeniden istenir. Aynı nedenle giriş anahtar zincirindeki
+hotspot parolası okunamaz olur ve Ayarlar'da yeniden girilir. Claude Code
+hook'ları uygulama açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan
+Claude Code oturumlarında geçerlidir.
+
 ## Neler kurulur
 
 | Konum | Amaç |

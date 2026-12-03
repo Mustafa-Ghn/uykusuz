@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" role="img" aria-labelledby="ip-title ip-desc">
+  <title id="ip-title">Kurulumdan ilk kullanıma Uykusuz ve izinleri</title>
+  <desc id="ip-desc">Sadeleştirilmiş bir çizim. Üstte üç adım: 1 Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz. 2 Aç, open "$HOME/Applications/Uykusuz.app" komutundan sonra göz menü çubuğunda görünür. 3 İzin ver, bir özellik ilk kullanılınca macOS izin ister; kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği dört izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken macOS sorar, yeri Sistem Ayarları > Bildirimler. Konum, hotspot'un Wi-Fi ağ adını okumak için, konum istenmez; hotspot kaydedilince macOS sorar, yeri Gizlilik ve Güvenlik > Konum Servisleri. Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için; ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; yeri Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı. Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için; ilk mesajda macOS sorar; yeri Gizlilik ve Güvenlik > Otomasyon. En altta: yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir.</desc>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .bg { fill: #F3F2EF; }
+    .panel { fill: #FAF9F6; stroke: #DBD9D4; stroke-width: 1.5; }
+    .chip { fill: #F0EEE9; stroke: #DBD9D4; stroke-width: 1.2; }
+    .sep { stroke: #DBD9D4; stroke-width: 1.5; }
+    .t { fill: #292D30; }
+    .m { fill: #5F6467; }
+    .a { fill: #536D78; }
+    .badge { fill: #536D78; }
+    .badge-t { fill: #FFFFFF; }
+    .ln { fill: none; stroke: #536D78; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .ic { fill: none; stroke: #292D30; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .mark-line { fill: none; stroke: #292D30; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .mark-fill { fill: #292D30; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #242628; }
+      .panel { fill: #303336; stroke: #3E4145; }
+      .chip { fill: #3A3D41; stroke: #4A4D51; }
+      .sep { stroke: #3E4145; }
+      .t { fill: #E6E3DD; }
+      .m { fill: #B5B7B8; }
+      .a { fill: #A6BBC3; }
+      .badge { fill: #A6BBC3; }
+      .badge-t { fill: #242628; }
+      .ln { stroke: #A6BBC3; }
+      .ic { stroke: #E6E3DD; }
+      .mark-line { stroke: #E6E3DD; }
+      .mark-fill { fill: #E6E3DD; }
+    }
+  </style>
+  <defs>
+    <!-- EyeMarkGeometry on its 24-unit grid, monochrome, as in lid-actions.svg. -->
+    <g id="ip-mark-open">
+      <path class="mark-line" d="M1.5 12 C7 4.5 17 4.5 22.5 12 C17 19.5 7 19.5 1.5 12 Z"/>
+      <path class="mark-fill" d="M15.3953 9.8853 A4 4 0 1 1 14.1147 8.6047 A1.4 1.4 0 1 0 15.3953 9.8853 Z"/>
+      <path class="mark-line" d="M4.5499 6.1977 L3.1442 3.8341 M8.2636 4.6218 L7.5468 1.9668 M12 4.125 L12 1.375 M15.7364 4.6218 L16.4532 1.9668 M19.4501 6.1977 L20.8558 3.8341"/>
+    </g>
+    <marker id="ip-arrow" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="11" refY="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="a" d="M2 2 L12 7 L2 12 Z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="640" rx="24"/>
+
+  <!-- Header -->
+  <g transform="translate(32 20) scale(1.6667)">
+    <use href="#ip-mark-open"/>
+  </g>
+  <text class="t" x="88" y="50" font-size="26" font-weight="700">Kurulumdan ilk kullanıma</text>
+
+  <!-- Row 1: three steps -->
+  <g>
+    <rect class="panel" x="32" y="80" width="320" height="160" rx="16"/>
+    <circle class="badge" cx="66" cy="112" r="14"/>
+    <text class="badge-t" x="66" y="118" font-size="16" font-weight="700" text-anchor="middle">1</text>
+    <text class="t" x="90" y="119" font-size="19" font-weight="700">Kur</text>
+    <rect class="chip" x="52" y="138" width="280" height="36" rx="8"/>
+    <text class="t mono" x="66" y="161" font-size="15">./scripts/install.sh</text>
+    <text class="t" x="52" y="200" font-size="15">Yönetici parolasını bir kez</text>
+    <text class="t" x="52" y="222" font-size="15">siz girersiniz.</text>
+  </g>
+
+  <path class="ln" d="M358 160 H384" marker-end="url(#ip-arrow)"/>
+
+  <g>
+    <rect class="panel" x="390" y="80" width="320" height="160" rx="16"/>
+    <circle class="badge" cx="424" cy="112" r="14"/>
+    <text class="badge-t" x="424" y="118" font-size="16" font-weight="700" text-anchor="middle">2</text>
+    <text class="t" x="448" y="119" font-size="19" font-weight="700">Aç</text>
+    <rect class="chip" x="410" y="138" width="280" height="36" rx="8"/>
+    <text class="t mono" x="420" y="161" font-size="11.5">open "$HOME/Applications/Uykusuz.app"</text>
+    <rect class="chip" x="410" y="186" width="280" height="40" rx="8"/>
+    <text class="t" x="424" y="211" font-size="15">Göz menü çubuğunda görünür</text>
+    <g transform="translate(656 194)">
+      <use href="#ip-mark-open"/>
+    </g>
+  </g>
+
+  <path class="ln" d="M716 160 H742" marker-end="url(#ip-arrow)"/>
+
+  <g>
+    <rect class="panel" x="748" y="80" width="320" height="160" rx="16"/>
+    <circle class="badge" cx="782" cy="112" r="14"/>
+    <text class="badge-t" x="782" y="118" font-size="16" font-weight="700" text-anchor="middle">3</text>
+    <text class="t" x="806" y="119" font-size="19" font-weight="700">İzin ver</text>
+    <text class="t" x="768" y="156" font-size="15">Bir özellik ilk kullanılınca</text>
+    <text class="t" x="768" y="178" font-size="15">macOS izin ister.</text>
+    <text class="m" x="768" y="206" font-size="15">Kullanmadığınız özelliğin</text>
+    <text class="m" x="768" y="228" font-size="15">izni hiç istenmez.</text>
+  </g>
+
+  <!-- Row 2: the permissions macOS may ask for -->
+  <text class="t" x="32" y="282" font-size="19" font-weight="700">macOS'in isteyebileceği izinler</text>
+
+  <!-- Bildirimler -->
+  <g>
+    <rect class="panel" x="32" y="300" width="244" height="284" rx="16"/>
+    <g transform="translate(52 316)">
+      <path class="ic" d="M6 17 V11 A6 6 0 0 1 18 11 V17 L19.5 19 H4.5 Z M10 21.5 H14"/>
+    </g>
+    <text class="t" x="86" y="335" font-size="17" font-weight="700">Bildirimler</text>
+    <path class="sep" d="M52 372 H256"/>
+    <text class="m" x="52" y="396" font-size="13">Ne için</text>
+    <text class="t" x="52" y="418" font-size="15">Oturum uyarıları ve</text>
+    <text class="t" x="52" y="438" font-size="15">"5 dakika kaldı" hatırlatması</text>
+    <text class="m" x="52" y="466" font-size="13">Ne zaman</text>
+    <text class="t" x="52" y="488" font-size="15">İlk oturum başlarken;</text>
+    <text class="t" x="52" y="508" font-size="15">macOS sorar</text>
+    <rect class="chip" x="52" y="524" width="204" height="44" rx="8"/>
+    <text class="m" x="62" y="542" font-size="12">Sistem Ayarları</text>
+    <text class="t" x="62" y="560" font-size="13">Bildirimler</text>
+  </g>
+
+  <!-- Konum -->
+  <g>
+    <rect class="panel" x="296" y="300" width="244" height="284" rx="16"/>
+    <g transform="translate(316 316)">
+      <path class="ic" d="M20 4 L4 11 L11 13 L13 20 Z"/>
+    </g>
+    <text class="t" x="350" y="335" font-size="17" font-weight="700">Konum</text>
+    <path class="sep" d="M316 372 H520"/>
+    <text class="m" x="316" y="396" font-size="13">Ne için</text>
+    <text class="t" x="316" y="418" font-size="15">Hotspot'un Wi-Fi ağ adını</text>
+    <text class="t" x="316" y="438" font-size="15">okumak; konum istenmez</text>
+    <text class="m" x="316" y="466" font-size="13">Ne zaman</text>
+    <text class="t" x="316" y="488" font-size="15">Hotspot kaydedilince;</text>
+    <text class="t" x="316" y="508" font-size="15">macOS sorar</text>
+    <rect class="chip" x="316" y="524" width="204" height="44" rx="8"/>
+    <text class="m" x="326" y="542" font-size="12">Gizlilik ve Güvenlik</text>
+    <text class="t" x="326" y="560" font-size="13">Konum Servisleri</text>
+  </g>
+
+  <!-- Ekran ve Sistem Sesi Kaydı -->
+  <g>
+    <rect class="panel" x="560" y="300" width="244" height="284" rx="16"/>
+    <g transform="translate(580 316)">
+      <rect class="ic" x="2.5" y="4" width="19" height="13" rx="2"/>
+      <path class="ic" d="M8 21 H16 M12 17 V21"/>
+    </g>
+    <text class="t" x="614" y="335" font-size="17" font-weight="700">Ekran ve Sistem</text>
+    <text class="t" x="614" y="357" font-size="17" font-weight="700">Sesi Kaydı</text>
+    <path class="sep" d="M580 372 H784"/>
+    <text class="m" x="580" y="396" font-size="13">Ne için</text>
+    <text class="t" x="580" y="418" font-size="15">Ekrandaki yazıyı okumak</text>
+    <text class="t" x="580" y="438" font-size="15">ve işaretlemek</text>
+    <text class="m" x="580" y="466" font-size="13">Ne zaman</text>
+    <text class="t" x="580" y="488" font-size="15">⌃⌥S'ye ilk basışta; Sistem</text>
+    <text class="t" x="580" y="508" font-size="15">Ayarları açılır, siz açarsınız</text>
+    <rect class="chip" x="580" y="524" width="204" height="44" rx="8"/>
+    <text class="m" x="590" y="542" font-size="12">Gizlilik ve Güvenlik</text>
+    <text class="t" x="590" y="560" font-size="13">Ekran ve Sistem Sesi Kaydı</text>
+  </g>
+
+  <!-- Otomasyon -->
+  <g>
+    <rect class="panel" x="824" y="300" width="244" height="284" rx="16"/>
+    <g transform="translate(844 316)">
+      <path class="ic" d="M5 4.5 H19 A2 2 0 0 1 21 6.5 V14.5 A2 2 0 0 1 19 16.5 H11 L6 20.5 V16.5 H5 A2 2 0 0 1 3 14.5 V6.5 A2 2 0 0 1 5 4.5 Z"/>
+    </g>
+    <text class="t" x="878" y="335" font-size="17" font-weight="700">Otomasyon</text>
+    <text class="m" x="878" y="357" font-size="15">Mesajlar</text>
+    <path class="sep" d="M844 372 H1048"/>
+    <text class="m" x="844" y="396" font-size="13">Ne için</text>
+    <text class="t" x="844" y="418" font-size="15">iPhone'a iMessage ile</text>
+    <text class="t" x="844" y="438" font-size="15">haber vermek</text>
+    <text class="m" x="844" y="466" font-size="13">Ne zaman</text>
+    <text class="t" x="844" y="488" font-size="15">İlk mesajda;</text>
+    <text class="t" x="844" y="508" font-size="15">macOS sorar</text>
+    <rect class="chip" x="844" y="524" width="204" height="44" rx="8"/>
+    <text class="m" x="854" y="542" font-size="12">Gizlilik ve Güvenlik</text>
+    <text class="t" x="854" y="560" font-size="13">Otomasyon</text>
+  </g>
+
+  <text class="m" x="32" y="616" font-size="15">Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir. Sadeleştirilmiş çizim.</text>
+</svg>
