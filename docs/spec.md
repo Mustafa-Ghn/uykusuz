@@ -384,8 +384,7 @@ Freeze scope rules:
 - Built-in protected set (`FreezePlanner.builtInProtected`, checked through
   `isBuiltInProtected`): editors and agent hosts (VS Code and Insiders,
   VSCodium, Cursor, Windsurf, Zed, Antigravity and Antigravity IDE, Android
-  Studio, Sublime Text, Nova, Claude, ChatGPT/Codex, DeepSeek Harness,
-  Conductor, T3 Code),
+  Studio, Sublime Text, Nova, Claude, ChatGPT/Codex, Conductor, T3 Code),
   every JetBrains IDE by the `com.jetbrains.` prefix
   (`builtInProtectedPrefixes`), terminals (Warp, Ghostty, iTerm, Alacritty,
   kitty, WezTerm, Tabby, Hyper), browsers (Arc, Chrome, Chromium, Edge, Brave,
@@ -535,8 +534,7 @@ last held while it was on was the battery or thermal floor, not the lid.
 
 - Agent list (bundle ids, default: T3 Code, Conductor, Terminal, iTerm,
   Ghostty, Warp, Chrome, Chromium, Arc, Docker Desktop, VS Code, Cursor, Zed,
-  Antigravity, Claude, ChatGPT/Codex, DeepSeek Harness, Tailscale, LM Studio,
-  Ollama). Editable.
+  Antigravity, Claude, ChatGPT/Codex, Tailscale, LM Studio, Ollama). Editable.
 - Built-in protection (section 4): the same editors, agent hosts, terminals,
   browsers, VPN and local model runtimes, plus password managers, local
   databases and OrbStack, are protected from the automatic lid-close scope

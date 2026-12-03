@@ -304,7 +304,9 @@ struct SettingsView: View {
     /// Same planner as the lid-close action, over the apps running now.
     private func refreshWouldFreeze() {
         let selfId = Bundle.main.bundleIdentifier ?? Paths.bundleIdentifier
-        wouldFreeze = FreezePlanner.automaticCandidates(config: manager.config, apps: Freezer.runningApps(), selfBundleId: selfId).map(\.name)
+        let apps = Freezer.runningApps()
+        let busy = FreezePlanner.busyAgentApps(apps: apps, processes: Freezer.processSnapshot(), workingHosts: DeepSeekActivity.workingHosts.withLock { $0 })
+        wouldFreeze = FreezePlanner.automaticCandidates(config: manager.config, apps: apps, selfBundleId: selfId, busyAgentApps: busy).map(\.name)
     }
 
     private var powerSection: some View {

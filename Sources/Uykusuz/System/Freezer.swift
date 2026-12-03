@@ -108,7 +108,6 @@ enum FreezePlanner {
         "com.panic.Nova",                   // Nova (cask nova)
         "com.anthropic.claudefordesktop",   // Claude (installed)
         "com.openai.codex",                 // ChatGPT (hosts Codex and computer use; installed)
-        "com.deepseek.dsh",                 // DeepSeek Harness (installed)
         "com.conductor.app",                // Conductor (installed)
         "com.t3tools.t3code",               // T3 Code (Nightly; installed)
         "com.t3tools.t3code.reasoning",     // T3 Code (Reasoning; installed)
@@ -199,6 +198,24 @@ enum FreezePlanner {
     /// The helper prefixes of `meetingApps` follow.
     static let builtInProtectedPrefixes: [String] = ["com.jetbrains."] + meetingAppPrefixes
 
+    /// Agent apps protected only while they work: nothing reaches a task in
+    /// them while the lid is closed, so an idle one is frozen with the rest
+    /// and one with a task under way is left alone until the lid opens.
+    /// `busyAgentApps` says which are at work (`Freezer.busyAgentApps`).
+    static let frozenWhileIdle: Set<String> = [DeepSeekActivity.bundleID]
+
+    /// The apps of `frozenWhileIdle` with a working agent host in their
+    /// process tree.
+    static func busyAgentApps(apps: [RunningApp], processes: [ProcessEntry], workingHosts: Set<Int32>) -> Set<String> {
+        guard !workingHosts.isEmpty else { return [] }
+        var out: Set<String> = []
+        for app in apps {
+            guard let id = app.bundleId, frozenWhileIdle.contains(id) else { continue }
+            if !workingHosts.isDisjoint(with: tree(root: app.pid, in: processes)) { out.insert(id) }
+        }
+        return out
+    }
+
     static func isBuiltInProtected(_ bundleId: String) -> Bool {
         builtInProtected.contains(bundleId) || builtInProtectedPrefixes.contains { bundleId.hasPrefix($0) }
     }
@@ -210,7 +227,12 @@ enum FreezePlanner {
     /// anything already on the explicit freeze list. Empty when the toggle
     /// is off. Accessory (menu-bar) apps are never picked up; put them on
     /// the freeze list by hand.
-    static func automaticCandidates(config: Config, apps: [RunningApp], selfBundleId: String = Paths.bundleIdentifier) -> [RunningApp] {
+    static func automaticCandidates(
+        config: Config,
+        apps: [RunningApp],
+        selfBundleId: String = Paths.bundleIdentifier,
+        busyAgentApps: Set<String> = []
+    ) -> [RunningApp] {
         guard config.freezeAllApps else { return [] }
         let explicit = Set(config.freezeList)
         var seen: Set<String> = []
@@ -218,6 +240,7 @@ enum FreezePlanner {
         for app in apps where app.activationPolicy == .regular {
             guard let id = app.bundleId, !seen.contains(id), !explicit.contains(id) else { continue }
             guard !isDenied(id, config: config, selfBundleId: selfBundleId), !isBuiltInProtected(id) else { continue }
+            guard !busyAgentApps.contains(id) else { continue }
             seen.insert(id)
             out.append(app)
         }
@@ -234,15 +257,21 @@ enum FreezePlanner {
     /// freeze list first, in its own order, then the automatic candidates.
     /// De-duplicated. The hard denylist is enforced by `groups`, as for the
     /// explicit list today, so a denied explicit entry is still logged there.
-    static func lidCloseBundleIds(config: Config, apps: [RunningApp], selfBundleId: String = Paths.bundleIdentifier) -> [String] {
+    static func lidCloseBundleIds(
+        config: Config,
+        apps: [RunningApp],
+        selfBundleId: String = Paths.bundleIdentifier,
+        busyAgentApps: Set<String> = []
+    ) -> [String] {
         var seen: Set<String> = []
         var out: [String] = []
         for id in config.freezeList where !seen.contains(id) {
             seen.insert(id)
             out.append(id)
         }
-        let automatic = automaticCandidates(config: config, apps: apps, selfBundleId: selfBundleId)
+        let automatic = automaticCandidates(config: config, apps: apps, selfBundleId: selfBundleId, busyAgentApps: busyAgentApps)
         if config.freezeAllApps {
+            if !busyAgentApps.isEmpty { Log.info("freeze-all: left alone, an agent is at work in: \(busyAgentApps.sorted().joined(separator: ", "))") }
             let names = automatic.map(\.name)
             Log.info("freeze-all: automatic candidates: \(names.isEmpty ? "none" : names.joined(separator: ", "))")
         }
@@ -373,10 +402,12 @@ struct Freezer: Freezing {
 
     func plan(config: Config) -> [FreezeGroup] {
         let apps = Self.runningApps()
+        let processes = Self.processSnapshot()
+        let busy = FreezePlanner.busyAgentApps(apps: apps, processes: processes, workingHosts: DeepSeekActivity.workingHosts.withLock { $0 })
         return FreezePlanner.groups(
-            bundleIds: FreezePlanner.lidCloseBundleIds(config: config, apps: apps, selfBundleId: selfBundleId),
+            bundleIds: FreezePlanner.lidCloseBundleIds(config: config, apps: apps, selfBundleId: selfBundleId, busyAgentApps: busy),
             apps: apps,
-            processes: Self.processSnapshot(),
+            processes: processes,
             config: config,
             selfBundleId: selfBundleId,
             applyDenylist: true

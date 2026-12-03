@@ -1,4 +1,6 @@
+import Darwin
 import Foundation
+import os
 
 /// Whether a DeepSeek Harness agent is at work. The harness has no hook
 /// system and holds no sleep assertion, so two things it leaves behind are
@@ -62,6 +64,56 @@ enum DeepSeekActivity {
         return false
     }
 
+    /// True when a session `pid` holds open (its lock is among the files the
+    /// host has open) was written within `window`. Unlike `wroteRecently`
+    /// this says which host works, so an app that is open and idle can be
+    /// told from a command-line run beside it.
+    nonisolated static func hostWroteRecently(
+        _ pid: pid_t,
+        now: Date,
+        window: TimeInterval = writeWindow,
+        openPaths: (pid_t) -> [String] = liveOpenPaths
+    ) -> Bool {
+        let fm = FileManager.default
+        for path in openPaths(pid) where path.hasSuffix("/" + lockName) {
+            let session = URL(fileURLWithPath: path).deletingLastPathComponent()
+            let files = (try? fm.contentsOfDirectory(at: session, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            for file in files where file.lastPathComponent != lockName {
+                guard let written = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { continue }
+                let age = now.timeIntervalSince(written)
+                if age >= 0, age < window { return true }
+            }
+        }
+        return false
+    }
+
+    /// Paths of the files a process of this user has open.
+    nonisolated static func liveOpenPaths(_ pid: pid_t) -> [String] {
+        let wanted = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
+        guard wanted > 0 else { return [] }
+        let stride = MemoryLayout<proc_fdinfo>.stride
+        var fds = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(wanted) / stride + 8)
+        let got = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &fds, Int32(fds.count * stride))
+        guard got > 0 else { return [] }
+        var paths: [String] = []
+        let vnode: UInt32 = 1 // PROX_FDTYPE_VNODE
+        let size = Int32(MemoryLayout<vnode_fdinfowithpath>.size)
+        for fd in fds.prefix(Int(got) / stride) where fd.proc_fdtype == vnode {
+            var info = vnode_fdinfowithpath()
+            guard proc_pidfdinfo(pid, fd.proc_fd, PROC_PIDFDVNODEPATHINFO, &info, size) == size else { continue }
+            let path = withUnsafeBytes(of: &info.pvip.vip_path) { raw in
+                String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
+            }
+            if !path.isEmpty { paths.append(path) }
+        }
+        return paths
+    }
+
+    /// The hosts the last reading found at work (`DeepSeekWatcher`), for the
+    /// lid close, which is planned off the main actor: the app is frozen
+    /// with the rest unless its own host is among them.
+    static let workingHosts = OSAllocatedUnfairLock<Set<pid_t>>(initialState: [])
+
     /// The pure rule. `wroteRecently` is not asked without a host, so a Mac
     /// without the harness never reads its folder.
     static func isWorking(hostRunning: Bool, treeBusy: Bool, wroteRecently: () -> Bool) -> Bool {
@@ -76,6 +128,10 @@ final class DeepSeekWatcher {
     private let read: () -> [BashToolWatcher.Process]
     private let isHost: (BashToolWatcher.Process) -> Bool
     private let wroteRecently: (Date) -> Bool
+    private let hostWroteRecently: (pid_t, Date) -> Bool
+    /// The hosts at work in the last reading: their process tree used CPU,
+    /// or a session they hold open was written.
+    private(set) var workingHosts: Set<pid_t> = []
     private let tree: BashToolWatcher
     /// Whether each process seen is a host, so its arguments are read once.
     private var known: [pid_t: (started: Date, isHost: Bool)] = [:]
@@ -84,8 +140,10 @@ final class DeepSeekWatcher {
         read: @escaping () -> [BashToolWatcher.Process] = BashToolWatcher.liveProcesses,
         isHost: @escaping (BashToolWatcher.Process) -> Bool = DeepSeekActivity.liveIsHost,
         cpuTime: @escaping (pid_t) -> TimeInterval? = BashToolWatcher.liveCPUTime,
-        wroteRecently: @escaping (Date) -> Bool = { DeepSeekActivity.wroteRecently(now: $0) }
+        wroteRecently: @escaping (Date) -> Bool = { DeepSeekActivity.wroteRecently(now: $0) },
+        hostWroteRecently: @escaping (pid_t, Date) -> Bool = { DeepSeekActivity.hostWroteRecently($0, now: $1) }
     ) {
+        self.hostWroteRecently = hostWroteRecently
         self.read = read
         self.isHost = isHost
         self.wroteRecently = wroteRecently
@@ -123,6 +181,9 @@ final class DeepSeekWatcher {
         box.hosts = hosts
         // Read every tick, so the CPU readings stay one tick apart.
         let treeBusy = tree.isWorking(now: now, uptime: uptime)
+        workingHosts = hosts.filter { tree.workingTops.contains($0) || hostWroteRecently($0, now) }
+        let found = workingHosts
+        DeepSeekActivity.workingHosts.withLock { $0 = found }
         return DeepSeekActivity.isWorking(hostRunning: !hosts.isEmpty, treeBusy: treeBusy) { wroteRecently(now) }
     }
 }

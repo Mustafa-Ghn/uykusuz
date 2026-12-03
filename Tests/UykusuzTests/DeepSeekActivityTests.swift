@@ -178,11 +178,87 @@ final class DeepSeekActivityTests: XCTestCase {
         XCTAssertNil(manager.session, "with the feature off nothing starts")
     }
 
-    // MARK: Left alone at the lid close
+    // MARK: Which host works
 
-    func testTheHarnessIsNeverFrozenOrOfferedForQuitting() {
-        XCTAssertTrue(FreezePlanner.builtInProtected.contains(DeepSeekActivity.bundleID))
-        XCTAssertTrue(Config.defaultAgentList.contains(DeepSeekActivity.bundleID))
-        XCTAssertTrue(MacAdvisor.neverQuit.contains(DeepSeekActivity.bundleID))
+    func testOnlyTheHostThatWorksIsNamed() {
+        // The desktop app's host (21) idles beside a command-line run (40).
+        processes = [
+            process(20, parent: 1, "DeepSeek Harness", startedAgo: 86400), process(21, parent: 20, "DeepSeek Harness", startedAgo: 86400),
+            process(10, parent: 1, "zsh", startedAgo: 600), process(40, parent: 10, "DeepSeek Harness", startedAgo: 600),
+        ]
+        hosts = [21, 40]
+        cpu = [21: 200, 40: 16]
+        wrote = true
+        var written: Set<pid_t> = [40]
+        let w = DeepSeekWatcher(
+            read: { [unowned self] in self.processes },
+            isHost: { [unowned self] in self.hosts.contains($0.pid) },
+            cpuTime: { [unowned self] in self.cpu[$0] },
+            wroteRecently: { [unowned self] _ in self.wrote },
+            hostWroteRecently: { pid, _ in written.contains(pid) }
+        )
+        XCTAssertTrue(w.isWorking(now: t0))
+        XCTAssertEqual(w.workingHosts, [40])
+        XCTAssertEqual(DeepSeekActivity.workingHosts.withLock { $0 }, [40], "the lid close reads it here")
+        // The app's host runs a build; the command-line run has gone quiet.
+        written = []
+        cpu[21] = 215
+        XCTAssertTrue(w.isWorking(now: t0.addingTimeInterval(15)))
+        XCTAssertEqual(w.workingHosts, [21])
+        DeepSeekActivity.workingHosts.withLock { $0 = [] }
+    }
+
+    func testAHostWorksWhileASessionItHoldsOpenIsWritten() throws {
+        let dir = try sessions()
+        try write("session.v4.jsonl.zstd", in: dir, session: "alan/acik", modified: t0.addingTimeInterval(-20))
+        try write("session.v4.jsonl.zstd", in: dir, session: "alan/baskasinin", modified: t0.addingTimeInterval(-5))
+        try write("session.v4.jsonl.zstd", in: dir, session: "alan/eski", modified: t0.addingTimeInterval(-3600))
+        func lock(_ session: String) -> String { dir.appendingPathComponent("alan/\(session)/\(DeepSeekActivity.lockName)").path }
+        XCTAssertTrue(DeepSeekActivity.hostWroteRecently(7, now: t0) { _ in ["/dev/null", lock("acik")] })
+        XCTAssertFalse(DeepSeekActivity.hostWroteRecently(7, now: t0) { _ in [lock("eski")] }, "open but quiet for an hour")
+        XCTAssertFalse(DeepSeekActivity.hostWroteRecently(7, now: t0) { _ in [] }, "another host's session is not this one's work")
+    }
+
+    func testThisProcessOpenFilesReadBack() throws {
+        let dir = try sessions()
+        let file = dir.appendingPathComponent("acik-dosya")
+        try Data("x".utf8).write(to: file)
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let paths = DeepSeekActivity.liveOpenPaths(getpid()).map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
+        XCTAssertTrue(paths.contains(file.resolvingSymlinksInPath().path))
+    }
+
+    // MARK: Frozen at the lid close only while idle
+
+    private let harness = RunningApp(pid: 20, bundleId: DeepSeekActivity.bundleID, name: "DeepSeek Harness", activationPolicy: .regular)
+    private let tableOfProcesses = [
+        ProcessEntry(pid: 20, ppid: 1, startedAt: 2000), ProcessEntry(pid: 21, ppid: 20, startedAt: 2100),
+        ProcessEntry(pid: 40, ppid: 10, startedAt: 4000),
+    ]
+
+    func testAnIdleHarnessIsFrozenWithTheRestAndAWorkingOneIsLeftAlone() {
+        var c = Config()
+        c.freezeAllApps = true
+        c.freezeList = []
+        c.agentList = []
+        let idle = FreezePlanner.busyAgentApps(apps: [harness], processes: tableOfProcesses, workingHosts: [])
+        XCTAssertEqual(idle, [])
+        XCTAssertEqual(FreezePlanner.lidCloseBundleIds(config: c, apps: [harness], busyAgentApps: idle), [DeepSeekActivity.bundleID])
+        let busy = FreezePlanner.busyAgentApps(apps: [harness], processes: tableOfProcesses, workingHosts: [21])
+        XCTAssertEqual(busy, [DeepSeekActivity.bundleID])
+        XCTAssertEqual(FreezePlanner.lidCloseBundleIds(config: c, apps: [harness], busyAgentApps: busy), [])
+    }
+
+    func testACommandLineRunBesideItDoesNotKeepTheIdleAppFromFreezing() {
+        XCTAssertEqual(FreezePlanner.busyAgentApps(apps: [harness], processes: tableOfProcesses, workingHosts: [40]), [],
+                       "pid 40 is not in the app's process tree")
+    }
+
+    func testTheHarnessIsNotOnTheListsThatNeverFreeze() {
+        XCTAssertFalse(FreezePlanner.isBuiltInProtected(DeepSeekActivity.bundleID))
+        XCTAssertFalse(Config.defaultAgentList.contains(DeepSeekActivity.bundleID))
+        XCTAssertTrue(FreezePlanner.frozenWhileIdle.contains(DeepSeekActivity.bundleID))
+        XCTAssertTrue(MacAdvisor.neverQuit.contains(DeepSeekActivity.bundleID), "the notebook still never offers to quit it")
     }
 }

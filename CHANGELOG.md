@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.18.1 — 2026-12-03
+
+### Değişenler
+
+- DeepSeek Harness uygulaması kapak kapanırken yalnızca içinde bir görev yürüyorsa korunur; görev yürümüyorsa "Diğer tüm uygulamaları dondur" açıkken diğer uygulamalar gibi dondurulur ve kapak açılınca kaldığı yerden sürer. 0.18.0 uygulamayı boştayken de dondurmuyordu. Claude'un başlattığı alt ajanlar ayrı süreçlerdir ve dondurulmaz.
+
 ## 0.18.0 — 2026-12-03
 
 ### Eklenenler

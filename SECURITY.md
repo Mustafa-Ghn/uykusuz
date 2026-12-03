@@ -77,7 +77,8 @@ sürecinin argümanları okunamazsa Docker duraklatılmaz.
 Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan
 süreçlerinin işlemci süresini ölçer. Böyle bir süreç varsa `~/.dsh/sessions`
 altındaki dosyaların yalnızca değişme zamanına bakar; içeriklerini okumaz,
-hiçbir şey yazmaz ve saklamaz. DeepSeek Harness kurulu değilse bu klasöre hiç
+hiçbir şey yazmaz ve saklamaz. Hangi ajanın çalıştığını ayırt etmek için ajan
+sürecinin açık tuttuğu dosyaların yollarını da okur. DeepSeek Harness kurulu değilse bu klasöre hiç
 bakılmaz.
 
 **Claude entegrasyonu.** Otomatik oturum, güç kilitlerini IOKit üzerinden

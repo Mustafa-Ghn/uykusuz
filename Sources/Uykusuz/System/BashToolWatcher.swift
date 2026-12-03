@@ -46,6 +46,8 @@ final class BashToolWatcher {
     private var lastCPU: [Key: TimeInterval] = [:]
     private var lastBusy: [Key: Date] = [:]
     private var settlesAt: Date?
+    /// The commands the last reading counted as work, by their top process.
+    private(set) var workingTops: Set<pid_t> = []
 
     init(
         read: @escaping () -> [Process] = BashToolWatcher.liveProcesses,
@@ -77,6 +79,7 @@ final class BashToolWatcher {
         var cpuNow: [Key: TimeInterval] = [:]
         var busyNow: [Key: Date] = [:]
         var working = false
+        workingTops = []
         for top in tops {
             let topKey = Key(pid: top.pid, started: top.started)
             var used: TimeInterval = 0
@@ -100,7 +103,10 @@ final class BashToolWatcher {
             if let busy { busyNow[topKey] = busy }
             let isNew = now.timeIntervalSince(top.started) < newGrace
             let recentlyBusy = busy.map { now.timeIntervalSince($0) < Self.activeWindow } ?? false
-            if isNew || recentlyBusy { working = true }
+            if isNew || recentlyBusy {
+                working = true
+                workingTops.insert(top.pid)
+            }
         }
         lastCPU = cpuNow
         lastBusy = busyNow

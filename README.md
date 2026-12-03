@@ -312,8 +312,14 @@ da açılacak bir ayar yoktur. Uykusuz iki durumu da kendiliğinden algılar:
 Oturumu yalnızca DeepSeek açık tutuyorsa menü çubuğunda **DeepSeek** yazar ve
 sağ tık menüsü "DeepSeek çalıştıkça açık; DeepSeek durunca 5 dk sonra biter"
 satırını gösterir. Claude da çalışıyorsa **Claude** yazar. Yukarıdaki devralma,
-duraklatma ve güvenlik payı kuralları aynen geçerlidir. Kapak kapanınca
-DeepSeek Harness dondurulmaz.
+duraklatma ve güvenlik payı kuralları aynen geçerlidir.
+
+Kapak kapanırken DeepSeek Harness uygulamasında bir görev yürüyorsa uygulama
+dondurulmaz. Görev yürümüyorsa ("Diğer tüm uygulamaları dondur" açıkken) diğer
+uygulamalar gibi dondurulur ve kapak açılınca kaldığı yerden sürer. Karar
+kapak kapanırken verilir: sizden onay bekleyen bir görev boşta sayılır.
+Claude'un komut satırından başlattığı alt ajanlar uygulamadan ayrı süreçlerdir
+ve dondurulmaz.
 
 Algılama, ajanın çalışırken yazdığı oturum dosyalarının değişme zamanına
 (`~/.dsh/sessions`) ve ajan sürecinin işlemci kullanımına bakar; dosyaların
