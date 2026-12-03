@@ -186,6 +186,7 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
 
 - **Otomatik oturum:** Güç kilitlerini IOKit üzerinden yalnızca okur
   (`IOPMCopyAssertionsByProcess`).
+- **ChatGPT (Codex) algılaması (0.19.0):** Süreç tablosunda `codex` adlı süreci arar ve süreç ağacının işlemci süresini ölçer. Böyle bir süreç varken `~/.codex/sessions` altındaki `.jsonl` dosyalarının yalnızca değişme zamanına bakar; içerik okunmaz, hiçbir şey yazılmaz ya da saklanmaz. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **DeepSeek Harness algılaması (0.18.0):** Süreç tablosuna bakar; adı DeepSeek Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan süreçlerinin işlemci süresini ölçer. Böyle bir süreç varken `~/.dsh/sessions` altındaki dosyaların yalnızca değişme zamanına bakar; içerik okunmaz, hiçbir şey yazılmaz ya da saklanmaz. 0.18.1'den beri ajan sürecinin açık tuttuğu dosyaların yollarını da okur (`proc_pidinfo`); kapak kapanırken boştaki uygulamayı dondurmak için. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **Claude Code hook'ları:** İsteğe bağlıdır ve kullanıcı Ayarlar'dan kurar.
   `~/.claude/settings.json` dosyasına hiçbir çıktı vermeyen ve hep başarılı

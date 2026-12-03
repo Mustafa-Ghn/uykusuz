@@ -65,7 +65,8 @@ Claude çalışırken bunu kendiliğinden de yapar.
 - **Claude ile otomatik oturum.** Claude Code bir görev yürüttüğü sürece oturum
   kendiliğinden açılır, uzar ve Claude durunca kapanır; Claude sizden yanıt
   beklerken bir süre sonra kapanır ve istediğinizde belli bir süre duraklatılır.
-  DeepSeek Harness ajanları da kendiliğinden algılanır.
+  ChatGPT (Codex) ve DeepSeek Harness ajanları da hook ya da ayar olmadan
+  kendiliğinden algılanır.
 - **Ağ kesintisinden sonra kendiliğinden sürdürme.** İnternet kesildiği için
   yarıda kalan bir Claude oturumu, bağlantı geri gelince kendiliğinden sürer;
   "Try again" düğmesine basmanız gerekmez. Kullanım ya da kredi sınırı gibi
@@ -298,35 +299,43 @@ yanıt](#telefondan-yanıt) açıkken bu süre, orada seçilen süredir (varsay�
 - **Elle başlatılan oturumlar.** Kendi başlattığınız oturumlar geri sayımla
   görünür; Claude onları uzatmaz ve bitirmez.
 
-### DeepSeek Harness
+### ChatGPT ve DeepSeek Harness
 
-DeepSeek Harness ajanları da aynı otomatik oturumu açar; kurulacak bir hook ya
-da açılacak bir ayar yoktur. Uykusuz iki durumu da kendiliğinden algılar:
+ChatGPT (Codex) ve DeepSeek Harness ajanları da aynı otomatik oturumu açar.
+Kurulacak bir hook ya da açılacak bir ayar yoktur; bu uygulamalar kurulu
+değilse hiçbir şey yapılmaz.
 
-- **Claude'un alt ajanı olarak.** Claude Code'un komut satırından başlattığı
-  DeepSeek ajanı çalıştığı sürece oturum sürer; Claude'un kendi turu bitmiş
-  olsa da.
-- **DeepSeek Harness uygulamasında.** Uygulamada bir görev yürürken oturum
-  açılır. Uygulamanın yalnızca açık durması oturum açmaz.
+| Ajan | Ne zaman çalışıyor sayılır |
+| --- | --- |
+| ChatGPT (Codex) | ChatGPT uygulamasında ya da `codex` komut satırında bir görev yürürken |
+| DeepSeek Harness | Uygulamada bir görev yürürken ya da başka bir ajanın (örneğin Claude Code'un) komut satırından başlattığı alt ajan çalışırken |
 
-Oturumu yalnızca DeepSeek açık tutuyorsa menü çubuğunda **DeepSeek** yazar ve
-sağ tık menüsü "DeepSeek çalıştıkça açık; DeepSeek durunca 5 dk sonra biter"
-satırını gösterir. Claude da çalışıyorsa **Claude** yazar. Yukarıdaki devralma,
-duraklatma ve güvenlik payı kuralları aynen geçerlidir.
+Uygulamanın yalnızca açık durması oturum açmaz. Menü çubuğunda geri sayım
+yerine çalışan ajanın adı yazar: **Claude**, **ChatGPT** ya da **DeepSeek**.
+Birden fazlası çalışıyorsa bu sırayla ilki yazar. Sağ tık menüsündeki satır da
+aynı adı kullanır: "ChatGPT çalıştıkça açık; ChatGPT durunca 5 dk sonra
+biter". Yukarıdaki devralma, duraklatma ve güvenlik payı kuralları aynen
+geçerlidir.
 
-Kapak kapanırken DeepSeek Harness uygulamasında bir görev yürüyorsa uygulama
-dondurulmaz. Görev yürümüyorsa ("Diğer tüm uygulamaları dondur" açıkken) diğer
-uygulamalar gibi dondurulur ve kapak açılınca kaldığı yerden sürer. Karar
-kapak kapanırken verilir: sizden onay bekleyen bir görev boşta sayılır.
-Claude'un komut satırından başlattığı alt ajanlar uygulamadan ayrı süreçlerdir
-ve dondurulmaz.
-
-Algılama, ajanın çalışırken yazdığı oturum dosyalarının değişme zamanına
-(`~/.dsh/sessions`) ve ajan sürecinin işlemci kullanımına bakar; dosyaların
-içeriği okunmaz. DeepSeek'in hook'u olmadığı için yanıt beklediği anlaşılamaz:
-sizden onay beklerken sesli uyarı gelmez ve oturum, ajan 5 dakika boş kalınca
-biter. Ağ kesintisinden sonra sürdürme, özet ve yanıtı dinleme yalnızca Claude
-içindir.
+- **Nasıl algılanır.** Uykusuz, ajan sürecinin çalışıp çalışmadığına, oturum
+  dosyalarının değişme zamanına (`~/.codex/sessions`, `~/.dsh/sessions`) ve
+  ajan sürecinin işlemci kullanımına bakar. Dosyaların içeriği okunmaz.
+- **Yanıt beklerken.** Bu ajanların hook'u olmadığı için sizden yanıt
+  bekledikleri anlaşılamaz: sesli "sizi bekliyor" uyarısı gelmez ve oturum,
+  ajan 5 dakika boş kalınca biter.
+- **Onay soruları.** Uykusuz yalnızca Claude Code'un izin isteklerini
+  onaylayabilir. Öteki ajanlarda onay sorularını ajanın kendi izin kipi
+  belirler: DeepSeek Harness'ta **Full access**, ChatGPT'de tam erişim kipi
+  seçiliyken onay sorulmaz, seçimli sorular yine size gelir. Bu kipler ajanın
+  korumalı alanını da kapatır; yalnızca güvendiğiniz işlerde kullanın.
+- **Kapak kapanınca.** ChatGPT hiç dondurulmaz. DeepSeek Harness, kapak
+  kapanırken içinde bir görev yürüyorsa dondurulmaz; yürümüyorsa ("Diğer tüm
+  uygulamaları dondur" açıkken) diğer uygulamalar gibi dondurulur ve kapak
+  açılınca kaldığı yerden sürer. Karar kapak kapanırken verilir: sizden onay
+  bekleyen bir görev boşta sayılır. Komut satırından başlatılan alt ajanlar
+  ayrı süreçlerdir ve dondurulmaz.
+- **Yalnızca Claude için olanlar.** Ağ kesintisinden sonra sürdürme, özet,
+  yanıtı dinleme ve telefondan yanıt.
 
 Kapak kapansa da Mac uyanık kalır: **Mac'i kapalı bir çantaya koymayın.**
 Otomatik oturum Ayarlar > Claude, kod modu ve ekran bölümünden kapatılabilir.

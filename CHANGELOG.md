@@ -4,6 +4,17 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.19.0 — 2026-12-03
+
+### Eklenenler
+
+- **ChatGPT (Codex) ajanları kendiliğinden algılanır.** ChatGPT uygulamasında ya da `codex` komut satırında bir görev yürüdüğü sürece otomatik oturum açılır ve sürer. Kurulacak bir hook ya da açılacak bir ayar yoktur; uygulamanın yalnızca açık durması oturum açmaz.
+- Oturumu yalnızca ChatGPT açık tutuyorsa menü çubuğunda geri sayım yerine "ChatGPT" yazar. Birden fazla ajan çalışıyorsa sıra Claude, ChatGPT, DeepSeek'tir.
+
+### Değişenler
+
+- README'de ChatGPT ve DeepSeek Harness tek bölümde anlatılır; onay sorularının bu ajanlarda ajanın kendi izin kipiyle belirlendiği de orada yazar.
+
 ## 0.18.1 — 2026-12-03
 
 ### Değişenler

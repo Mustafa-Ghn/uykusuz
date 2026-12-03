@@ -121,10 +121,17 @@ enum DeepSeekActivity {
     }
 }
 
-/// The live reading, once per `AgentAutoSession` tick: it keeps the CPU
-/// readings of the hosts' process trees between calls.
+typealias DeepSeekWatcher = AgentHostWatcher
+
+/// The live reading of an agent that has no hooks, once per
+/// `AgentAutoSession` tick: it finds the agent's host processes and keeps
+/// the CPU readings of their process trees between calls. The defaults are
+/// DeepSeek Harness's; `CodexActivity.watcher` makes ChatGPT's.
 @MainActor
-final class DeepSeekWatcher {
+final class AgentHostWatcher {
+    private let hostNames: Set<String>
+    private let publish: (Set<pid_t>) -> Void
+    private let treeCounts: (Date) -> Bool
     private let read: () -> [BashToolWatcher.Process]
     private let isHost: (BashToolWatcher.Process) -> Bool
     private let wroteRecently: (Date) -> Bool
@@ -136,13 +143,23 @@ final class DeepSeekWatcher {
     /// Whether each process seen is a host, so its arguments are read once.
     private var known: [pid_t: (started: Date, isHost: Bool)] = [:]
 
+    /// `hostNames`: the short names a host can have, so `isHost`, which may
+    /// read a process's arguments, is asked of few processes. `publish`
+    /// receives the hosts at work after each reading. `treeCounts`: whether
+    /// CPU used by the hosts' process trees is taken for work now.
     init(
+        hostNames: Set<String> = DeepSeekActivity.hostNames,
         read: @escaping () -> [BashToolWatcher.Process] = BashToolWatcher.liveProcesses,
         isHost: @escaping (BashToolWatcher.Process) -> Bool = DeepSeekActivity.liveIsHost,
         cpuTime: @escaping (pid_t) -> TimeInterval? = BashToolWatcher.liveCPUTime,
         wroteRecently: @escaping (Date) -> Bool = { DeepSeekActivity.wroteRecently(now: $0) },
-        hostWroteRecently: @escaping (pid_t, Date) -> Bool = { DeepSeekActivity.hostWroteRecently($0, now: $1) }
+        hostWroteRecently: @escaping (pid_t, Date) -> Bool = { DeepSeekActivity.hostWroteRecently($0, now: $1) },
+        publish: @escaping (Set<pid_t>) -> Void = { found in DeepSeekActivity.workingHosts.withLock { $0 = found } },
+        treeCounts: @escaping (Date) -> Bool = { _ in true }
     ) {
+        self.treeCounts = treeCounts
+        self.hostNames = hostNames
+        self.publish = publish
         self.hostWroteRecently = hostWroteRecently
         self.read = read
         self.isHost = isHost
@@ -166,7 +183,7 @@ final class DeepSeekWatcher {
         let all = read()
         var seen: [pid_t: (started: Date, isHost: Bool)] = [:]
         var hosts: Set<pid_t> = []
-        for process in all where DeepSeekActivity.hostNames.contains(process.name) {
+        for process in all where hostNames.contains(process.name) {
             let host: Bool
             if let cached = known[process.pid], cached.started == process.started {
                 host = cached.isHost
@@ -182,8 +199,7 @@ final class DeepSeekWatcher {
         // Read every tick, so the CPU readings stay one tick apart.
         let treeBusy = tree.isWorking(now: now, uptime: uptime)
         workingHosts = hosts.filter { tree.workingTops.contains($0) || hostWroteRecently($0, now) }
-        let found = workingHosts
-        DeepSeekActivity.workingHosts.withLock { $0 = found }
-        return DeepSeekActivity.isWorking(hostRunning: !hosts.isEmpty, treeBusy: treeBusy) { wroteRecently(now) }
+        publish(workingHosts)
+        return DeepSeekActivity.isWorking(hostRunning: !hosts.isEmpty, treeBusy: treeBusy && treeCounts(now)) { wroteRecently(now) }
     }
 }

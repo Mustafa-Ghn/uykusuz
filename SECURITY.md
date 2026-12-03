@@ -73,6 +73,11 @@ süreçlerinin argümanlarını okur. Argümanlar saklanmaz; günlüğe yalnızc
 `docker build` gibi komutun adı yazılır. Süreç tablosu ya da bir docker
 sürecinin argümanları okunamazsa Docker duraklatılmaz.
 
+**ChatGPT (Codex).** Otomatik oturum için süreç tablosunda `codex` adlı bir
+süreç arar ve onun süreç ağacının işlemci süresini ölçer. Böyle bir süreç
+varsa `~/.codex/sessions` altındaki `.jsonl` dosyalarının yalnızca değişme
+zamanına bakar; içeriklerini okumaz, hiçbir şey yazmaz ve saklamaz.
+
 **DeepSeek Harness.** Otomatik oturum için süreç tablosuna bakar; adı DeepSeek
 Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan
 süreçlerinin işlemci süresini ölçer. Böyle bir süreç varsa `~/.dsh/sessions`

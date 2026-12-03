@@ -44,8 +44,9 @@ enum AgentActivity {
     /// them, it is at work while an app in `config.autoSessionAgents` holds
     /// a sleep assertion.
     ///
-    /// A DeepSeek Harness agent at work (`DeepSeekWatcher`) counts either
-    /// way, and over a Claude that waits on the user: work is going on.
+    /// A ChatGPT or DeepSeek Harness agent at work (`CodexActivity`,
+    /// `DeepSeekActivity`) counts either way, and over a Claude that waits
+    /// on the user: work is going on.
     @MainActor
     static func state(config: Config, paths: Paths) -> ClaudeActivity.State {
         let now = Date()
@@ -57,16 +58,20 @@ enum AgentActivity {
         } else {
             claude = isActive(bundleIDs: config.autoSessionAgents) ? .working : .idle
         }
+        // Both read every tick, so their CPU readings stay one tick apart.
         let deepSeek = deepSeekWatcher.isWorking(now: now)
-        if let name = agentName(claudeWorking: claude == .working, deepSeekWorking: deepSeek) { workingAgentName = name }
-        return deepSeek ? .working : claude
+        let chatGPT = codexWatcher.isWorking(now: now)
+        if let name = agentName(claudeWorking: claude == .working, chatGPTWorking: chatGPT, deepSeekWorking: deepSeek) { workingAgentName = name }
+        return deepSeek || chatGPT ? .working : claude
     }
 
     /// Whose work an automatic session is kept on for; nil when nobody is at
     /// work, so the name last shown stays through the idle grace. Claude
-    /// comes first: a DeepSeek agent it runs as a subagent is Claude's work.
-    static func agentName(claudeWorking: Bool, deepSeekWorking: Bool) -> String? {
+    /// comes first, then ChatGPT: a DeepSeek agent one of them runs as a
+    /// subagent is that agent's work.
+    static func agentName(claudeWorking: Bool, chatGPTWorking: Bool = false, deepSeekWorking: Bool) -> String? {
         if claudeWorking { return claudeName }
+        if chatGPTWorking { return CodexActivity.name }
         return deepSeekWorking ? DeepSeekActivity.name : nil
     }
 
@@ -76,6 +81,7 @@ enum AgentActivity {
 
     @MainActor static let bashWatcher = BashToolWatcher()
     @MainActor static let deepSeekWatcher = DeepSeekWatcher()
+    @MainActor static let codexWatcher = CodexActivity.watcher()
 
     /// The system's assertions now, against `bundleIDs`.
     static func isActive(bundleIDs: [String]) -> Bool {
