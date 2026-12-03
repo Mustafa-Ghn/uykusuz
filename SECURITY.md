@@ -73,6 +73,13 @@ süreçlerinin argümanlarını okur. Argümanlar saklanmaz; günlüğe yalnızc
 `docker build` gibi komutun adı yazılır. Süreç tablosu ya da bir docker
 sürecinin argümanları okunamazsa Docker duraklatılmaz.
 
+**DeepSeek Harness.** Otomatik oturum için süreç tablosuna bakar; adı DeepSeek
+Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan
+süreçlerinin işlemci süresini ölçer. Böyle bir süreç varsa `~/.dsh/sessions`
+altındaki dosyaların yalnızca değişme zamanına bakar; içeriklerini okumaz,
+hiçbir şey yazmaz ve saklamaz. DeepSeek Harness kurulu değilse bu klasöre hiç
+bakılmaz.
+
 **Claude entegrasyonu.** Otomatik oturum, güç kilitlerini IOKit üzerinden
 yalnızca okur (`IOPMCopyAssertionsByProcess`). Claude Code hook'ları
 isteğe bağlıdır ve Ayarlar'dan kurulur: `~/.claude/settings.json` dosyasına

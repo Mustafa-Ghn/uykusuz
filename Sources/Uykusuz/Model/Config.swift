@@ -237,6 +237,7 @@ struct Config: Codable, Equatable, Sendable {
         "com.google.antigravity",         // Antigravity
         "com.anthropic.claudefordesktop", // Claude
         "com.openai.codex",               // ChatGPT (hosts Codex and computer use)
+        "com.deepseek.dsh",               // DeepSeek Harness
         "io.tailscale.ipn.macsys",        // Tailscale
         "ai.elementlabs.lmstudio",        // LM Studio
         "com.electron.ollama",            // Ollama

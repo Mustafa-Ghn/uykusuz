@@ -186,6 +186,7 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
 
 - **Otomatik oturum:** Güç kilitlerini IOKit üzerinden yalnızca okur
   (`IOPMCopyAssertionsByProcess`).
+- **DeepSeek Harness algılaması (0.18.0):** Süreç tablosuna bakar; adı DeepSeek Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan süreçlerinin işlemci süresini ölçer. Böyle bir süreç varken `~/.dsh/sessions` altındaki dosyaların yalnızca değişme zamanına bakar; içerik okunmaz, hiçbir şey yazılmaz ya da saklanmaz. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **Claude Code hook'ları:** İsteğe bağlıdır ve kullanıcı Ayarlar'dan kurar.
   `~/.claude/settings.json` dosyasına hiçbir çıktı vermeyen ve hep başarılı
   dönen bir komut ekler; dosyanın eski hâli yedeklenir. Komut, uygulama destek

@@ -65,6 +65,7 @@ Claude çalışırken bunu kendiliğinden de yapar.
 - **Claude ile otomatik oturum.** Claude Code bir görev yürüttüğü sürece oturum
   kendiliğinden açılır, uzar ve Claude durunca kapanır; Claude sizden yanıt
   beklerken bir süre sonra kapanır ve istediğinizde belli bir süre duraklatılır.
+  DeepSeek Harness ajanları da kendiliğinden algılanır.
 - **Ağ kesintisinden sonra kendiliğinden sürdürme.** İnternet kesildiği için
   yarıda kalan bir Claude oturumu, bağlantı geri gelince kendiliğinden sürer;
   "Try again" düğmesine basmanız gerekmez. Kullanım ya da kredi sınırı gibi
@@ -296,6 +297,30 @@ yanıt](#telefondan-yanıt) açıkken bu süre, orada seçilen süredir (varsay�
   biten oturum ise Claude bir kez durup yeniden başlayana kadar açılmaz.
 - **Elle başlatılan oturumlar.** Kendi başlattığınız oturumlar geri sayımla
   görünür; Claude onları uzatmaz ve bitirmez.
+
+### DeepSeek Harness
+
+DeepSeek Harness ajanları da aynı otomatik oturumu açar; kurulacak bir hook ya
+da açılacak bir ayar yoktur. Uykusuz iki durumu da kendiliğinden algılar:
+
+- **Claude'un alt ajanı olarak.** Claude Code'un komut satırından başlattığı
+  DeepSeek ajanı çalıştığı sürece oturum sürer; Claude'un kendi turu bitmiş
+  olsa da.
+- **DeepSeek Harness uygulamasında.** Uygulamada bir görev yürürken oturum
+  açılır. Uygulamanın yalnızca açık durması oturum açmaz.
+
+Oturumu yalnızca DeepSeek açık tutuyorsa menü çubuğunda **DeepSeek** yazar ve
+sağ tık menüsü "DeepSeek çalıştıkça açık; DeepSeek durunca 5 dk sonra biter"
+satırını gösterir. Claude da çalışıyorsa **Claude** yazar. Yukarıdaki devralma,
+duraklatma ve güvenlik payı kuralları aynen geçerlidir. Kapak kapanınca
+DeepSeek Harness dondurulmaz.
+
+Algılama, ajanın çalışırken yazdığı oturum dosyalarının değişme zamanına
+(`~/.dsh/sessions`) ve ajan sürecinin işlemci kullanımına bakar; dosyaların
+içeriği okunmaz. DeepSeek'in hook'u olmadığı için yanıt beklediği anlaşılamaz:
+sizden onay beklerken sesli uyarı gelmez ve oturum, ajan 5 dakika boş kalınca
+biter. Ağ kesintisinden sonra sürdürme, özet ve yanıtı dinleme yalnızca Claude
+içindir.
 
 Kapak kapansa da Mac uyanık kalır: **Mac'i kapalı bir çantaya koymayın.**
 Otomatik oturum Ayarlar > Claude, kod modu ve ekran bölümünden kapatılabilir.

@@ -33,7 +33,7 @@ final class MacAdvisor {
         "com.apple.finder", "com.apple.dock", "com.apple.systemuiserver", "com.apple.loginwindow",
         "com.apple.Terminal", "com.googlecode.iterm2", "dev.warp.Warp-Stable", "com.mitchellh.ghostty",
         "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm",
-        "com.anthropic.claudefordesktop", "com.openai.codex", "com.microsoft.VSCode",
+        "com.anthropic.claudefordesktop", "com.openai.codex", "com.deepseek.dsh", "com.microsoft.VSCode",
         "com.todesktop.230313mzl4w4u92", "dev.zed.Zed", "com.google.antigravity",
         "com.t3tools.t3code", "com.t3tools.t3code.reasoning", "com.conductor.app",
     ]

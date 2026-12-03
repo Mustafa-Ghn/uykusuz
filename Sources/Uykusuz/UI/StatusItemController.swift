@@ -769,6 +769,7 @@ final class StatusItemController: NSObject {
             sessionActive: manager.isActive,
             sleepHeld: manager.state.sleepDisabledByUs,
             autoSession: manager.isAutoSession,
+            autoSessionAgent: manager.autoSessionAgentName,
             autoSessionOn: manager.config.autoSession,
             autoIdleGrace: manager.config.autoIdleGrace,
             autoPausedUntil: manager.config.autoPausedUntil,

@@ -56,11 +56,11 @@ struct StatusRootView: View {
     /// countdown. Its countdown text is not read at all then, so it does
     /// not redraw the item every second.
     private var liveText: String {
-        Self.liveText(isAutoSession: manager.isAutoSession, countdown: { manager.countdownText })
+        Self.liveText(isAutoSession: manager.isAutoSession, agent: manager.autoSessionAgentName, countdown: { manager.countdownText })
     }
 
-    static func liveText(isAutoSession: Bool, countdown: () -> String) -> String {
-        isAutoSession ? MenuBarModel.autoSessionText : countdown()
+    static func liveText(isAutoSession: Bool, agent: String = MenuBarModel.autoSessionText, countdown: () -> String) -> String {
+        isAutoSession ? agent : countdown()
     }
 
     /// Automatic sessions are paused: a mark beside the closed eye, so the
@@ -238,7 +238,9 @@ struct StatusRootView: View {
 
     private var accessibilityText: String {
         if model.phase == .starting { return "Oturum başlatılıyor" }
-        if countdownText == MenuBarModel.autoSessionText { return MenuBarModel.autoSessionAccessibilityText }
+        if manager.isAutoSession, countdownText == manager.autoSessionAgentName {
+            return MenuBarModel.autoSessionAccessibilityText(agent: manager.autoSessionAgentName)
+        }
         return countdownText
     }
 

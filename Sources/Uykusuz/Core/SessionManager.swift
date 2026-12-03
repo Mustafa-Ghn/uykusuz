@@ -1308,6 +1308,10 @@ final class SessionManager {
     /// as the user's, which only brings its countdown back.
     private(set) var autoStartedAt: Date?
 
+    /// The agent the automatic session is kept on for, as the status item
+    /// and the menu name it (`AgentAutoSession` sets it each reading).
+    var autoSessionAgentName = AgentActivity.claudeName
+
     /// The running session is the automatic one.
     var isAutoSession: Bool {
         guard let autoStartedAt, let session else { return false }

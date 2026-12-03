@@ -43,18 +43,39 @@ enum AgentActivity {
     /// while Claude is stopped for the user (`ClaudeActivity`); without
     /// them, it is at work while an app in `config.autoSessionAgents` holds
     /// a sleep assertion.
+    ///
+    /// A DeepSeek Harness agent at work (`DeepSeekWatcher`) counts either
+    /// way, and over a Claude that waits on the user: work is going on.
     @MainActor
     static func state(config: Config, paths: Paths) -> ClaudeActivity.State {
+        let now = Date()
+        let claude: ClaudeActivity.State
         if ClaudeHooks.isInstalled() {
-            let now = Date()
             // Read every tick, so the watcher's CPU readings stay 15 s apart.
             let commandWorking = bashWatcher.isWorking(now: now)
-            return ClaudeActivity.state(paths: paths, now: now) { commandWorking }
+            claude = ClaudeActivity.state(paths: paths, now: now) { commandWorking }
+        } else {
+            claude = isActive(bundleIDs: config.autoSessionAgents) ? .working : .idle
         }
-        return isActive(bundleIDs: config.autoSessionAgents) ? .working : .idle
+        let deepSeek = deepSeekWatcher.isWorking(now: now)
+        if let name = agentName(claudeWorking: claude == .working, deepSeekWorking: deepSeek) { workingAgentName = name }
+        return deepSeek ? .working : claude
     }
 
+    /// Whose work an automatic session is kept on for; nil when nobody is at
+    /// work, so the name last shown stays through the idle grace. Claude
+    /// comes first: a DeepSeek agent it runs as a subagent is Claude's work.
+    static func agentName(claudeWorking: Bool, deepSeekWorking: Bool) -> String? {
+        if claudeWorking { return claudeName }
+        return deepSeekWorking ? DeepSeekActivity.name : nil
+    }
+
+    static let claudeName = "Claude"
+    /// The agent last seen at work (`agentName`).
+    @MainActor private(set) static var workingAgentName = claudeName
+
     @MainActor static let bashWatcher = BashToolWatcher()
+    @MainActor static let deepSeekWatcher = DeepSeekWatcher()
 
     /// The system's assertions now, against `bundleIDs`.
     static func isActive(bundleIDs: [String]) -> Bool {

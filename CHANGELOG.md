@@ -4,6 +4,17 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.18.0 — 2026-12-03
+
+### Eklenenler
+
+- **DeepSeek Harness ajanları kendiliğinden algılanır.** DeepSeek ajanı çalıştığı sürece otomatik oturum açılır ve sürer: hem Claude Code'un alt ajan olarak başlattığı komut satırı çalıştırmalarında hem de DeepSeek Harness uygulamasında yürüyen görevlerde. Kurulacak bir hook ya da açılacak bir ayar yoktur; uygulamanın yalnızca açık durması oturum açmaz.
+- **Menü çubuğu kimin çalıştığını yazar.** Oturumu yalnızca DeepSeek açık tutuyorsa geri sayım yerine "DeepSeek", Claude da çalışıyorsa "Claude" yazar; sağ tık menüsündeki satır da aynı adı kullanır.
+
+### Düzeltilenler
+
+- Kapak kapanınca DeepSeek Harness artık dondurulmaz: "Diğer tüm uygulamaları dondur" açıkken uygulama donduruluyor, içinde yürüyen görev kapak açılana kadar duruyordu. Defter de DeepSeek Harness'ı kapatmayı önermez.
+
 ## 0.17.0 — 2026-11-13
 
 ### Eklenenler

@@ -40,6 +40,7 @@ final class BashToolWatcher {
     private let read: () -> [Process]
     private let isToolShell: (Process) -> Bool
     private let cpuTime: (pid_t) -> TimeInterval?
+    private let newGrace: TimeInterval
     private var lastReading: Date?
     private var lastUptime: TimeInterval?
     private var lastCPU: [Key: TimeInterval] = [:]
@@ -49,8 +50,10 @@ final class BashToolWatcher {
     init(
         read: @escaping () -> [Process] = BashToolWatcher.liveProcesses,
         isToolShell: @escaping (Process) -> Bool = BashToolWatcher.liveIsToolShell,
-        cpuTime: @escaping (pid_t) -> TimeInterval? = BashToolWatcher.liveCPUTime
+        cpuTime: @escaping (pid_t) -> TimeInterval? = BashToolWatcher.liveCPUTime,
+        newGrace: TimeInterval = BashToolWatcher.newGrace
     ) {
+        self.newGrace = newGrace
         self.read = read
         self.isToolShell = isToolShell
         self.cpuTime = cpuTime
@@ -95,7 +98,7 @@ final class BashToolWatcher {
             }
             let busy = !settling && used >= Self.cpuThreshold ? now : lastBusy[topKey]
             if let busy { busyNow[topKey] = busy }
-            let isNew = now.timeIntervalSince(top.started) < Self.newGrace
+            let isNew = now.timeIntervalSince(top.started) < newGrace
             let recentlyBusy = busy.map { now.timeIntervalSince($0) < Self.activeWindow } ?? false
             if isNew || recentlyBusy { working = true }
         }

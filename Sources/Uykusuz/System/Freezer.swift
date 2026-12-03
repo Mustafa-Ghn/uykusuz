@@ -108,6 +108,7 @@ enum FreezePlanner {
         "com.panic.Nova",                   // Nova (cask nova)
         "com.anthropic.claudefordesktop",   // Claude (installed)
         "com.openai.codex",                 // ChatGPT (hosts Codex and computer use; installed)
+        "com.deepseek.dsh",                 // DeepSeek Harness (installed)
         "com.conductor.app",                // Conductor (installed)
         "com.t3tools.t3code",               // T3 Code (Nightly; installed)
         "com.t3tools.t3code.reasoning",     // T3 Code (Reasoning; installed)

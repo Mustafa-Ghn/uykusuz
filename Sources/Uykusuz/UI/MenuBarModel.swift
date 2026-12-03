@@ -61,9 +61,12 @@ final class MenuBarModel {
     static let startFailedText = "Başlatılamadı"
     /// What the item reads for the automatic session instead of a
     /// countdown (fork addition): it lasts while Claude works, not to a
-    /// time anyone set.
-    static let autoSessionText = "Claude"
-    static let autoSessionAccessibilityText = "Claude çalıştıkça açık"
+    /// time anyone set. `agent`: whose work keeps it on
+    /// (`SessionManager.autoSessionAgentName`).
+    static let autoSessionText = AgentActivity.claudeName
+    static func autoSessionAccessibilityText(agent: String = autoSessionText) -> String {
+        "\(agent) çalıştıkça açık"
+    }
 
     var phase: Phase = .idle
     /// Concise start failure shown beside the pills; cleared on the next

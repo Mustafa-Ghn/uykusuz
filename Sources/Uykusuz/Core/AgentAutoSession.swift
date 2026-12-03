@@ -180,6 +180,7 @@ final class AgentAutoSession {
 
     private let manager: SessionManager
     private let agentState: @MainActor (Config) -> ClaudeActivity.State
+    private let agentName: @MainActor () -> String
     private let readPower: @MainActor () -> (percent: Int?, isCharging: Bool)
     private let thermal: @MainActor () -> ProcessInfo.ThermalState
     private let clock: @MainActor () -> Date
@@ -195,12 +196,14 @@ final class AgentAutoSession {
     init(
         manager: SessionManager,
         agentState: @escaping @MainActor (Config) -> ClaudeActivity.State = { AgentActivity.state(config: $0, paths: .fromEnvironment()) },
+        agentName: @escaping @MainActor () -> String = { AgentActivity.workingAgentName },
         readPower: @escaping @MainActor () -> (percent: Int?, isCharging: Bool) = AgentAutoSession.livePower,
         thermal: @escaping @MainActor () -> ProcessInfo.ThermalState = { ProcessInfo.processInfo.thermalState },
         clock: @escaping @MainActor () -> Date = { Date() }
     ) {
         self.manager = manager
         self.agentState = agentState
+        self.agentName = agentName
         self.readPower = readPower
         self.thermal = thermal
         self.clock = clock
@@ -240,6 +243,9 @@ final class AgentAutoSession {
         defer { ticking = false }
         let config = manager.config
         let reading = agentState(config)
+        // Only on a change: the status item redraws when this is set.
+        let name = agentName()
+        if manager.autoSessionAgentName != name { manager.autoSessionAgentName = name }
         let waiting = reading.waitingSince
         // Off, a wait counts as work, as it did before this setting.
         let endsWhileWaiting = config.endWhileWaiting
