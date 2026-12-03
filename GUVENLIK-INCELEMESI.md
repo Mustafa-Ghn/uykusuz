@@ -99,8 +99,10 @@ Root olarak çalışan başka bir şey yoktur.
   `--set-hotspot-password` ve `--set-api-key` (0.22.0) değeri yankısız olarak
   yalnızca `/dev/tty`'den okur; terminali olmayan bir süreçte hiçbir şey
   kaydetmez.
-  Telefonun kendisinin verdiği parola (0.17.0) yalnızca o katılma için
-  bellekte tutulur; kaydedilmez ve günlüğe yazılmaz.
+  Telefonun kendisinin verdiği parola (0.17.0) günlüğe yazılmaz. 0.23.0'dan
+  beri o parolayla yapılan katılma başarılı olursa parola, Ayarlar'daki
+  hotspot ağ adının hesabına, aynı `uykusuz-hotspot` kaydına yazılır; kayıtlı
+  parola aynıysa dokunulmaz, farklıysa yenisiyle değiştirilir.
 - **Konum izni:** Yalnızca macOS'un Wi-Fi adlarını gösterebilmesi için
   istenir. Konum verisi okunmaz ya da saklanmaz.
 - **Ekran kaydı izni (0.12.0):** Yalnızca kullanıcı bir alan çizip dinlemek

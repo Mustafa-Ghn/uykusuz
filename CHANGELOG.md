@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.23.0 — 2026-12-03
+
+### Eklenenler
+
+- **Hotspot parolası ilk bağlanmada yakalanır.** Hotspot parolasını girmediyseniz, Uykusuz hotspot'u telefondan açtırıp telefonun verdiği parolayla ilk kez başarıyla katıldığında bu parolayı Anahtar Zinciri'ne kaydeder. Telefon sonra uyandırılamazsa (kapalı Bluetooth, onu desteklemeyen bir macOS) hotspot'a kayıtlı parolayla katılır. Telefonda parola değişirse kayıt bir sonraki katılmada güncellenir; katılma başarısız olursa hiçbir şey kaydedilmez.
+
 ## 0.22.0 — 2026-12-03
 
 ### Eklenenler

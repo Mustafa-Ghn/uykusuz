@@ -634,7 +634,7 @@ struct SettingsView: View {
         Section {
             TextField("Hotspot ağ adı (SSID)", text: bind(\.hotspotSSID))
             Toggle("Hotspot'u telefondan açtır", isOn: bind(\.wakeHotspot))
-            Text("Kimseye bağlı olmayan bir iPhone ya da iPad hotspot'unu yayınlamaz, tarama da onu bulamaz. Bu ayar açıkken Uykusuz, Wi-Fi menüsünün yaptığı gibi, yukarıdaki adı taşıyan ve bu Mac'le aynı Apple hesabındaki cihazdan Bluetooth üzerinden hotspot'unu açmasını ister. Ağ adını ve parolayı cihaz verir; parola kaydetmeniz gerekmez. Cihaz yanıt vermezse aşağıdaki kayıtlı parolayla taranır. Addaki kesme işaretinin biçimi (' ya da \u{2019}) fark etmez.")
+            Text("Kimseye bağlı olmayan bir iPhone ya da iPad hotspot'unu yayınlamaz, tarama da onu bulamaz. Bu ayar açıkken Uykusuz, Wi-Fi menüsünün yaptığı gibi, yukarıdaki adı taşıyan ve bu Mac'le aynı Apple hesabındaki cihazdan Bluetooth üzerinden hotspot'unu açmasını ister. Ağ adını ve parolayı cihaz verir; parola kaydetmeniz gerekmez. Uykusuz bu parolayı ilk başarılı katılmada aşağıya kaydeder. Cihaz yanıt vermezse kayıtlı parolayla taranır. Addaki kesme işaretinin biçimi (' ya da \u{2019}) fark etmez.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {

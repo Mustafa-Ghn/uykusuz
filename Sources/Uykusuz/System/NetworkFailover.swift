@@ -1065,7 +1065,9 @@ final class NetworkFailover {
             switch answer {
             case let .woken(wake):
                 passwordReport = nil
-                await join(wake.ssid, password: wake.password, on: iface)
+                if await join(wake.ssid, password: wake.password, on: iface) {
+                    await keepWokenPassword(wake.password, for: ssid)
+                }
                 return
             case .noAnswer:
                 asked = true
@@ -1127,15 +1129,42 @@ final class NetworkFailover {
         return true
     }
 
-    private func join(_ ssid: String, password: String, on iface: String) async {
+    /// Whether the join went through: the network was found and the
+    /// association took the password.
+    @discardableResult
+    private func join(_ ssid: String, password: String, on iface: String) async -> Bool {
         Log.info("joining hotspot \(ssid) on \(iface) (attempt \(machine.joins))")
         do {
             let joined = try await hotspotJoiner.join(ssid: ssid, password: password, interfaceName: iface)
             if !joined {
                 Log.error("CoreWLAN scan found no network for hotspot \(ssid); retrying with backoff")
             }
+            return joined
         } catch {
             Log.error("CoreWLAN hotspot join failed: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// The password a woken device gave, once a join has shown it works,
+    /// is saved under the configured name: the account the keychain read
+    /// above looks under. The next time the device cannot be asked
+    /// (Bluetooth off, or a macOS that took the call away) the hotspot is
+    /// still joined. A saved password that already matches is left alone;
+    /// one that differs is out of date, since the device's is the one in
+    /// use. A failure is logged and changes nothing else. The password is
+    /// never logged.
+    private func keepWokenPassword(_ password: String, for ssid: String) async {
+        let keychain = self.keychain
+        do {
+            let saved = try await keychainQueue.run { () -> Bool in
+                if (try? keychain.get(service: KeychainStore.service, account: ssid)) == password { return false }
+                try keychain.set(service: KeychainStore.service, account: ssid, value: password)
+                return true
+            }
+            if saved { Log.info("hotspot password for \(ssid) saved from the device's answer") }
+        } catch {
+            Log.error("hotspot password from the device's answer not saved: \(error.localizedDescription)")
         }
     }
 

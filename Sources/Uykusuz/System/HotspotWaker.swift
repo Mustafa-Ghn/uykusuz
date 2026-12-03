@@ -2,8 +2,9 @@ import Foundation
 import ObjectiveC
 
 /// What a phone answered when asked to turn its hotspot on: the network to
-/// join and its password. Held for the one join it is for; never logged,
-/// never stored.
+/// join and its password. Never logged. Once a join with it goes through,
+/// the failover saves the password in the keychain under the configured
+/// name, for a later join where the device cannot be asked.
 struct HotspotWake: Equatable, Sendable {
     let ssid: String
     let password: String

@@ -289,7 +289,9 @@ yapılmaz. Belgelenmemiş bir arayüz olduğundan bir macOS güncellemesiyle
 ## Hotspot parolası
 
 Hotspot parolası giriş Anahtar Zinciri'nde genel bir parola kaydıdır
-(servis `uykusuz-hotspot`). Erişim listesi yalnızca onu kaydeden Uykusuz
+(servis `uykusuz-hotspot`). Kaydı Ayarlar, `--set-hotspot-password` ya da
+(0.23.0'dan beri) uyandırılan telefonun verdiği parolayla yapılan başarılı
+bir katılma yazar. Erişim listesi yalnızca onu kaydeden Uykusuz
 derlemesini adlandırır; bu yüzden onu isteyen başka bir program, reddedebileceğiniz
 sistem Anahtar Zinciri istemini alır. Uykusuz kaydı istemler kapalıyken
 okur: okuyamadığı bir kayıt, istem gösterilmeden ya da sessizce yok

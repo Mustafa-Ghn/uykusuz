@@ -14,8 +14,10 @@ telefondan açtır** (varsayılan olarak açık) bunu aşar: her katılma deneme
 önce Uykusuz, Wi-Fi menüsünün kullandığı Sharing çerçevesiyle
 (`SFRemoteHotspotSession`) yakındaki cihazları sorar ve adı Ayarlar'daki adla
 aynı olan cihazdan hotspot'unu açmasını ister. Cihaz ağ adını ve parolayı
-verir; Uykusuz o ağa bu parolayla katılır. Parola yalnızca o katılma için
-bellekte tutulur, kaydedilmez ve günlüğe yazılmaz. Adlar kesme işaretinin
+verir; Uykusuz o ağa bu parolayla katılır. Parola günlüğe yazılmaz. Katılma
+başarılı olursa Uykusuz parolayı giriş anahtar zincirine, Ayarlar'daki adın
+kaydına yazar (kayıtlı parola aynıysa dokunmaz); cihaz bir sonraki sefer
+uyandırılamazsa ağı bu kayıtlı parolayla tarayıp katılır. Adlar kesme işaretinin
 biçimine bakılmadan karşılaştırılır: klavyeden yazılan `'` ile iOS'un cihaz
 adına koyduğu `’` aynı sayılır. Cihazın Mac'le aynı Apple hesabında (ya da Aile
 Paylaşımı'nda) olması ve iki tarafta Bluetooth'un açık olması gerekir. Bu yol

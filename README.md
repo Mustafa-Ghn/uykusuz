@@ -245,6 +245,10 @@ kodlama ajanının kabuğunda değeri okumaz, ajan da anahtarınızı ya da
 parolanızı görmez. Her yeniden kurulumdan sonra hotspot parolası yeniden
 girilir; aynı komutu yeniden çalıştırmanız yeter.
 
+Hotspot parolasını hiç girmezseniz de olur: telefonunuz Mac'le aynı Apple
+hesabındaysa Uykusuz hotspot'u ondan açtırır ve telefonun verdiği parolayı ilk
+başarılı katılmada kendisi kaydeder ([ayrıntılar](#ek-özellikler)).
+
 ### Gerekli izinler
 
 Kurulum yalnızca yönetici parolasını ister. Diğer izinleri macOS, ilgili
@@ -908,7 +912,11 @@ cihazdan Bluetooth üzerinden hotspot'unu açmasını ister (Ayarlar'daki
 **Hotspot'u telefondan açtır**, varsayılan olarak açık). Ağ adını ve parolayı
 cihaz verir: parola kaydetmeniz gerekmez, addaki kesme işaretinin biçimi
 (' ya da ’) de fark etmez. Bu yol yalnızca denendiği macOS sürümünde (26)
-kullanılır.
+kullanılır. Parolayı girmediyseniz Uykusuz, cihazın verdiği parolayı ilk
+başarılı katılmada giriş anahtar zincirinize kaydeder; telefon bir sonraki
+sefer uyandırılamazsa (kapalı Bluetooth, onu desteklemeyen bir macOS) hotspot'a
+bu parolayla katılır. Telefonda parolayı değiştirirseniz kayıt bir sonraki
+katılmada güncellenir.
 
 Cihaz yanıt vermezse (başka marka bir telefon, kapalı Bluetooth, başka bir
 Apple hesabı) Uykusuz ağı adıyla tarar ve Ayarlar'a girdiğiniz parolayla

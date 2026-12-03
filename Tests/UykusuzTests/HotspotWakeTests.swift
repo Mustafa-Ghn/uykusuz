@@ -122,12 +122,15 @@ final class HotspotWakeTests: XCTestCase {
     }
 
     /// The device answers with the network's own name and password: that
-    /// is what is joined, and the keychain is never opened.
-    func testAWokenDeviceIsJoinedUnderItsOwnNameWithItsOwnPassword() async {
+    /// is what is joined, without a saved password. Once the join goes
+    /// through, the password is saved under the configured name, where the
+    /// keychain read looks the next time the device cannot be asked.
+    func testAWokenDeviceIsJoinedUnderItsOwnNameWithItsOwnPassword() async throws {
         let waker = FakeHotspotWaker(.woken(HotspotWake(ssid: phone, password: "from the phone")))
         let joiner = RecordingHotspotJoiner()
         let notifier = RecordingNotifier()
-        let n = driver(waker, keychain: UntouchedKeychain(), joiner: joiner, notifier: notifier)
+        let keychain = FakeKeychainStore()
+        let n = driver(waker, keychain: keychain, joiner: joiner, notifier: notifier)
 
         await n.joinHotspot()
 
@@ -135,6 +138,47 @@ final class HotspotWakeTests: XCTestCase {
         XCTAssertEqual(joiner.calls, [.init(ssid: phone, password: "from the phone", interfaceName: "en0")])
         XCTAssertNil(n.passwordReport)
         XCTAssertEqual(notifier.posts.map(\.title), [])
+        XCTAssertEqual(try keychain.get(service: KeychainStore.service, account: typed), "from the phone")
+    }
+
+    /// A join that did not go through proves nothing about the password:
+    /// nothing is saved.
+    func testAWokenPasswordIsNotSavedWhenTheJoinFails() async throws {
+        let waker = FakeHotspotWaker(.woken(HotspotWake(ssid: phone, password: "from the phone")))
+        let joiner = RecordingHotspotJoiner()
+        joiner.result = false
+        let keychain = FakeKeychainStore()
+        let n = driver(waker, keychain: keychain, joiner: joiner)
+
+        await n.joinHotspot()
+
+        XCTAssertEqual(joiner.calls.count, 1)
+        XCTAssertNil(try keychain.get(service: KeychainStore.service, account: typed))
+    }
+
+    /// The saved password is replaced only when the device's differs; the
+    /// same one is not written again.
+    func testASavedPasswordIsReplacedOnlyWhenTheDevicesDiffers() async throws {
+        final class CountingKeychain: KeychainStoring, @unchecked Sendable {
+            let inner = FakeKeychainStore()
+            private let lock = NSLock()
+            private var _sets = 0
+            var sets: Int { lock.withLock { _sets } }
+            func get(service: String, account: String) throws -> String? { try inner.get(service: service, account: account) }
+            func set(service: String, account: String, value: String) throws {
+                lock.withLock { _sets += 1 }
+                try inner.set(service: service, account: account, value: value)
+            }
+            func delete(service: String, account: String) throws { try inner.delete(service: service, account: account) }
+        }
+        let keychain = CountingKeychain()
+        try keychain.inner.set(service: KeychainStore.service, account: typed, value: "from the phone")
+        await driver(FakeHotspotWaker(.woken(HotspotWake(ssid: phone, password: "from the phone"))), keychain: keychain, joiner: RecordingHotspotJoiner()).joinHotspot()
+        XCTAssertEqual(keychain.sets, 0, "the same password is left alone")
+
+        await driver(FakeHotspotWaker(.woken(HotspotWake(ssid: phone, password: "changed on the phone"))), keychain: keychain, joiner: RecordingHotspotJoiner()).joinHotspot()
+        XCTAssertEqual(keychain.sets, 1)
+        XCTAssertEqual(try keychain.get(service: KeychainStore.service, account: typed), "changed on the phone")
     }
 
     /// No device answered (another maker's phone, or the iPhone is not in
