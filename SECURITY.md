@@ -76,14 +76,19 @@ sürecinin argümanları okunamazsa Docker duraklatılmaz.
 **ChatGPT (Codex).** Otomatik oturum için süreç tablosunda `codex` adlı bir
 süreç arar ve onun süreç ağacının işlemci süresini ölçer. Böyle bir süreç
 varsa `~/.codex/sessions` altındaki `.jsonl` dosyalarının yalnızca değişme
-zamanına bakar; içeriklerini okumaz, hiçbir şey yazmaz ve saklamaz.
+zamanına bakar, hiçbir şey yazmaz. Turun sürüp sürmediğini ve yanıt beklenip
+beklenmediğini anlamak için bu dosyalarda yalnızca tur başlangıcı, tur bitişi
+ve araç çağrısı satırlarının türünü, çağrı kimliğini ve zamanını okur;
+konuşmanın, komutların ve çıktıların içeriğini okumaz ve hiçbirini saklamaz.
 
 **DeepSeek Harness.** Otomatik oturum için süreç tablosuna bakar; adı DeepSeek
 Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan
 süreçlerinin işlemci süresini ölçer. Böyle bir süreç varsa `~/.dsh/sessions`
 altındaki dosyaların yalnızca değişme zamanına bakar; içeriklerini okumaz,
 hiçbir şey yazmaz ve saklamaz. Hangi ajanın çalıştığını ayırt etmek için ajan
-sürecinin açık tuttuğu dosyaların yollarını da okur. DeepSeek Harness kurulu değilse bu klasöre hiç
+sürecinin açık tuttuğu dosyaların yollarını da okur; açık her oturumun durum
+dosyasından (`~/.dsh/storages/session_projcache`) yalnızca turun açık olup
+olmadığını ve yanıtsız araç çağrılarının zamanını alır. DeepSeek Harness kurulu değilse bu klasöre hiç
 bakılmaz.
 
 **Claude entegrasyonu.** Otomatik oturum, güç kilitlerini IOKit üzerinden

@@ -225,7 +225,7 @@ final class DeepSeekActivityTests: XCTestCase {
         try Data("x".utf8).write(to: file)
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
-        let paths = DeepSeekActivity.liveOpenPaths(getpid()).map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
+        let paths = (DeepSeekActivity.liveOpenPaths(getpid()) ?? []).map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
         XCTAssertTrue(paths.contains(file.resolvingSymlinksInPath().path))
     }
 

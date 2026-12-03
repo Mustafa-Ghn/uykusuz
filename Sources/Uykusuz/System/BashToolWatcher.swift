@@ -115,6 +115,12 @@ final class BashToolWatcher {
         return working
     }
 
+    /// When the command whose top process is `pid` last used CPU, as far
+    /// as the readings go back (`activeWindow`).
+    func lastBusy(pid: pid_t) -> Date? {
+        lastBusy.first { $0.key.pid == pid }?.value
+    }
+
     // MARK: Live readings
 
     nonisolated static let shells: Set<String> = ["zsh", "bash", "sh", "fish"]

@@ -4,6 +4,18 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.21.0 — 2026-12-03
+
+### Eklenenler
+
+- **ChatGPT ve DeepSeek Harness'ın yanıt beklediği anlaşılır.** Ajan bir komut için onay ya da bir soruya yanıt beklerken çalışıyor sayılmaz: Claude'daki bekleme süresi işler ve kapak kapalıysa Uykusuz "DeepSeek sizi bekliyor" ya da "ChatGPT sizi bekliyor" diye sesle söyler. Uyarı, bekleme başladıktan yaklaşık bir buçuk dakika sonra gelir.
+- **Tur sürdükçe oturum açık kalır.** Uykusuz artık ajanın kendi oturum kaydından turun sürüp sürmediğini okur: model uzun süre sessizce düşünürken ya da uzun bir komut koşarken oturum bitmez, tur bitince bitiş süresi hemen işlemeye başlar. Kayıt okunamazsa önceki yöntem (dosya zamanı ve işlemci kullanımı) kullanılır.
+
+### Değişenler
+
+- Oturum bitiş bildirimleri ve sesli uyarılar çalışan ya da bekleyen ajanın adını söyler ("DeepSeek çalışmayı bıraktı", "ChatGPT hâlâ yanıtınızı bekliyor").
+- Menü çubuğunda, hiçbir ajan çalışmıyorken yanıt bekleyen ajanın adı yazar.
+
 ## 0.20.1 — 2026-12-03
 
 ### Düzeltilenler

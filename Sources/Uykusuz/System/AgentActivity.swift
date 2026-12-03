@@ -44,9 +44,10 @@ enum AgentActivity {
     /// them, it is at work while an app in `config.autoSessionAgents` holds
     /// a sleep assertion.
     ///
-    /// A ChatGPT or DeepSeek Harness agent at work (`CodexActivity`,
-    /// `DeepSeekActivity`) counts either way, and over a Claude that waits
-    /// on the user: work is going on.
+    /// A ChatGPT or DeepSeek Harness agent (`CodexActivity`,
+    /// `DeepSeekActivity`) is read either way. Any of the three at work is
+    /// work, over another that waits on the user; with none at work, the
+    /// one that has waited longest is what the user is told about.
     @MainActor
     static func state(config: Config, paths: Paths) -> ClaudeActivity.State {
         let now = Date()
@@ -59,10 +60,19 @@ enum AgentActivity {
             claude = isActive(bundleIDs: config.autoSessionAgents) ? .working : .idle
         }
         // Both read every tick, so their CPU readings stay one tick apart.
-        let deepSeek = deepSeekWatcher.isWorking(now: now)
-        let chatGPT = codexWatcher.isWorking(now: now)
-        if let name = agentName(claudeWorking: claude == .working, chatGPTWorking: chatGPT, deepSeekWorking: deepSeek) { workingAgentName = name }
-        return deepSeek || chatGPT ? .working : claude
+        let deepSeek = deepSeekWatcher.state(now: now)
+        let chatGPT = codexWatcher.state(now: now)
+        if let name = agentName(claudeWorking: claude == .working, chatGPTWorking: chatGPT == .working, deepSeekWorking: deepSeek == .working) {
+            workingAgentName = name
+        }
+        let all = AgentTurnRule.combined([claude, chatGPT, deepSeek])
+        if let since = all.waitingSince {
+            let waiting = [(claudeName, claude), (CodexActivity.name, chatGPT), (DeepSeekActivity.name, deepSeek)]
+            waitingAgentName = waiting.first { $0.1.waitingSince == since }?.0 ?? claudeName
+            // The session is now held for the one that waits.
+            workingAgentName = waitingAgentName
+        }
+        return all
     }
 
     /// Whose work an automatic session is kept on for; nil when nobody is at
@@ -76,12 +86,17 @@ enum AgentActivity {
     }
 
     static let claudeName = "Claude"
-    /// The agent last seen at work (`agentName`).
+    /// The agent last seen at work (`agentName`), or the one that waits on
+    /// the user while none works: whose session the automatic one is.
     @MainActor private(set) static var workingAgentName = claudeName
 
     @MainActor static let bashWatcher = BashToolWatcher()
-    @MainActor static let deepSeekWatcher = DeepSeekWatcher()
-    @MainActor static let codexWatcher = CodexActivity.watcher()
+    /// The agent that has waited on the user longest, while one does.
+    @MainActor private(set) static var waitingAgentName = claudeName
+
+    @MainActor static let deepSeekWatcher = DeepSeekActivity.watcher()
+    @MainActor static let codexSessions = CodexSessionReader()
+    @MainActor static let codexWatcher = CodexActivity.watcher(turns: { codexSessions.turns(now: $0) })
 
     /// The system's assertions now, against `bundleIDs`.
     static func isActive(bundleIDs: [String]) -> Bool {

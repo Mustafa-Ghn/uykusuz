@@ -404,9 +404,9 @@ final class AppServices {
 
     /// Claude stopped for the user (fork addition): said aloud if the lid is
     /// closed and alerts are on (`VoiceAnnouncer.announce`).
-    func announceAgentWaiting(endsAfter grace: TimeInterval?) {
+    func announceAgentWaiting(agent: String = AgentActivity.claudeName, endsAfter grace: TimeInterval?) {
         guard let announcer else { return }
-        let text = VoiceAnnouncer.waitingSentence(endsAfter: grace)
+        let text = VoiceAnnouncer.waitingSentence(agent: agent, endsAfter: grace)
         Task { await announcer.announce(text) }
     }
 
@@ -420,7 +420,7 @@ final class AppServices {
     /// Before a session ends with the lid closed: say why, while sleep is
     /// still held (`SessionManager.willEnd`).
     private func announceEnd(_ reason: EndReason) async {
-        guard let text = VoiceAnnouncer.endSentence(reason, batteryPercent: status.batteryPercent) else { return }
+        guard let text = VoiceAnnouncer.endSentence(reason, batteryPercent: status.batteryPercent, agent: manager?.autoSessionAgentName ?? AgentActivity.claudeName) else { return }
         await announcer?.announce(text)
     }
 

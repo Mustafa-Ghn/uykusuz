@@ -237,7 +237,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         autoSession.onAgentWaiting = { [weak services = manager.services, manager] in
             let c = manager.config
-            services?.announceAgentWaiting(endsAfter: c.autoSession && c.endWhileWaiting ? c.autoWaitGrace : nil)
+            services?.announceAgentWaiting(agent: AgentActivity.waitingAgentName, endsAfter: c.autoSession && c.endWhileWaiting ? c.autoWaitGrace : nil)
         }
         awaySummary.start()
         advisor.start()

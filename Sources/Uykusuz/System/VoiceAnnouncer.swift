@@ -136,21 +136,21 @@ final class VoiceAnnouncer {
     /// What is said when Claude stops for the user with the lid closed: a
     /// prompt on the screen is never seen there. `endsAfter`: the wait after
     /// which the automatic session ends, nil when it does not.
-    static func waitingSentence(endsAfter grace: TimeInterval?) -> String {
-        guard let grace else { return "Claude sizi bekliyor. Onay ya da yanıt istiyor." }
-        return "Claude sizi bekliyor. \(SessionMath.formatSpan(grace)) içinde yanıt vermezseniz oturum biter ve Mac uyur."
+    static func waitingSentence(agent: String = AgentActivity.claudeName, endsAfter grace: TimeInterval?) -> String {
+        guard let grace else { return "\(agent) sizi bekliyor. Onay ya da yanıt istiyor." }
+        return "\(agent) sizi bekliyor. \(SessionMath.formatSpan(grace)) içinde yanıt vermezseniz oturum biter ve Mac uyur."
     }
 
     /// What is said before a session ends with the lid closed, or nil for
     /// an end the user asked for.
-    static func endSentence(_ reason: EndReason, batteryPercent: Int?) -> String? {
+    static func endSentence(_ reason: EndReason, batteryPercent: Int?, agent: String = AgentActivity.claudeName) -> String? {
         switch reason {
         case .timer: "Süre doldu. Oturum bitiyor, Mac uyuyacak."
         case .batteryFloor: "Pil yüzde \(batteryPercent ?? 0). Oturum bitiyor, Mac uyuyacak."
         case .batteryUnreadable: "Pil düzeyi okunamıyor. Oturum bitiyor, Mac uyuyacak."
         case .thermalCritical: "Mac aşırı ısındı. Oturum bitiyor, Mac uyuyacak."
-        case .agentIdle: "Claude çalışmayı bıraktı. Oturum bitiyor, Mac uyuyacak."
-        case .agentWaiting: "Claude hâlâ yanıtınızı bekliyor. Oturum bitiyor, Mac uyuyacak."
+        case .agentIdle: "\(agent) çalışmayı bıraktı. Oturum bitiyor, Mac uyuyacak."
+        case .agentWaiting: "\(agent) hâlâ yanıtınızı bekliyor. Oturum bitiyor, Mac uyuyacak."
         case .user, .quit, .backstop, .recoveryUnavailable, .startFailed: nil
         }
     }

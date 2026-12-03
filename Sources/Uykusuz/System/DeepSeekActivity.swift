@@ -72,10 +72,10 @@ enum DeepSeekActivity {
         _ pid: pid_t,
         now: Date,
         window: TimeInterval = writeWindow,
-        openPaths: (pid_t) -> [String] = liveOpenPaths
+        openPaths: (pid_t) -> [String]? = liveOpenPaths
     ) -> Bool {
         let fm = FileManager.default
-        for path in openPaths(pid) where path.hasSuffix("/" + lockName) {
+        for path in openPaths(pid) ?? [] where path.hasSuffix("/" + lockName) {
             let session = URL(fileURLWithPath: path).deletingLastPathComponent()
             let files = (try? fm.contentsOfDirectory(at: session, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
             for file in files where file.lastPathComponent != lockName {
@@ -87,14 +87,62 @@ enum DeepSeekActivity {
         return false
     }
 
-    /// Paths of the files a process of this user has open.
-    nonisolated static func liveOpenPaths(_ pid: pid_t) -> [String] {
+    /// Where each session the host `pid` holds open stands, from the state
+    /// the harness keeps beside its sessions: one small JSON file per
+    /// session, rewritten within seconds of every event, that says whether
+    /// a turn is open and which tool calls have no result yet. Only those
+    /// two fields are read. nil when the host's open files cannot be listed
+    /// or a session has no readable state, so the caller falls back on file
+    /// dates and CPU.
+    nonisolated static func turns(
+        host pid: pid_t,
+        openPaths: (pid_t) -> [String]? = liveOpenPaths
+    ) -> [AgentTurn]? {
+        guard let paths = openPaths(pid) else { return nil }
+        let fm = FileManager.default
+        var out: [AgentTurn] = []
+        for path in paths where path.hasSuffix("/" + lockName) {
+            // <home>/sessions/<workspace>/<session>/session.lock
+            let session = URL(fileURLWithPath: path).deletingLastPathComponent()
+            let home = session.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            let state = home.appendingPathComponent("storages/session_projcache/sessions/\(session.lastPathComponent).json")
+            guard let data = try? Data(contentsOf: state), var turn = turn(fromState: data) else { return nil }
+            let files = ((try? fm.contentsOfDirectory(at: session, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []) + [state]
+            for file in files where file.lastPathComponent != lockName {
+                if let written = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
+                    turn.lastWrite = max(turn.lastWrite, written)
+                }
+            }
+            out.append(turn)
+        }
+        return out
+    }
+
+    /// A session's state file, reduced to its turn. nil when the file does
+    /// not have the shape this was written against.
+    nonisolated static func turn(fromState data: Data) -> AgentTurn? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = (root["record"] as? [String: Any])?["rows"] as? [String: Any],
+              let approval = (rows["approvalState"] as? [String: Any])?["val"] as? [String: Any],
+              let open = approval["turnOpen"] as? Bool else { return nil }
+        let stats = (rows["sessionStats"] as? [String: Any])?["val"] as? [String: Any]
+        let pending = (stats?["pendingCalls"] as? [String: Any] ?? [:]).values.compactMap { ($0 as? NSNumber)?.doubleValue }
+        return AgentTurn(
+            open: open,
+            pendingSince: open ? pending.min().map { Date(timeIntervalSince1970: $0 / 1000) } : nil,
+            lastWrite: .distantPast
+        )
+    }
+
+    /// Paths of the files a process of this user has open; nil when they
+    /// cannot be listed.
+    nonisolated static func liveOpenPaths(_ pid: pid_t) -> [String]? {
         let wanted = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
-        guard wanted > 0 else { return [] }
+        guard wanted > 0 else { return nil }
         let stride = MemoryLayout<proc_fdinfo>.stride
         var fds = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(wanted) / stride + 8)
         let got = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &fds, Int32(fds.count * stride))
-        guard got > 0 else { return [] }
+        guard got > 0 else { return nil }
         var paths: [String] = []
         let vnode: UInt32 = 1 // PROX_FDTYPE_VNODE
         let size = Int32(MemoryLayout<vnode_fdinfowithpath>.size)
@@ -123,6 +171,14 @@ enum DeepSeekActivity {
 
 typealias DeepSeekWatcher = AgentHostWatcher
 
+extension DeepSeekActivity {
+    /// The watcher as the app runs it: with the sessions' own state.
+    @MainActor
+    static func watcher() -> AgentHostWatcher {
+        AgentHostWatcher(turns: { pid, _ in DeepSeekActivity.turns(host: pid) })
+    }
+}
+
 /// The live reading of an agent that has no hooks, once per
 /// `AgentAutoSession` tick: it finds the agent's host processes and keeps
 /// the CPU readings of their process trees between calls. The defaults are
@@ -136,8 +192,10 @@ final class AgentHostWatcher {
     private let isHost: (BashToolWatcher.Process) -> Bool
     private let wroteRecently: (Date) -> Bool
     private let hostWroteRecently: (pid_t, Date) -> Bool
-    /// The hosts at work in the last reading: their process tree used CPU,
-    /// or a session they hold open was written.
+    private let turns: ((pid_t, Date) -> [AgentTurn]?)?
+    /// The hosts at work in the last reading: a turn is under way in a
+    /// session of theirs (`AgentTurnRule`); or, where that cannot be read,
+    /// their process tree used CPU or a session they hold open was written.
     private(set) var workingHosts: Set<pid_t> = []
     private let tree: BashToolWatcher
     /// Whether each process seen is a host, so its arguments are read once.
@@ -146,7 +204,9 @@ final class AgentHostWatcher {
     /// `hostNames`: the short names a host can have, so `isHost`, which may
     /// read a process's arguments, is asked of few processes. `publish`
     /// receives the hosts at work after each reading. `treeCounts`: whether
-    /// CPU used by the hosts' process trees is taken for work now.
+    /// CPU used by the hosts' process trees is taken for work now. `turns`:
+    /// where a host's sessions stand, nil from it when that cannot be read;
+    /// without it only file dates and CPU are gone by.
     init(
         hostNames: Set<String> = DeepSeekActivity.hostNames,
         read: @escaping () -> [BashToolWatcher.Process] = BashToolWatcher.liveProcesses,
@@ -155,8 +215,10 @@ final class AgentHostWatcher {
         wroteRecently: @escaping (Date) -> Bool = { DeepSeekActivity.wroteRecently(now: $0) },
         hostWroteRecently: @escaping (pid_t, Date) -> Bool = { DeepSeekActivity.hostWroteRecently($0, now: $1) },
         publish: @escaping (Set<pid_t>) -> Void = { found in DeepSeekActivity.workingHosts.withLock { $0 = found } },
-        treeCounts: @escaping (Date) -> Bool = { _ in true }
+        treeCounts: @escaping (Date) -> Bool = { _ in true },
+        turns: ((pid_t, Date) -> [AgentTurn]?)? = nil
     ) {
+        self.turns = turns
         self.treeCounts = treeCounts
         self.hostNames = hostNames
         self.publish = publish
@@ -180,6 +242,11 @@ final class AgentHostWatcher {
     private let box: Box
 
     func isWorking(now: Date, uptime: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Bool {
+        state(now: now, uptime: uptime) == .working
+    }
+
+    /// At work, waiting on the user (only where `turns` can tell), or idle.
+    func state(now: Date, uptime: TimeInterval = ProcessInfo.processInfo.systemUptime) -> ClaudeActivity.State {
         let all = read()
         var seen: [pid_t: (started: Date, isHost: Bool)] = [:]
         var hosts: Set<pid_t> = []
@@ -198,8 +265,22 @@ final class AgentHostWatcher {
         box.hosts = hosts
         // Read every tick, so the CPU readings stay one tick apart.
         let treeBusy = tree.isWorking(now: now, uptime: uptime)
-        workingHosts = hosts.filter { tree.workingTops.contains($0) || hostWroteRecently($0, now) }
+        var states: [pid_t: ClaudeActivity.State] = [:]
+        var turnsRead = false
+        for host in hosts {
+            if let turns = turns?(host, now) {
+                turnsRead = true
+                states[host] = AgentTurnRule.state(turns: turns, treeLastBusy: tree.lastBusy(pid: host), now: now)
+            } else {
+                states[host] = tree.workingTops.contains(host) || hostWroteRecently(host, now) ? .working : .idle
+            }
+        }
+        workingHosts = hosts.filter { states[$0] == .working }
         publish(workingHosts)
-        return DeepSeekActivity.isWorking(hostRunning: !hosts.isEmpty, treeBusy: treeBusy && treeCounts(now)) { wroteRecently(now) }
+        guard turnsRead else {
+            let working = DeepSeekActivity.isWorking(hostRunning: !hosts.isEmpty, treeBusy: treeBusy && treeCounts(now)) { wroteRecently(now) }
+            return working ? .working : .idle
+        }
+        return AgentTurnRule.combined(Array(states.values))
     }
 }

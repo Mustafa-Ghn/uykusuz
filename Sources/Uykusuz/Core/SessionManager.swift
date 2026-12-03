@@ -3296,8 +3296,8 @@ final class SessionManager {
             : "Önceki bir oturum geride değişiklikler bıraktı; hepsi geri alındı."
         case .recoveryUnavailable: "Uykusuz, diskte bulunan oturum için kurtarma ajanını etkinleştiremediğinden oturumu bitirdi. Uyku normale döndü."
         case .startFailed: "Uykusuz uykuyu devre dışı bırakamadığından hiçbir oturum başlatılmadı. Uyku normale döndü."
-        case .agentIdle: "Claude çalışmayı bıraktı; otomatik oturum bitti. Uyku normale döndü."
-        case .agentWaiting: "Claude sizden yanıt bekliyordu ve yanıt gelmedi; otomatik oturum bitti. Uyku normale döndü. Yanıt verince oturum yeniden başlar."
+        case .agentIdle: "\(autoSessionAgentName) çalışmayı bıraktı; otomatik oturum bitti. Uyku normale döndü."
+        case .agentWaiting: "\(autoSessionAgentName) sizden yanıt bekliyordu ve yanıt gelmedi; otomatik oturum bitti. Uyku normale döndü. Yanıt verince oturum yeniden başlar."
         }
     }
 }

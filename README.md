@@ -317,12 +317,26 @@ aynı adı kullanır: "ChatGPT çalıştıkça açık; ChatGPT durunca 5 dk sonr
 biter". Yukarıdaki devralma, duraklatma ve güvenlik payı kuralları aynen
 geçerlidir.
 
-- **Nasıl algılanır.** Uykusuz, ajan sürecinin çalışıp çalışmadığına, oturum
-  dosyalarının değişme zamanına (`~/.codex/sessions`, `~/.dsh/sessions`) ve
-  ajan sürecinin işlemci kullanımına bakar. Dosyaların içeriği okunmaz.
-- **Yanıt beklerken.** Bu ajanların hook'u olmadığı için sizden yanıt
-  bekledikleri anlaşılamaz: sesli "sizi bekliyor" uyarısı gelmez ve oturum,
-  ajan 5 dakika boş kalınca biter.
+- **Nasıl algılanır.** Uykusuz, ajanın kendi oturum kayıtlarından turun sürüp
+  sürmediğini okur: ChatGPT'de oturum dosyasındaki tur başlangıcı ve bitişi
+  (`~/.codex/sessions`), DeepSeek Harness'ta oturumun durum dosyası
+  (`~/.dsh/storages`). Tur sürdükçe ajan çalışıyor sayılır, model uzun süre
+  sessizce düşünse ya da uzun bir derleme koşsa da; tur bitince oturumun
+  bitiş süresi hemen işlemeye başlar. Kayıtlardan yalnızca olayın türü ve
+  zamanı okunur, konuşmanın içeriği okunmaz. Kayıt okunamazsa dosyaların
+  değişme zamanına ve ajan sürecinin işlemci kullanımına bakılır.
+- **Yanıt beklerken.** Ajan bir komut için onay ya da bir soruya yanıt
+  beklerken çalışıyor sayılmaz; Claude'daki bekleme kuralları aynen işler:
+  bekleme süresi (varsayılan 5 dakika) içinde yanıt gelmezse otomatik oturum
+  biter ve kapak kapalıysa Uykusuz "DeepSeek sizi bekliyor" ya da "ChatGPT
+  sizi bekliyor" diye sesle söyler. Bekleme, yanıtsız bir araç çağrısından,
+  kayda 90 saniyedir bir şey yazılmamasından ve ajanın işlemci
+  kullanmamasından anlaşılır; bu yüzden uyarı Claude'dakinden yaklaşık bir
+  buçuk dakika geç gelir. Hiçbir şey yazdırmayan ve bu Mac'in işlemcisini
+  kullanmayan uzun bir komut (örneğin uzak bir sunucuyu bekleyen) da bekleme
+  gibi görünür; böyle işler için Ayarlar'da yanıt beklerken bitirmeyi
+  kapatabilirsiniz. Yanıtını yazıyla isteyip turu kapatan bir ajan boşta
+  sayılır.
 - **Onay soruları.** Uykusuz yalnızca Claude Code'un izin isteklerini
   onaylayabilir. Öteki ajanlarda onay sorularını ajanın kendi izin kipi
   belirler: DeepSeek Harness'ta **Full access**, ChatGPT'de tam erişim kipi
@@ -332,7 +346,7 @@ geçerlidir.
   kapanırken içinde bir görev yürüyorsa dondurulmaz; yürümüyorsa ("Diğer tüm
   uygulamaları dondur" açıkken) diğer uygulamalar gibi dondurulur ve kapak
   açılınca kaldığı yerden sürer. Karar kapak kapanırken verilir: sizden onay
-  bekleyen bir görev boşta sayılır. Komut satırından başlatılan alt ajanlar
+  ya da yanıt bekleyen bir görev çalışıyor sayılmaz. Komut satırından başlatılan alt ajanlar
   ayrı süreçlerdir ve dondurulmaz.
 - **Yalnızca Claude için olanlar.** Ağ kesintisinden sonra sürdürme, özet,
   yanıtı dinleme ve telefondan yanıt.
