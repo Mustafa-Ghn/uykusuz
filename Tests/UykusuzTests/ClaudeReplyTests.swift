@@ -19,12 +19,13 @@ final class ClaudeChatsTests: XCTestCase {
         try? fm.removeItem(at: root)
     }
 
-    private func record(_ name: String, session: String?, focus: Double?, account: String = "hesap") throws {
+    private func record(_ name: String, session: String?, focus: Double?, account: String = "hesap", spawnedFrom: [String: Any]? = nil) throws {
         let dir = sessions.appendingPathComponent("\(account)/kurum", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-        var object: [String: Any] = ["title": "yok sayılır"]
+        var object: [String: Any] = ["title": "yok sayılır", "sessionId": "local_\(name)"]
         if let session { object["cliSessionId"] = session }
         if let focus { object["lastFocusedAt"] = focus }
+        if let spawnedFrom { object["spawnedFrom"] = spawnedFrom }
         try JSONSerialization.data(withJSONObject: object).write(to: dir.appendingPathComponent("local_\(name).json"))
     }
 
@@ -79,6 +80,43 @@ final class ClaudeChatsTests: XCTestCase {
         try record("d", session: "odaksiz", focus: nil)
         try record("e", session: nil, focus: 9_000)
         XCTAssertEqual(ClaudeChats.focusedSession(in: sessions), "yeni")
+    }
+
+    func testASideChatInFrontKnowsTheChatItWasOpenedFrom() throws {
+        try record("ana", session: "ana-oturum", focus: 1_000)
+        try record("baska", session: "baska-oturum", focus: 1_500)
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true, "title": "yok sayılır"])
+        XCTAssertEqual(ClaudeChats.focusedChat(in: sessions), ClaudeChats.Focus(session: "yan-oturum", isSideChat: true, mainSession: "ana-oturum"))
+        XCTAssertEqual(ClaudeChats.focusedSession(in: sessions), "yan-oturum")
+    }
+
+    func testASideChatWhoseChatIsGoneFallsBackToTheNewestOtherChat() throws {
+        try record("baska", session: "baska-oturum", focus: 1_500)
+        try record("eski-yan", session: "eski-yan-oturum", focus: 1_800, spawnedFrom: ["sessionId": "local_yok", "sideSession": true])
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_yok", "sideSession": true])
+        XCTAssertEqual(ClaudeChats.focusedChat(in: sessions)?.mainSession, "baska-oturum")
+    }
+
+    func testAChatStartedFromAnotherButNotBesideItIsAnOrdinaryChat() throws {
+        try record("ana", session: "ana-oturum", focus: 1_000)
+        try record("gorev", session: "gorev-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": false])
+        XCTAssertEqual(ClaudeChats.focusedChat(in: sessions), ClaudeChats.Focus(session: "gorev-oturum"))
+    }
+
+    func testTheFrontOfASideChatCarriesBothReplies() throws {
+        try record("ana", session: "ana-oturum", focus: 1_000)
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true])
+        try transcript("ana-oturum", lines: [said("Ana sohbetin yanıtı.")])
+        try transcript("yan-oturum", folder: "-Users-me-baska", lines: [said("Yan sohbetin yanıtı.")])
+        let front = ClaudeChats.front(sessions: sessions, projects: projects, plans: plans)
+        XCTAssertTrue(front.isSideChat)
+        XCTAssertEqual(front.reply?.text, "Yan sohbetin yanıtı.")
+        XCTAssertEqual(front.mainChat?.text, "Ana sohbetin yanıtı.")
+        try record("ana", session: "ana-oturum", focus: 3_000)
+        let ordinary = ClaudeChats.front(sessions: sessions, projects: projects, plans: plans)
+        XCTAssertFalse(ordinary.isSideChat)
+        XCTAssertEqual(ordinary.reply?.text, "Ana sohbetin yanıtı.")
+        XCTAssertNil(ordinary.mainChat)
     }
 
     func testARecordThatCannotBeReadIsPassedOver() throws {
@@ -274,7 +312,7 @@ final class ClaudeChatsTests: XCTestCase {
 
     func testTheCommandSaysWhatWouldBeRead() {
         XCTAssertNil(LastReplyCommand.run(["--resume-frozen"]))
-        XCTAssertEqual(LastReplyCommand.run([LastReplyCommand.flag], find: { nil }), 0)
+        XCTAssertEqual(LastReplyCommand.run([LastReplyCommand.flag], find: { ClaudeFront() }), 0)
     }
 }
 
@@ -329,7 +367,11 @@ final class ClaudeReplySpeechTests: XCTestCase {
 
 @MainActor
 final class ClaudeReplyReaderTests: XCTestCase {
-    final class Found: @unchecked Sendable { var reply: ClaudeReply? }
+    final class Found: @unchecked Sendable {
+        var reply: ClaudeReply?
+        var isSideChat = false
+        var mainChat: ClaudeReply?
+    }
 
     private var root: URL!
     private var config = Config()
@@ -342,6 +384,8 @@ final class ClaudeReplyReaderTests: XCTestCase {
     private var windowReading = false
     private var shortcutCalls: [Bool] = []
     private var shortcutFree = true
+    private var screenSays: Bool?
+    private var looked: [String] = []
     private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
     override func setUp() async throws {
@@ -356,7 +400,11 @@ final class ClaudeReplyReaderTests: XCTestCase {
         let found = found
         return ClaudeReplyReader(
             config: { [unowned self] in self.config },
-            find: { found.reply },
+            find: { ClaudeFront(reply: found.reply, isSideChat: found.isSideChat, mainChat: found.mainChat) },
+            onScreen: { [unowned self] reply in
+                self.looked.append(reply.text)
+                return self.screenSays
+            },
             present: { [unowned self] reply, onFinish, onClose in
                 // As the window does: a new one closes the one before.
                 self.closers.last?()
@@ -484,6 +532,49 @@ final class ClaudeReplyReaderTests: XCTestCase {
         await press(r)
         XCTAssertEqual(shown, ["# Plan", "Başlıyorum."])
         XCTAssertEqual(dismissals, 0)
+    }
+
+    func testASideChatIsReadOnlyWhileItIsOnTheScreen() async {
+        found.reply = reply("Yan sohbet.", session: "yan")
+        found.isSideChat = true
+        found.mainChat = reply("Ana sohbet.", session: "ana")
+        let r = reader()
+        screenSays = true
+        await press(r)
+        screenSays = false
+        await press(r)
+        screenSays = nil
+        await press(r)
+        XCTAssertEqual(shown, ["Yan sohbet.", "Ana sohbet."], "unseen or not to be seen: the chat it came from")
+        XCTAssertEqual(looked, ["Yan sohbet.", "Yan sohbet.", "Yan sohbet."])
+    }
+
+    func testTheScreenIsNotLookedAtForAnOrdinaryChat() async {
+        found.reply = reply("Bitti.")
+        found.mainChat = reply("Kullanılmaz.")
+        let r = reader()
+        await press(r)
+        XCTAssertEqual(shown, ["Bitti."])
+        XCTAssertEqual(looked, [])
+    }
+
+    func testASideChatWithoutTheChatItCameFromIsReadAsItIs() async {
+        found.reply = reply("Yan sohbet.")
+        found.isSideChat = true
+        let r = reader()
+        screenSays = false
+        await press(r)
+        XCTAssertEqual(shown, ["Yan sohbet."])
+        XCTAssertEqual(looked, [])
+    }
+
+    func testAReplyIsOnTheScreenWhenAStretchOfItIs() {
+        let said = reply("Testler geçti. **Sürüm** yayımlandı ve etiket gönderildi.")
+        let screen = "Dosya Düzen sürüm yayımlandı ve etiket gönderildi Gönder".split(separator: " ").map { WordAligner.fold(String($0)) }
+        XCTAssertTrue(ClaudeReplyReader.shows(said, onScreen: screen))
+        let scattered = "ve bir etiket başka bu ve sürüm da".split(separator: " ").map { WordAligner.fold(String($0)) }
+        XCTAssertFalse(ClaudeReplyReader.shows(said, onScreen: scattered))
+        XCTAssertFalse(ClaudeReplyReader.shows(said, onScreen: []))
     }
 
     func testWithNoReplyItSaysSo() async {

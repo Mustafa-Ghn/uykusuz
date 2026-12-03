@@ -15,14 +15,25 @@ struct ClaudeReply: Equatable, Sendable {
     var isPlan = false
 }
 
+/// The chat in front as the shortcut finds it. A side chat, which Claude's
+/// desktop app opens in a pane beside the chat it came from, keeps its focus
+/// stamp after its pane is closed, so it is only read while it is on the
+/// screen; otherwise the chat it came from is.
+struct ClaudeFront: Sendable {
+    var reply: ClaudeReply?
+    var isSideChat = false
+    /// For a side chat, the chat it was opened from.
+    var mainChat: ClaudeReply?
+}
+
 /// Finds the chat the user is looking at and what Claude last said there
 /// (fork addition). Claude's desktop app stamps `lastFocusedAt` in a chat's
 /// record when the user goes to it, so the newest stamp is the chat in front
-/// of them. Only that stamp and the session's id are taken from a record, and
-/// only the session's title, folder and last message from a transcript, or
-/// the plan waiting on the user and that plan's file. Without any record, as
-/// with Claude Code in a terminal alone, the transcript written to last
-/// stands in.
+/// of them. Only that stamp, the session's ids and whether it is a side chat
+/// opened from another (`spawnedFrom`) are taken from a record, and only the
+/// session's title, folder and last message from a transcript, or the plan
+/// waiting on the user and that plan's file. Without any record, as with
+/// Claude Code in a terminal alone, the transcript written to last stands in.
 enum ClaudeChats {
     static var defaultSessionsDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -44,14 +55,50 @@ enum ClaudeChats {
         projects: URL = ClaudeDigest.defaultProjectsDirectory,
         plans: URL = defaultPlansDirectory
     ) -> ClaudeReply? {
-        let file = focusedSession(in: sessions).map { transcript(of: $0, in: projects) } ?? newestTranscript(in: projects)
-        return file.flatMap { reply(in: $0, plans: plans) }
+        front(sessions: sessions, projects: projects, plans: plans).reply
+    }
+
+    /// The chat in front, and for a side chat the chat it came from too.
+    static func front(
+        sessions: URL = defaultSessionsDirectory,
+        projects: URL = ClaudeDigest.defaultProjectsDirectory,
+        plans: URL = defaultPlansDirectory
+    ) -> ClaudeFront {
+        func read(_ session: String) -> ClaudeReply? {
+            transcript(of: session, in: projects).flatMap { reply(in: $0, plans: plans) }
+        }
+        guard let focus = focusedChat(in: sessions) else {
+            return ClaudeFront(reply: newestTranscript(in: projects).flatMap { reply(in: $0, plans: plans) })
+        }
+        return ClaudeFront(
+            reply: read(focus.session),
+            isSideChat: focus.isSideChat,
+            mainChat: focus.mainSession.flatMap(read)
+        )
+    }
+
+    struct Focus: Equatable {
+        var session: String
+        var isSideChat = false
+        /// For a side chat: the chat it was opened from, or without its record
+        /// the newest focused chat that is not a side chat.
+        var mainSession: String?
     }
 
     /// The session of the chat with the newest focus stamp, from the records
     /// at `<account>/<organization>/local_<id>.json`.
     static func focusedSession(in sessions: URL) -> String? {
-        var best: (focus: Double, session: String)?
+        focusedChat(in: sessions)?.session
+    }
+
+    static func focusedChat(in sessions: URL) -> Focus? {
+        struct Record {
+            var focus: Double
+            var id: String?
+            var session: String
+            var openedFrom: String?
+        }
+        var records: [Record] = []
         for account in children(of: sessions) {
             for organization in children(of: account) {
                 for file in children(of: organization) where file.lastPathComponent.hasPrefix("local_") && file.pathExtension == "json" {
@@ -59,11 +106,17 @@ enum ClaudeChats {
                           let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                           let focus = record["lastFocusedAt"] as? Double,
                           let session = record["cliSessionId"] as? String else { continue }
-                    if focus > best?.focus ?? 0 { best = (focus, session) }
+                    let spawn = record["spawnedFrom"] as? [String: Any]
+                    let openedFrom = spawn?["sideSession"] as? Bool == true ? spawn?["sessionId"] as? String ?? "" : nil
+                    records.append(Record(focus: focus, id: record["sessionId"] as? String, session: session, openedFrom: openedFrom))
                 }
             }
         }
-        return best?.session
+        records.sort { $0.focus > $1.focus }
+        guard let front = records.first, front.focus > 0 else { return nil }
+        guard let from = front.openedFrom else { return Focus(session: front.session) }
+        let main = records.first { $0.id != nil && $0.id == from } ?? records.first { $0.openedFrom == nil }
+        return Focus(session: front.session, isSideChat: true, mainSession: main?.session)
     }
 
     static func transcript(of session: String, in projects: URL) -> URL? {
@@ -235,13 +288,17 @@ enum LastReplyCommand {
     static let flag = "--last-reply"
     static let planLine = "Onayınızı bekleyen plan okunur."
 
-    static func run(_ arguments: [String], find: () -> ClaudeReply? = { ClaudeChats.lastReply() }) -> Int32? {
+    static let sideChatLine = "Bu bir yan sohbet: ekranda görünmüyorsa açıldığı sohbet okunur."
+
+    static func run(_ arguments: [String], find: () -> ClaudeFront = { ClaudeChats.front() }) -> Int32? {
         guard arguments.first == flag else { return nil }
-        guard let reply = find() else {
+        let front = find()
+        guard let reply = front.reply else {
             print(ClaudeReplyReader.nothingToRead)
             return 0
         }
         print("Sohbet: \(reply.title)")
+        if front.isSideChat { print(sideChatLine) }
         if reply.isPlan { print(planLine) }
         print("")
         print(ClaudeReplySpeech.plain(reply.text))

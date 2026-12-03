@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.20.1 — 2026-12-03
+
+### Düzeltilenler
+
+- **⌃⌥D yan sohbeti yalnızca ekranda açıkken okur.** Claude uygulamasında bir sohbetin yanında açılan yan sohbet, paneli kapattıktan sonra da odakta sayıldığı için ⌃⌥D onu okuyordu. Artık yan sohbete en son siz baktıysanız Uykusuz ekrana bir kez bakar: yan sohbetin yazısı görünüyorsa onu, görünmüyorsa açıldığı sohbeti okur. Bunun için ekran kaydı izni gerekir; izin yoksa açıldığı sohbet okunur. Odaktaki sohbet yan sohbet değilse ekrana hiç bakılmaz.
+
 ## 0.20.0 — 2026-12-03
 
 ### Eklenenler

@@ -3,7 +3,8 @@ import Observation
 
 /// Reads aloud what Claude last said in the chat the user is looking at, when
 /// they ask for it (fork addition): a system-wide shortcut, or the menu. While
-/// the chat waits on the user to approve a plan, the plan is read instead. It
+/// the chat waits on the user to approve a plan, the plan is read instead. A
+/// side chat is read only while it is on the screen (`ClaudeFront`). It
 /// comes in the summary's window (`SummaryPanel`), and nothing is ever read
 /// on its own. Pressing again in the same chat ends the reading; pressing in
 /// another chat, or once Claude has said something new, reads that instead.
@@ -19,6 +20,16 @@ final class ClaudeReplyReader {
     /// Before the chat's title in the window, for a plan.
     static let planTitle = "Plan"
 
+    /// Whether some of what `reply` says is among the words on the screen,
+    /// folded as `ScreenText.words` gives them: a run of words in a row, not
+    /// the odd common word.
+    nonisolated static func shows(_ reply: ClaudeReply, onScreen screen: [String]) -> Bool {
+        let text = ClaudeReplySpeech.plain(reply.text)
+        let ns = text as NSString
+        let reading = SummaryPlayer.words(in: text).map { WordAligner.fold(ns.substring(with: $0)) }
+        return WordAligner.align(reading: reading, screen: screen).contains { $0 != nil }
+    }
+
     /// The window's title: the chat's, and for a plan that it is one.
     static func title(of reply: ClaudeReply) -> String {
         reply.isPlan ? "\(planTitle) · \(reply.title)" : reply.title
@@ -27,7 +38,9 @@ final class ClaudeReplyReader {
     typealias Present = @MainActor (_ reply: ClaudeReply, _ onFinish: @escaping @MainActor () -> Void, _ onClose: @escaping @MainActor () -> Void) async -> Void
 
     @ObservationIgnored private let config: @MainActor () -> Config
-    @ObservationIgnored private let find: @Sendable () -> ClaudeReply?
+    @ObservationIgnored private let find: @Sendable () -> ClaudeFront
+    /// Whether a reply is on the screen; nil when that cannot be seen.
+    @ObservationIgnored private let onScreen: @MainActor (ClaudeReply) async -> Bool?
     @ObservationIgnored private let present: Present
     @ObservationIgnored private let dismiss: @MainActor () -> Void
     @ObservationIgnored private let resume: @MainActor () -> Void
@@ -47,7 +60,8 @@ final class ClaudeReplyReader {
 
     init(
         config: @escaping @MainActor () -> Config,
-        find: @escaping @Sendable () -> ClaudeReply? = { ClaudeChats.lastReply() },
+        find: @escaping @Sendable () -> ClaudeFront = { ClaudeChats.front() },
+        onScreen: @escaping @MainActor (ClaudeReply) async -> Bool? = { _ in nil },
         present: @escaping Present,
         dismiss: @escaping @MainActor () -> Void,
         resume: @escaping @MainActor () -> Void,
@@ -59,6 +73,7 @@ final class ClaudeReplyReader {
     ) {
         self.config = config
         self.find = find
+        self.onScreen = onScreen
         self.present = present
         self.dismiss = dismiss
         self.resume = resume
@@ -83,7 +98,17 @@ final class ClaudeReplyReader {
 
     /// The shortcut, or the menu's "Son yanıtı dinle".
     func listen() async {
-        let found = await Task.detached(priority: .userInitiated) { [find] in find() }.value
+        let front = await Task.detached(priority: .userInitiated) { [find] in find() }.value
+        var found = front.reply
+        // A side chat whose pane is closed keeps its focus stamp: the screen
+        // says whether it is still in front. Nothing is looked at otherwise.
+        if front.isSideChat, let main = front.mainChat {
+            if let side = found, await onScreen(side) == true {
+                Log.info("claude reply: the side chat is on the screen")
+            } else {
+                found = main
+            }
+        }
         let reply = found.flatMap { ClaudeReplySpeech.plain($0.text).isEmpty ? nil : $0 }
             ?? ClaudeReply(session: "", title: "Claude", text: Self.nothingToRead, at: clock())
         if reply == shown, shownID != nil {

@@ -80,8 +80,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyStore: keys
         )
         let hotKey = listenHotKey
+        let screenPermission = ScreenPermission()
         replyReader = ClaudeReplyReader(
             config: { [manager] in manager.config },
+            onScreen: { reply in
+                guard screenPermission.isGranted,
+                      let words = try? await ScreenLook().words(near: nil) else { return nil }
+                return ClaudeReplyReader.shows(reply, onScreen: words.map(\.text))
+            },
             present: { reply, onFinish, onClose in
                 await panel.show(
                     ClaudeReplySpeech.plain(reply.text),
@@ -102,7 +108,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         let areaKey = areaHotKey
         let picker = AreaPicker()
-        let screenPermission = ScreenPermission()
         areaReader = AreaReader(
             config: { [manager] in manager.config },
             hasPermission: { screenPermission.isGranted },

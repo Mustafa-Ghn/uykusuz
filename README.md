@@ -609,6 +609,12 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   terminalde kullanıyorsanız, en son yazılan oturumun yanıtı okunur.
   `~/Applications/Uykusuz.app/Contents/MacOS/Uykusuz --last-reply` okunacak
   sohbeti ve metni ses çıkarmadan yazdırır.
+- **Yan sohbet.** Claude uygulamasında bir sohbetin yanında açılan yan sohbet,
+  yalnızca ekranda açıkken okunur. Yan sohbete en son siz baktıysanız Uykusuz
+  ekrana bir kez bakar: yan sohbetin yazısı görünüyorsa onu, görünmüyorsa (ör.
+  paneli kapattıysanız) açıldığı sohbeti okur. Bunun için ekran kaydı izni
+  gerekir; izin yoksa açıldığı sohbet okunur. Odaktaki sohbet yan sohbet
+  değilse ekrana bakılmaz.
 - **Onay bekleyen plan.** Claude bir plan sunup onayınızı bekliyorsa son
   mesajın yerine plan okunur ve pencerenin başlığında sohbetin adından önce
   "Plan" yazar. Plan, `~/.claude/plans` altındaki dosyasından okunur; dosya

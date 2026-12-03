@@ -257,6 +257,13 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   plan metninden alınır; başka bir dosya açılmaz. Dosya yalnızca okunur, metin
   diske ve günlüğe yazılmaz (günlüğe yalnızca karakter sayısı yazılır), ağa
   gitmez. Yeni izin, ağ isteği ya da kalıcı bileşen yoktur.
+- **Yan sohbet yalnızca ekrandayken (0.20.1):** Odaktaki Claude sohbeti bir yan
+  sohbetse (`spawnedFrom.sideSession`) ⌃⌥D basışta ekranın tek bir görüntüsüne
+  bakar. Bunun için kayıtlardan ayrıca `sessionId` ve `spawnedFrom` alanları
+  okunur; yan sohbetin yazısı ekranda yoksa açıldığı sohbeti okur. Ekran kaydı
+  izni yoksa ekrana bakılmaz. Görüntü yalnızca bellekte kalır, yazı bu Mac'te
+  tanınır; diske, günlüğe ya da ağa bir şey gitmez. Odaktaki sohbet yan sohbet
+  değilse ekrana bakılmaz. Yeni izin, ağ isteği ya da kalıcı bileşen yoktur.
 - **Doğal Türkçe ses (0.11.0):** Uyarıları, özeti ve Claude'un yanıtını paketteki
   `Contents/Resources/Voice` klasöründen yüklenen konuşma modeli okur; imzanın mührü
   bu dosyaları da kapsar. Model Core ML ile yalnızca işlemcide çalışır. Sayı ve tarih
