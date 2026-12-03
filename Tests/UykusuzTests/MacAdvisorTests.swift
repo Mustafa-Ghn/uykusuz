@@ -558,6 +558,22 @@ final class MacSnapshotTests: XCTestCase {
         XCTAssertEqual(MacSnapshot.simulatorApps(paths: paths), [simulatorUDID: ["OrnekUygulama", "Widget"]])
     }
 
+    func testAnAppWhosePathDiffersIsFoundByItsBundleID() {
+        let readings: [pid_t: MacSnapshot.ProcessReading] = [
+            1: .init(path: "/System/Volumes/Data/Applications/Örnek Studio.app/Contents/MacOS/studio", name: "studio", memory: 100, cpuTime: 0),
+            2: .init(path: "/Users/me/Library/Android/sdk/emulator/qemu/darwin-aarch64/qemu-system-aarch64", name: "qemu-system-aarch64", memory: 50, cpuTime: 0),
+        ]
+        let running = [MacSnapshot.RunningApp(path: "/Applications/Örnek Studio.app", bundleID: "com.example.studio", canQuit: true)]
+        var asked = 0
+        let apps = MacSnapshot.apps(readings, before: [:], seconds: 2, running: running, lastActive: [:], ownBundleID: nil) { _ in
+            asked += 1
+            return "com.example.studio"
+        }
+        XCTAssertEqual(apps.first { $0.name == "Örnek Studio" }?.bundleID, "com.example.studio", "so it can be offered")
+        XCTAssertEqual(apps.first { $0.name == MacSnapshot.androidEmulatorGroup }?.memory, 50)
+        XCTAssertEqual(asked, 1)
+    }
+
     func testFiguresReadTurkish() {
         XCTAssertEqual(MacSnapshot.bytes(3_000_000_000), "2,8 GB")
         XCTAssertEqual(MacSnapshot.bytes(120 * 1_048_576), "120 MB")
@@ -650,6 +666,18 @@ final class AdviceNotificationsTests: XCTestCase {
         XCTAssertTrue(items.contains(StatusMenu.Item(title: "Defter", kind: .showNotebook)))
         let none = StatusMenu.items(sessionActive: false, sleepHeld: false, machine: nil, actions: nil, throttledBrowsers: [], error: nil)
         XCTAssertFalse(none.contains { $0.kind == .showNotebook })
+    }
+
+    func testTheVoiceIsNormalByDefaultAndItsLevelKept() throws {
+        XCTAssertEqual(Config().voiceLevel, .normal)
+        XCTAssertEqual(try JSONDecoder().decode(Config.self, from: Data("{}".utf8)).voiceLevel, .normal)
+        XCTAssertEqual(try JSONDecoder().decode(Config.self, from: Data(#"{"voiceLevel":"bilinmeyen"}"#.utf8)).voiceLevel, .normal)
+        var loud = Config()
+        loud.voiceLevel = .loud
+        XCTAssertEqual(try JSONDecoder().decode(Config.self, from: JSONEncoder().encode(loud)).voiceLevel, .loud)
+        XCTAssertEqual(VoiceLevel.loud.gain, 1, "as loud as 0.12.3")
+        XCTAssertEqual(20 * log10(Double(VoiceLevel.normal.gain)), -5, accuracy: 0.1)
+        XCTAssertEqual(20 * log10(Double(VoiceLevel.quiet.gain)), -10, accuracy: 0.1)
     }
 
     func testTheSettingIsOnByDefaultAndKept() throws {

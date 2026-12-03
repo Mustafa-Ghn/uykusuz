@@ -74,6 +74,7 @@ struct MacSnapshot: Equatable, Sendable {
     static let appsByCPU = 5
     static let busyCPU = 20.0
     static let simulatorsGroup = "iOS Simülatörleri"
+    static let androidEmulatorGroup = "Android emülatörü"
     static let xcodeBundleID = "com.apple.dt.Xcode"
     static let simulatorBundleID = "com.apple.iphonesimulator"
     static let dockerBundleID = FreezePlanner.dockerBundleId
@@ -239,6 +240,7 @@ struct MacSnapshot: Equatable, Sendable {
     static func group(path: String?, name: String) -> (name: String, appPath: String?) {
         guard let path, !path.isEmpty else { return (name, nil) }
         if path.contains("/CoreSimulator/") { return (simulatorsGroup, nil) }
+        if path.contains("/Android/sdk/emulator/") { return (androidEmulatorGroup, nil) }
         if let range = path.range(of: ".app/") {
             let appPath = String(path[..<range.lowerBound]) + ".app"
             return (URL(fileURLWithPath: appPath).deletingPathExtension().lastPathComponent, appPath)
@@ -272,12 +274,21 @@ struct MacSnapshot: Equatable, Sendable {
         seconds: TimeInterval,
         running: [RunningApp],
         lastActive: [String: Date],
-        ownBundleID: String?
+        ownBundleID: String?,
+        bundleID: (String) -> String? = { Bundle(path: $0)?.bundleIdentifier }
     ) -> [App] {
         var sums: [String: App] = [:]
+        // A running app's own path can differ from its processes' (a firmlink,
+        // a symlink): then its bundle id finds it.
+        var idOfPath: [String: String?] = [:]
         for (pid, reading) in readings {
             let (name, appPath) = group(path: reading.path, name: reading.name)
-            let owner = appPath.flatMap { path in running.first { $0.path == path } }
+            let owner = appPath.flatMap { path -> RunningApp? in
+                if let byPath = running.first(where: { $0.path == path }) { return byPath }
+                if idOfPath[path] == nil { idOfPath[path] = .some(bundleID(path)) }
+                guard let id = idOfPath[path] ?? nil else { return nil }
+                return running.first { $0.bundleID == id }
+            }
             if let ownBundleID, owner?.bundleID == ownBundleID { continue }
             var app = sums[name] ?? App(
                 name: name,

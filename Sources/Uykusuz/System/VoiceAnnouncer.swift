@@ -44,11 +44,13 @@ struct SaySpeech: SpeechSynthesizing {
 struct AppSpeech: SpeechSynthesizing {
     /// `Config.naturalVoice`.
     let natural: @Sendable () async -> Bool
+    /// `Config.voiceLevel`'s gain, for the natural voice.
+    var volume: @Sendable () async -> Float = { 1 }
     var voice: NaturalVoice = .shared
     var fallback: any SpeechSynthesizing = SaySpeech()
 
     func speak(_ text: String) async {
-        if await natural(), await voice.speak(text) { return }
+        if await natural(), await voice.speak(text, volume: volume()) { return }
         await fallback.speak(text)
     }
 }

@@ -238,7 +238,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Bölüm | İçindekiler |
 | --- | --- |
 | Oturum | Hazır süreler, varsayılan süre, açılışta odaklanan alan, en uzun oturum |
-| Kapak kapanınca yapılacaklar | Ekran ve klavye ışığı, dondurma listesi, diğer tüm uygulamalar, Docker, ses, Düşük Güç Modu, sesli uyarı, doğal Türkçe ses, kullanılan ses ve Dinle |
+| Kapak kapanınca yapılacaklar | Ekran ve klavye ışığı, dondurma listesi, diğer tüm uygulamalar, Docker, ses, Düşük Güç Modu, sesli uyarı, doğal Türkçe ses, Uykusuz sesinin yüksekliği, kullanılan ses ve Dinle |
 | Ajan uygulamaları | Hiçbir zaman dondurulmayan ya da kısıtlanmayan uygulamalar, App Nap |
 | Pil ve ısı | Düşük Güç Modu ve oturum sonu eşikleri, ısı kuralları |
 | Claude, kod modu ve ekran | Claude Code hook'ları, izin isteklerini otomatik onaylama, ağ kesintisinden duran oturumu kendiliğinden sürdürme, otomatik oturum, yanıt beklerken bitirme ve bekleme süresi, kod modu, boşta siyah ekran süreleri ve kilitleme |
@@ -698,10 +698,12 @@ varsayılan olarak açıktır; kapatınca Mac'in Türkçe sesi okur.
   bellekten çıkar.
 - **Mac'i yormaz.** Bir saniyelik konuşma, M5 Pro'da yaklaşık 0,01 saniye
   işlemci harcar. Ses üretmek okumaktan çok daha hızlıdır.
-- **Gürültülü yerde de duyulur.** Ses, müzik ve videolarla aşağı yukarı aynı
-  yükseklikte çıkar. En çok ünsüzler ve kelime sonları yükselir, tepe noktaları
-  sınırlandığı için ses patlamaz. Sessiz bir yerde fazla gelirse Mac'in sesini
-  kısın.
+- **Ses yüksekliği.** Ayarlar'daki **Uykusuz sesinin yüksekliği** seçeneği
+  Kısık, Normal ve Yüksek olur. Varsayılan Normal: video izledikten sonra Mac'in
+  sesini değiştirmeden dinleyebileceğiniz düzey. Yüksek, sesi müzik ve videolarla
+  aynı yüksekliğe çıkarır ve gürültülü yerler içindir; en çok ünsüzler ve kelime
+  sonları yükselir, tepe noktaları sınırlandığı için ses patlamaz. Değişiklik bir
+  sonraki okumada geçerli olur, **Dinle** ile denenir.
 - **Teknik metni düzgün okur.** `README` "ridmi", `commit` "komit", `API` "Ey Pi
   Ay" diye söylenir; `Keychain'den` gibi eklerin sesi de okunuşa uyar. Sayılar,
   tarihler ve saatler ekleriyle okunur: `14:30'da` "on dört otuzda" olur.

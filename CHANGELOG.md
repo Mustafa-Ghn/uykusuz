@@ -4,6 +4,22 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.20.0 — 2026-12-03
+
+### Eklenenler
+
+- **Uykusuz sesinin yüksekliği.** Ayarlar > Kapak kapanınca yapılacaklar bölümünde Kısık, Normal ve Yüksek seçilir. Değişiklik bir sonraki okumada geçerli olur; Dinle ile denenir.
+
+### Değişenler
+
+- **Uykusuz sesi varsayılan olarak 5 dB daha kısık.** 0.12.3'teki yükseltme gürültülü yerde iyiydi ama video izledikten sonra okuma birden yüksek geliyordu. Varsayılan artık Normal; eski düzey Yüksek seçeneğidir.
+
+### Düzeltilenler
+
+- **Defter Android Studio gibi uygulamaları önerebilir.** Uygulamanın yolu süreçlerinin yolundan farklı görünüyorsa (sistem kısayolları yüzünden) Uykusuz onu tanıyamıyor, Claude da "kendiniz çıkın" demek zorunda kalıyordu. Artık uygulama kimliğinden de bulunur.
+- **Android emülatörü adıyla görünür.** Emülatör artık qemu-system-aarch64 değil "Android emülatörü" olarak listelenir.
+- **Defterin notları kalıcı bilgilerden oluşur.** Claude notlara bellek, takas ve pil sayılarıyla ne zaman ne önerdiğini de yazıyordu; bunlar her bakışta yeniden geldiği için artık yalnızca isteklerinizi ve değişmeyen bilgileri not eder.
+
 ## 0.19.0 — 2026-12-03
 
 ### Eklenenler

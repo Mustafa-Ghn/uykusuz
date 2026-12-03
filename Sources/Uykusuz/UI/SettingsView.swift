@@ -259,11 +259,22 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                     Button("Dinle") {
                         let natural = manager.config.naturalVoice
-                        Task { await AppSpeech(natural: { natural }).speak(Self.voiceSample) }
+                        let gain = manager.config.voiceLevel.gain
+                        Task { await AppSpeech(natural: { natural }, volume: { gain }).speak(Self.voiceSample) }
                     }
                 }
             }
             .task { voiceChoice = await TurkishVoice.current(fresh: true) }
+            if manager.config.naturalVoice {
+                Picker("Uykusuz sesinin yüksekliği", selection: bind(\.voiceLevel)) {
+                    ForEach(VoiceLevel.allCases, id: \.self) { level in
+                        Text(level.title).tag(level)
+                    }
+                }
+                Text(Self.voiceLevelNote)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             if !manager.config.naturalVoice, voiceChoice?.quality == .basic {
                 Text("Daha doğal bir ses için Sistem Ayarları > Erişilebilirlik > Seslendirilen İçerik > Sistem sesi bölümünden Türkçe \"Yelda (Gelişmiş)\" sesini indirin. Uykusuz kurulu en iyi Türkçe sesi kendiliğinden kullanır.")
                     .font(.callout)
@@ -458,6 +469,7 @@ struct SettingsView: View {
     /// What "Dinle" says, at the output's current volume.
     static let voiceSample = "Merhaba, ben Uykusuz. Kapak kapalıyken uyarıları bu sesle söylerim."
     static let naturalVoiceName = "Uykusuz sesi"
+    static let voiceLevelNote = "Normal, video izledikten sonra sesi kısmadan dinleyebileceğiniz düzeydir. Gürültülü bir yerdeyseniz Yüksek'i seçin. Değişiklik bir sonraki okumada geçerli olur; Dinle ile deneyin."
     static let naturalVoiceNote = "Uyarıları, özeti, Claude'un yanıtını ve seçtiğiniz alanı Uykusuz'la gelen yapay zekâ sesi okur. Bu Mac'te çalışır, ağa çıkmaz ve yalnızca okurken yüklenir. Kapalıyken Mac'in Türkçe sesi okur."
 
     private var awaySummarySection: some View {

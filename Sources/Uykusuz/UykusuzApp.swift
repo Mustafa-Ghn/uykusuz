@@ -57,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         autoSession = AgentAutoSession(manager: manager)
         let panel = summaryPanel
         panel.naturalVoice = { [manager] in manager.config.naturalVoice }
+        panel.naturalOutput = { [manager] in EngineOutput(volume: manager.config.voiceLevel.gain) }
         panel.followOnScreen = { [manager] in manager.config.followOnScreen }
         awaySummary = AwaySummary(
             config: { [manager] in manager.config },

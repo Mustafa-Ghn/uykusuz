@@ -665,7 +665,10 @@ final class SessionManager {
             processControl: processControl,
             display: display,
             keyboard: keyboard,
-            speech: AppSpeech(natural: { @MainActor [weak m] in m?.config.naturalVoice ?? true }),
+            speech: AppSpeech(
+                natural: { @MainActor [weak m] in m?.config.naturalVoice ?? true },
+                volume: { @MainActor [weak m] in (m?.config.voiceLevel ?? .normal).gain }
+            ),
             displayAwake: DisplayAwakeAssertion(),
             screenLock: LoginScreenLock(),
             othersHoldDisplay: { DisplayHolds.liveOthersHold() }

@@ -135,6 +135,8 @@ struct Config: Codable, Equatable, Sendable {
     /// Alerts, the summary, Claude's reply and a drawn area are read by the
     /// voice that ships with the app (`NaturalVoice`); off, by the Mac's Turkish voice.
     var naturalVoice: Bool = true
+    /// How loud the natural voice plays (`VoiceLevel`).
+    var voiceLevel: VoiceLevel = .normal
     /// While the user is away, tell their iPhone by iMessage when a Claude
     /// session starts to wait on them or finishes (`WaitingAlerts`), to
     /// `imessageHandle` (a phone number or an Apple ID e-mail).
@@ -294,6 +296,7 @@ struct Config: Codable, Equatable, Sendable {
         listenAreaShortcut = try c.decodeIfPresent(Bool.self, forKey: .listenAreaShortcut) ?? d.listenAreaShortcut
         followOnScreen = try c.decodeIfPresent(Bool.self, forKey: .followOnScreen) ?? d.followOnScreen
         naturalVoice = try c.decodeIfPresent(Bool.self, forKey: .naturalVoice) ?? d.naturalVoice
+        voiceLevel = (try? c.decodeIfPresent(VoiceLevel.self, forKey: .voiceLevel)) ?? d.voiceLevel
         endWhileWaiting = try c.decodeIfPresent(Bool.self, forKey: .endWhileWaiting) ?? d.endWhileWaiting
         approvalWaitGrace = try c.decodeIfPresent(TimeInterval.self, forKey: .approvalWaitGrace) ?? d.approvalWaitGrace
         autoApprovePermissions = try c.decodeIfPresent(Bool.self, forKey: .autoApprovePermissions) ?? d.autoApprovePermissions
@@ -404,3 +407,31 @@ extension Config {
         return "battery floors corrected: lowPowerFloor \(before.0) -> \(lowPowerFloor), endFloor \(before.1) -> \(endFloor)"
     }
 }
+
+/// How loud the natural voice plays. `SpeechLevel` raises it to about what
+/// music and video play at, which is right in a noisy room but jumps out
+/// after a video watched at a moderate volume; `normal` is 5 dB under that,
+/// a little above the Mac's own Turkish voice.
+enum VoiceLevel: String, Codable, CaseIterable, Sendable {
+    case quiet
+    case normal
+    case loud
+
+    /// What the output is multiplied by.
+    var gain: Float {
+        switch self {
+        case .quiet: 0.316 // -10 dB
+        case .normal: 0.562 // -5 dB
+        case .loud: 1
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .quiet: "Kısık"
+        case .normal: "Normal"
+        case .loud: "Yüksek (gürültülü yerler için)"
+        }
+    }
+}
+
