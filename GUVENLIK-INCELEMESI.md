@@ -263,6 +263,11 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   plan metninden alınır; başka bir dosya açılmaz. Dosya yalnızca okunur, metin
   diske ve günlüğe yazılmaz (günlüğe yalnızca karakter sayısı yazılır), ağa
   gitmez. Yeni izin, ağ isteği ya da kalıcı bileşen yoktur.
+- **Yanıt bekleyen soruyu dinleme (0.24.0):** Claude'un son mesajı bir soru
+  soruyorsa (`AskUserQuestion`) ve bu çağrıya henüz yanıt verilmemişse ⌃⌥D son
+  mesaj yerine kayıttaki soru ve seçenek metinlerini okur. Hiçbir dosya açılmaz;
+  metin diske ve günlüğe yazılmaz, ağa gitmez. Yeni izin, ağ isteği ya da kalıcı
+  bileşen yoktur.
 - **Yan sohbet yalnızca ekrandayken (0.20.1):** Odaktaki Claude sohbeti bir yan
   sohbetse (`spawnedFrom.sideSession`) ⌃⌥D basışta ekranın tek bir görüntüsüne
   bakar. Bunun için kayıtlardan ayrıca `sessionId` ve `spawnedFrom` alanları

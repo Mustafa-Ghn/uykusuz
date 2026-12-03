@@ -301,6 +301,40 @@ final class ClaudeChatsTests: XCTestCase {
         XCTAssertEqual(ClaudeChats.reply(in: empty, plans: plans)?.text, "Asıl yanıt.")
     }
 
+    /// Claude asks the user a question with choices and waits for the answer.
+    private func asks(_ question: String, options: [(String, String)], call: String = "q1", id: String = "m2") -> String {
+        let choices = options.map { #"{"label":\#(quoted($0.0)),"description":\#(quoted($0.1))}"# }.joined(separator: ",")
+        return #"{"type":"assistant","timestamp":"2026-10-31T11:00:00Z","cwd":"/Users/me/proje","message":{"id":"\#(id)","model":"claude","content":[{"type":"tool_use","id":"\#(call)","name":"AskUserQuestion","input":{"questions":[{"question":\#(quoted(question)),"header":"Docker","multiSelect":false,"options":[\#(choices)]}]}}]}}"#
+    }
+
+    func testAQuestionWaitingForAnAnswerIsReadWithItsChoices() throws {
+        // As Claude Code writes it: a message that sends a message and then
+        // asks, the send answered before the question.
+        let send = #"{"type":"assistant","message":{"id":"m2","model":"claude","content":[{"type":"tool_use","id":"s1","name":"SendMessage","input":{}}]}}"#
+        let chat = try transcript("s1", lines: [
+            said("Ajan hâlâ çalışıyor.", id: "m1"),
+            send,
+            answer("s1", "Mesaj iletildi."),
+            asks("Yeniden başlatayım mı?", options: [("Evet, yeniden başlat", "Ajan testi koşar."), ("Hayır", "")]),
+            #"{"type":"data-flow-records","v":1}"#,
+        ])
+        let reply = try XCTUnwrap(ClaudeChats.reply(in: chat, plans: plans))
+        XCTAssertEqual(reply.text, "Yeniden başlatayım mı?\n- Evet, yeniden başlat: Ajan testi koşar.\n- Hayır")
+        XCTAssertTrue(reply.isQuestion)
+        XCTAssertFalse(reply.isPlan)
+        XCTAssertEqual(ClaudeReplySpeech.plain(reply.text), "Yeniden başlatayım mı?\nEvet, yeniden başlat: Ajan testi koşar.\nHayır.")
+    }
+
+    func testAnAnsweredQuestionIsNotReadAgain() throws {
+        let question = asks("Yeniden başlatayım mı?", options: [("Evet", "Başlatır.")])
+        let answered = try transcript("s1", lines: [said("Soruyorum.", id: "m1"), question, answer("q1", "Your questions have been answered."), said("Başlatıyorum.", id: "m3")])
+        let reply = try XCTUnwrap(ClaudeChats.reply(in: answered, plans: plans))
+        XCTAssertEqual(reply.text, "Başlatıyorum.")
+        XCTAssertFalse(reply.isQuestion)
+        let empty = try transcript("s2", lines: [said("Asıl yanıt.", id: "m1"), asks(" ", options: [("Evet", "")])])
+        XCTAssertEqual(ClaudeChats.reply(in: empty, plans: plans)?.text, "Asıl yanıt.")
+    }
+
     func testThePlanOfTheChatInFrontIsReadFromItsFile() throws {
         let file = try plan("ornek-plan.md", "Dosyadaki plan.")
         try record("a", session: "onde", focus: 2_000)
@@ -519,6 +553,12 @@ final class ClaudeReplyReaderTests: XCTestCase {
         XCTAssertEqual(ClaudeReplyReader.title(of: plan), "t")
         plan.isPlan = true
         XCTAssertEqual(ClaudeReplyReader.title(of: plan), "Plan · t")
+    }
+
+    func testAQuestionSaysSoInTheWindowsTitle() async {
+        var question = reply("Başlatayım mı?")
+        question.isQuestion = true
+        XCTAssertEqual(ClaudeReplyReader.title(of: question), "Soru · t")
     }
 
     func testOnceThePlanIsApprovedAPressReadsTheNewReply() async {

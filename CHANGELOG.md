@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.24.0 — 2026-12-04
+
+### Eklenenler
+
+- **⌃⌥D yanıt bekleyen soruyu okur.** Claude size seçenekli bir soru sorup yanıtınızı bekliyorsa son mesajın yerine soru ve seçenekleri (her seçeneğin adı ve açıklaması) okunur; pencerenin başlığında sohbetin adından önce "Soru" yazar. Soruyu yanıtlayınca yine son mesaj okunur.
+
 ## 0.23.0 — 2026-12-03
 
 ### Eklenenler

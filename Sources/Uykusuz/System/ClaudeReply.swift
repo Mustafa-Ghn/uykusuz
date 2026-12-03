@@ -2,7 +2,8 @@ import Foundation
 
 /// The last thing Claude said in a chat (fork addition): the message its turn
 /// ended on, none of the steps before it. While Claude waits on the user to
-/// approve a plan, that plan.
+/// approve a plan, that plan; while it waits on them to answer its question,
+/// that question and its choices.
 struct ClaudeReply: Equatable, Sendable {
     /// The Claude Code session it is from.
     var session: String
@@ -13,6 +14,9 @@ struct ClaudeReply: Equatable, Sendable {
     /// The plan the chat waits on the user to approve, read instead of the
     /// last message.
     var isPlan = false
+    /// The question the chat waits on the user to answer, read instead of
+    /// the last message.
+    var isQuestion = false
 }
 
 /// The chat in front as the shortcut finds it. A side chat, which Claude's
@@ -47,6 +51,9 @@ enum ClaudeChats {
 
     /// The tool Claude hands a plan in with, to wait there for the user's approval.
     static let planTool = "ExitPlanMode"
+    /// The tool Claude asks the user a question with, choices and all, to
+    /// wait there for their answer.
+    static let questionTool = "AskUserQuestion"
     /// A plan file bigger than this is not read; the plan Claude handed in is.
     static let planFileBytes = 1 << 20
 
@@ -138,18 +145,20 @@ enum ClaudeChats {
     }
 
     /// What the shortcut reads in a transcript: the plan Claude waits on the
-    /// user to approve, or else what Claude last said. nil when Claude has
+    /// user to approve or the question it waits on them to answer, or else
+    /// what Claude last said. nil when Claude has
     /// said nothing.
     static func reply(in file: URL, plans: URL = defaultPlansDirectory) -> ClaudeReply? {
         guard let data = ClaudeDigest.tail(of: file) else { return nil }
         let lines = data.split(separator: UInt8(ascii: "\n"))
-        guard let said = pendingPlan(in: lines, plans: plans) ?? lastMessage(in: lines) else { return nil }
+        guard let said = pendingCall(in: lines, plans: plans) ?? lastMessage(in: lines) else { return nil }
         return ClaudeReply(
             session: file.deletingPathExtension().lastPathComponent,
             title: title(in: lines) ?? said.folder ?? "Claude",
             text: said.text,
             at: said.at ?? Date(),
-            isPlan: said.isPlan
+            isPlan: said.isPlan,
+            isQuestion: said.isQuestion
         )
     }
 
@@ -158,6 +167,7 @@ enum ClaudeChats {
         var at: Date?
         var folder: String?
         var isPlan = false
+        var isQuestion = false
     }
 
     /// What Claude last said. A message is one line per block, sharing the
@@ -189,13 +199,14 @@ enum ClaudeChats {
         return Said(text: texts.joined(separator: "\n\n"), at: at, folder: folder)
     }
 
-    /// The plan the chat waits on the user to approve: Claude's last message
-    /// hands one in (`planTool`) and nothing has answered that call yet.
-    /// Approving or turning the plan down answers it, so a plan being worked
-    /// on is not read again. A plan is read from its file, which the user may
-    /// have changed since, when that is one of Claude Code's plans; otherwise
-    /// it is the text Claude handed in.
-    private static func pendingPlan(in lines: [Data.SubSequence], plans: URL) -> Said? {
+    /// The plan the chat waits on the user to approve, or the question it
+    /// waits on them to answer: Claude's last message hands one in
+    /// (`planTool`, `questionTool`) and nothing has answered that call yet.
+    /// Approving or turning the plan down, or answering the question, answers
+    /// it, so neither is read again once the chat goes on. A plan is read from
+    /// its file, which the user may have changed since, when that is one of
+    /// Claude Code's plans; otherwise it is the text Claude handed in.
+    private static func pendingCall(in lines: [Data.SubSequence], plans: URL) -> Said? {
         var answered: Set<String> = []
         var seen = false
         var message: String?
@@ -215,15 +226,36 @@ enum ClaudeChats {
             if seen, id == nil || id != message { return nil }
             seen = true
             message = id
-            for block in body["content"] as? [[String: Any]] ?? []
-            where block["type"] as? String == "tool_use" && block["name"] as? String == planTool {
-                guard let call = block["id"] as? String, !answered.contains(call) else { continue }
+            for block in body["content"] as? [[String: Any]] ?? [] where block["type"] as? String == "tool_use" {
+                let name = block["name"] as? String
+                guard name == planTool || name == questionTool,
+                      let call = block["id"] as? String, !answered.contains(call) else { continue }
                 let input = block["input"] as? [String: Any] ?? [:]
+                if name == questionTool {
+                    guard let asked = questions(input) else { continue }
+                    return Said(text: asked, at: timestamp(of: entry), folder: folder(of: entry), isQuestion: true)
+                }
                 guard let plan = planFile(input["planFilePath"] as? String, plans: plans) ?? nonEmpty(input["plan"] as? String) else { continue }
                 return Said(text: plan, at: timestamp(of: entry), folder: folder(of: entry), isPlan: true)
             }
         }
         return nil
+    }
+
+    /// The questions Claude asks, as markdown to read: each question, then its
+    /// choices one per item, a choice's label and what it would do. nil when
+    /// no question has any text.
+    static func questions(_ input: [String: Any]) -> String? {
+        let asked = (input["questions"] as? [[String: Any]] ?? []).compactMap { question -> String? in
+            guard let text = nonEmpty(question["question"] as? String) else { return nil }
+            let choices = (question["options"] as? [[String: Any]] ?? []).compactMap { option -> String? in
+                guard let label = nonEmpty(option["label"] as? String) else { return nil }
+                guard let detail = nonEmpty(option["description"] as? String) else { return "- \(label)" }
+                return "- \(label): \(detail)"
+            }
+            return ([text] + choices).joined(separator: "\n")
+        }
+        return asked.isEmpty ? nil : asked.joined(separator: "\n\n")
     }
 
     /// A plan's own file, when it is one of Claude Code's: a markdown file in
@@ -287,6 +319,7 @@ enum ClaudeChats {
 enum LastReplyCommand {
     static let flag = "--last-reply"
     static let planLine = "Onayınızı bekleyen plan okunur."
+    static let questionLine = "Yanıtınızı bekleyen soru okunur."
 
     static let sideChatLine = "Bu bir yan sohbet: ekranda görünmüyorsa açıldığı sohbet okunur."
 
@@ -300,6 +333,7 @@ enum LastReplyCommand {
         print("Sohbet: \(reply.title)")
         if front.isSideChat { print(sideChatLine) }
         if reply.isPlan { print(planLine) }
+        if reply.isQuestion { print(questionLine) }
         print("")
         print(ClaudeReplySpeech.plain(reply.text))
         return 0

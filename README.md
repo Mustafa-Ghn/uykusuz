@@ -81,7 +81,8 @@ Claude çalışırken bunu kendiliğinden de yapar.
   Bildirime yanıt yazarsınız, Claude yanıt verir; Uykusuz önerdiği işi yalnızca
   siz onaylarsanız yapar.
 - **Claude'un yanıtını dinleme.** Baktığınız Claude sohbetinin son mesajını
-  ⌃⌥D ile dinlersiniz; Claude bir planı onaylamanızı bekliyorsa plan okunur.
+  ⌃⌥D ile dinlersiniz; Claude bir planı onaylamanızı ya da bir soruyu
+  yanıtlamanızı bekliyorsa plan ya da soru okunur.
   Okunan kelime sohbetteki yazının üzerinde işaretlenir, sağ üstte durdurma
   düğmesi ve ileri geri çubuğu kalır. Ara adımlar okunmaz ve siz istemeden
   hiçbir şey okunmaz.
@@ -706,7 +707,7 @@ menüdeki **Defter** penceresine yazar.
 
 Claude uygulamasında baktığınız sohbetin son mesajını dinlemek için **⌃⌥D**
 kısayoluna basın ya da göze sağ tıklayınca açılan menüden **Son yanıtı dinle**
-öğesini seçin. Yalnızca o mesaj ya da onayınızı bekleyen plan okunur; önceki
+öğesini seçin. Yalnızca o mesaj ya da onayınızı bekleyen plan veya soru okunur; önceki
 adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
 
 - **Hangi sohbet.** Uykusuz, Claude uygulamasının sohbet kayıtlarından en son
@@ -726,6 +727,10 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   orada değilse Claude'un onaya sunduğu metin okunur. Bu yalnızca onay
   aşamasında olur: planı onaylayınca ya da geri çevirince yine son mesaj okunur,
   üzerinde çalışılan plan her basışta yeniden okunmaz.
+- **Yanıt bekleyen soru.** Claude size seçenekli bir soru sorup yanıtınızı
+  bekliyorsa son mesajın yerine soru okunur, ardından seçenekler adı ve
+  açıklamasıyla tek tek okunur. Pencerenin başlığında sohbetin adından önce
+  "Soru" yazar. Soruyu yanıtlayınca yine son mesaj okunur.
 - **Yeniden basınca.** Aynı sohbette okuma sürerken basmak okumayı durdurur.
   Başka bir sohbete geçip basmak o sohbetin yanıtını okur; Claude bu arada yeni
   bir şey yazdıysa yenisi okunur.
