@@ -144,7 +144,7 @@ Claude API anahtarı kaydettiyseniz gidilir. Özetin ve mesajın isteği yalnız
 oturum başlıklarını, araç sayılarını, düzenlenen dosyaların adlarını, Claude'un
 komut açıklamalarını ve son mesajlarının sonunu içerir; defterin isteği
 simülatör, kapsayıcı ve uygulama adlarıyla kullanım sayılarını ve defterin son
-kayıtlarını içerir (ayrıntılar: [Defter](../README.md#defter)). Ağ kesintisinden duran bir Claude oturumu beklenirken ayrıca beş saniyede bir Claude'un API sunucusuna veri göndermeden bağlanmak denenir ([Ağ kesintisinden sonra kendiliğinden sürdürme](../README.md#ağ-kesintisinden-sonra-kendiliğinden-sürdürme)). iPhone'a giden iMessage'ı Mac'teki Mesajlar
+kayıtlarını içerir (ayrıntılar: [Defter](../README.md#defter)). Ağ kesintisinden duran bir Claude oturumu beklenirken ayrıca beş saniyede bir Claude'un API sunucusuna veri göndermeden bağlanmak denenir ([Ağ kesintisinden sonra kendiliğinden sürdürme](../README.md#ağ-kesintisinden-sonra-kendiliğinden-sürdürme)). DeepSeek Harness komut satırında çalışırken bakiyesi, Harness'ın `~/.dsh/deepseek-api-key` dosyasındaki anahtarla `api.deepseek.com`'dan okunur; istek yalnızca anahtarı içerir ve anahtar saklanmaz ([ChatGPT ve DeepSeek Harness](../README.md#chatgpt-ve-deepseek-harness)). iPhone'a giden iMessage'ı Mac'teki Mesajlar
 uygulaması gönderir; Uykusuz yalnızca Mesajlar'a metni ve alıcıyı verir. Docker
 mesajları yerelde yazılır ve API'ye gitmez: kapsayıcıların adını ve işin süresini
 içerir.

@@ -410,6 +410,13 @@ final class AppServices {
         Task { await announcer.announce(text) }
     }
 
+    /// A sentence said aloud if the lid is closed and alerts are on, while
+    /// a session runs (`VoiceAnnouncer.announce`); otherwise nothing.
+    func announce(_ text: String) {
+        guard let announcer else { return }
+        Task { await announcer.announce(text) }
+    }
+
     /// The idle black screen is on while a session runs with the lid open,
     /// if Settings has it on.
     func updateBlackout() {

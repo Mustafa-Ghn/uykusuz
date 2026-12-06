@@ -26,7 +26,8 @@ göndermez. Ağ istekleri yalnızca isteğe bağlı "Sen yokken" özeti, iPhone'
 giden mesaj ve defterdir (aşağıdaki "Defter"). Bunların dışındaki tek ağ
 bağlantısı, ağ kesintisinden duran bir Claude oturumu beklenirken yapılan
 denetimdir (aşağıdaki "Claude entegrasyonu"): üzerinden veri gönderilmeyen bir
-TCP bağlantısı. `https://api.anthropic.com/v1/messages` adresine yalnızca
+TCP bağlantısı. DeepSeek bakiyesi için ayrıca `https://api.deepseek.com/user/balance`
+adresine istek gider (aşağıdaki "DeepSeek Harness"). `https://api.anthropic.com/v1/messages` adresine yalnızca
 kullanıcı Ayarlar'da bir Claude API anahtarı kaydettiyse gidilir: kapak
 açıldığında ya da Ayarlar'daki düğmeyle özet için, kullanıcı uzaktayken bir
 Claude oturumu onu beklemeye başlayınca da iPhone'a gidecek mesaj için birer
@@ -94,6 +95,20 @@ sürecinin açık tuttuğu dosyaların yollarını da okur; açık her oturumun 
 dosyasından (`~/.dsh/storages/session_projcache`) yalnızca turun açık olup
 olmadığını ve yanıtsız araç çağrılarının zamanını alır. DeepSeek Harness kurulu değilse bu klasöre hiç
 bakılmaz.
+
+**DeepSeek bakiyesi (0.25.0).** Ayarlar'da açıksa (varsayılan) ve bir DeepSeek
+Harness ajanı komut satırında çalışırken (ajan sürecinin argümanlarında
+`dsh-desktop-host/lib/cli.js` geçer) Uykusuz, Harness'ın kendi anahtar dosyasını
+(`~/.dsh/deepseek-api-key`) okur ve `https://api.deepseek.com/user/balance`
+adresine çerezsiz, önbelleksiz bir HTTPS GET isteği gönderir: çalışma sürerken 5
+dakikada bir, bakiye bittiyse yüklenene kadar 15 dakikada bir. İstekte yalnızca
+`Authorization` başlığındaki anahtar bulunur; anahtar bellekte tutulmaz,
+Uykusuz'un dosyalarına ve günlüğe yazılmaz. Yanıttan para birimi, toplam bakiye
+ve hesabın kullanılabilir olup olmadığı okunur; halkanın ölçeği için en yüksek
+bakiye ve verilen uyarılar uygulama destek klasöründeki 0600 izinli
+`deepseek-bakiye.json` dosyasına yazılır. Anahtar reddedilirse (401/403) altı
+saat boyunca yeniden istenmez. Anahtar dosyası yoksa hiçbir şey okunmaz ve
+gönderilmez.
 
 **Claude entegrasyonu.** Otomatik oturum, güç kilitlerini IOKit üzerinden
 yalnızca okur (`IOPMCopyAssertionsByProcess`). Claude Code hook'ları

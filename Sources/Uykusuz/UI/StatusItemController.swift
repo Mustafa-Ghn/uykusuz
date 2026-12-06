@@ -763,7 +763,8 @@ final class StatusItemController: NSObject {
         hasSummary: Bool = false,
         listenShortcut: Bool? = nil,
         listenAreaShortcut: Bool? = nil,
-        notebookTitle: String? = nil
+        notebookTitle: String? = nil,
+        deepSeekBalance: DeepSeekBalanceDisplay? = DeepSeekBalanceMonitor.shared.display
     ) -> [StatusMenu.Item] {
         StatusMenu.items(
             sessionActive: manager.isActive,
@@ -777,6 +778,7 @@ final class StatusItemController: NSObject {
             listenShortcut: listenShortcut,
             listenAreaShortcut: listenAreaShortcut,
             notebookTitle: notebookTitle,
+            deepSeekBalance: deepSeekBalance,
             machine: StatusLines.machine(
                 lidClosed: status.lidClosed,
                 watts: status.instantWatts(),

@@ -146,6 +146,7 @@ enum StatusMenu {
         listenShortcut: Bool? = nil,
         listenAreaShortcut: Bool? = nil,
         notebookTitle: String? = nil,
+        deepSeekBalance: DeepSeekBalanceDisplay? = nil,
         machine: String?,
         actions: String?,
         throttledBrowsers: [ThrottledBrowser],
@@ -183,6 +184,9 @@ enum StatusMenu {
         }
         if let notebookTitle {
             out.append(Item(title: notebookTitle, kind: .showNotebook))
+        }
+        if let balance = deepSeekBalance {
+            out.append(Item(title: balance.menuLine, kind: balance.level == .normal ? .info : .warning))
         }
         if let machine = present(machine) {
             out.append(Item(title: machine, kind: .info))

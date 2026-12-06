@@ -72,6 +72,8 @@ struct Paths: Sendable, Equatable {
     var configFile: URL { appSupport.appendingPathComponent("config.json") }
     /// What the notebook keeps (`Notebook`).
     var notebookFile: URL { appSupport.appendingPathComponent("defter.json") }
+    /// The DeepSeek balance ring's peak and warnings (`DeepSeekBalanceGauge`).
+    var deepSeekBalanceFile: URL { appSupport.appendingPathComponent("deepseek-bakiye.json") }
     /// scripts/backstop.sh as install.sh seals it into a bundle, under
     /// Contents/Resources, before the bundle is signed. The LaunchAgent
     /// verifies the bundle's signature before running it (LaunchdBackstop).

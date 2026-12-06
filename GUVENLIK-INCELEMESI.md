@@ -54,7 +54,10 @@ Claude Code çalışırken oturumu kendiliğinden açıp kapatıyor.
   ve Ayarlar'da açıksa kullanıcı Mac'in başındayken iki saatte bir kendiliğinden
   bir istek gönderir. `NWConnection` yalnızca `ClaudeOutageResume.swift`
   dosyasındaki ağ denetiminde kullanılır (0.16.0): Claude'un API sunucusuna
-  açılan ve üzerinden veri gönderilmeyen bir TCP bağlantısı.
+  açılan ve üzerinden veri gönderilmeyen bir TCP bağlantısı. 0.25.0'dan beri
+  `DeepSeekBalance.swift` de `URLSession` kullanır: DeepSeek Harness komut
+  satırında çalışırken `https://api.deepseek.com/user/balance` adresine
+  Harness'ın kendi anahtarıyla bakiye isteği ([Sonraki değişiklikler](#sonraki-değişiklikler)).
 - `NWPathMonitor` yalnızca Wi-Fi bağlantısının durumunu izler, ağ trafiği
   oluşturmaz.
 - Betiklerde `curl`, `wget`, `nc`, `ssh` ya da indirilen bir içeriği çalıştırma
@@ -193,6 +196,7 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   (`IOPMCopyAssertionsByProcess`).
 - **Tur ve bekleme algılaması (0.21.0):** ChatGPT oturum dosyalarında (`~/.codex/sessions/**/*.jsonl`) yalnızca tur başlangıcı, tur bitişi ve araç çağrısı satırlarının türünü, çağrı kimliğini ve zamanını okur; DeepSeek Harness'ın açık oturumlarının durum dosyasından (`~/.dsh/storages/session_projcache/sessions/<oturum>.json`) yalnızca turun açık olup olmadığını ve yanıtsız çağrıların zamanını alır. Konuşma, komut ve çıktı içeriği okunmaz; hiçbir şey yazılmaz, saklanmaz ya da günlüğe geçmez. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **ChatGPT (Codex) algılaması (0.19.0):** Süreç tablosunda `codex` adlı süreci arar ve süreç ağacının işlemci süresini ölçer. Böyle bir süreç varken `~/.codex/sessions` altındaki `.jsonl` dosyalarının yalnızca değişme zamanına bakar; içerik okunmaz, hiçbir şey yazılmaz ya da saklanmaz. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
+- **DeepSeek bakiyesi (0.25.0):** Ayarlar'da açıksa (varsayılan) ve DeepSeek Harness bir komut satırı ajanı olarak çalışırken (ajan sürecinin argümanlarında `dsh-desktop-host/lib/cli.js` geçer), Harness'ın `~/.dsh/deepseek-api-key` dosyasındaki anahtarı okunur ve `https://api.deepseek.com/user/balance` adresine geçici (`ephemeral`) bir oturumla çerezsiz bir HTTPS GET isteği gönderilir: çalışma sürerken 5 dakikada bir, bakiye bittiyse yüklenene kadar 15 dakikada bir. İstekte yalnızca `Authorization` başlığındaki anahtar vardır; anahtar saklanmaz ve günlüğe yazılmaz. Yanıttan yalnızca para birimi, toplam bakiye ve `is_available` okunur. Halkanın ölçeği (görülen en yüksek bakiye) ve verilen uyarılar uygulama destek klasöründeki 0600 izinli `deepseek-bakiye.json` dosyasına yazılır. 401/403 yanıtından sonra altı saat istek yapılmaz. Anahtar dosyası yoksa hiçbir şey okunmaz ve gönderilmez. Yeni izin, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **DeepSeek Harness algılaması (0.18.0):** Süreç tablosuna bakar; adı DeepSeek Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan süreçlerinin işlemci süresini ölçer. Böyle bir süreç varken `~/.dsh/sessions` altındaki dosyaların yalnızca değişme zamanına bakar; içerik okunmaz, hiçbir şey yazılmaz ya da saklanmaz. 0.18.1'den beri ajan sürecinin açık tuttuğu dosyaların yollarını da okur (`proc_pidinfo`); kapak kapanırken boştaki uygulamayı dondurmak için. Yeni izin, ağ isteği, `sudo` komutu ya da kalıcı bileşen eklemez.
 - **Claude Code hook'ları:** İsteğe bağlıdır ve kullanıcı Ayarlar'dan kurar.
   `~/.claude/settings.json` dosyasına hiçbir çıktı vermeyen ve hep başarılı

@@ -55,6 +55,7 @@ struct SettingsView: View {
             agentSection
             powerSection
             agentModeSection
+            deepSeekBalanceSection
             if awaySummary != nil {
                 awaySummarySection
             }
@@ -394,6 +395,15 @@ struct SettingsView: View {
             }
             Text("Oturum sürerken kapak açıkken ekran koruyucu ve ekran uykusu çalışmaz. Bu süre boyunca girdi olmazsa ekran parlaklığı 0'a iner ve ekran hiç ışık vermez; klavye ışığı da söner. Bir tuşa ya da fareye dokununca ikisi de geri gelir. Ekran karardıktan sonra yukarıdaki süre boyunca dönmezseniz oturum kilitlenir; ekran koruyucu açılmaz ve ekran karanlık kalır, döndüğünüzde kilit ekranı gelir. Claude ve oturum çalışmayı sürdürür. Bir video oynarken ekran kararmaz ve kilitlenmez; süreler video bitince yeniden başlar.")
                 .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var deepSeekBalanceSection: some View {
+        Section("DeepSeek bakiyesi") {
+            Toggle("Arka planda DeepSeek çalışırken bakiyeyi göster", isOn: bind(\.deepSeekBalance))
+            Text("DeepSeek Harness masaüstü uygulamasında değil de komut satırında, örneğin Claude Code'un başlattığı bir alt ajan olarak çalışırken menü çubuğunda gözün yanında kalan bakiyeyi gösteren bir halka belirir. Halka, son yüklemeden bu yana görülen en yüksek bakiyeye göre dolar; bakiyenin tamamı sağ tık menüsünde yazar. Bakiye en yüksek değerin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kırmızı halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın ~/.dsh/deepseek-api-key dosyasındaki anahtarla yalnızca api.deepseek.com'dan, çalışma sürerken 5 dakikada bir okunur. İstek yalnızca anahtarı içerir; anahtar config.json'a ve günlüğe yazılmaz. Bu dosya yoksa hiçbir şey okunmaz ve gönderilmez.")
+                .font(.callout)
                 .foregroundStyle(.secondary)
         }
     }

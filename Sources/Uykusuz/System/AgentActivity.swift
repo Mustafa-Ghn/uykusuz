@@ -62,6 +62,8 @@ enum AgentActivity {
         // Both read every tick, so their CPU readings stay one tick apart.
         let deepSeek = deepSeekWatcher.state(now: now)
         let chatGPT = codexWatcher.state(now: now)
+        let balance = DeepSeekBalanceMonitor.shared
+        balance.observe(backgroundRunning: balance.backgroundRunning(hosts: deepSeekWatcher.hostProcesses), now: now)
         if let name = agentName(claudeWorking: claude == .working, chatGPTWorking: chatGPT == .working, deepSeekWorking: deepSeek == .working) {
             workingAgentName = name
         }

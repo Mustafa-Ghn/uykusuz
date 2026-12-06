@@ -20,6 +20,8 @@ struct StatusRootView: View {
     let onTapCountdown: () -> Void
     let onHoldEnd: () -> Void
     let onWidthChange: (CGFloat) -> Void
+    /// The DeepSeek balance ring, while a background DeepSeek agent runs.
+    var deepSeekBalance: DeepSeekBalanceMonitor = .shared
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotionEnv
 
@@ -121,6 +123,11 @@ struct StatusRootView: View {
                 }
             } else if showsPauseMark {
                 pauseMark
+            }
+            // Not beside the pills: the bar is for typing a time then.
+            if !model.slotsPresent, let shown = deepSeekBalance.display {
+                DeepSeekBalanceRing(display: shown)
+                    .transition(Motion.ringTransition(reduceMotion: reduceMotion))
             }
         }
         .padding(.leading, 6)
@@ -255,5 +262,38 @@ struct StatusRootView: View {
             .fixedSize()
             .transition(Motion.errorTransition(reduceMotion: reduceMotion))
             .accessibilityLabel("Başlatma başarısız")
+    }
+}
+
+/// The DeepSeek balance as a ring: full at the highest balance seen since
+/// the last top-up. Monochrome like the mark while there is enough; orange
+/// once low, an empty red ring once gone.
+struct DeepSeekBalanceRing: View {
+    let display: DeepSeekBalanceDisplay
+    static let diameter: CGFloat = 13
+    static let lineWidth: CGFloat = 2.2
+
+    private var tint: Color {
+        switch display.level {
+        case .normal: .primary
+        case .low: .orange
+        case .out: .red
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(display.level == .out ? Color.red : Color.primary.opacity(0.25), lineWidth: Self.lineWidth)
+            Circle()
+                .trim(from: 0, to: display.fraction)
+                .stroke(tint, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: Self.diameter, height: Self.diameter)
+        .padding(.trailing, 1)
+        .help(display.menuLine)
+        .accessibilityElement()
+        .accessibilityLabel(display.accessibilityText)
     }
 }

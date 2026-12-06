@@ -112,6 +112,11 @@ struct Config: Codable, Equatable, Sendable {
     /// (`ClaudeOutageResume`). A session stopped by anything else, a usage
     /// or spend limit among them, is left for the user.
     var resumeAfterOutage: Bool = true
+    /// While a DeepSeek Harness agent runs in the background, a ring beside
+    /// the mark shows the DeepSeek balance, with a warning when it runs low
+    /// and when it is gone (`DeepSeekBalanceMonitor`). Read with the
+    /// harness's own key, only when its key file exists.
+    var deepSeekBalance: Bool = true
     /// "While you were away": when the lid opens after a while, what Claude
     /// did is told in a small window that reads it aloud on request
     /// (`AwaySummary`, `SummaryPanel`). Claude writes it with `summaryModel`
@@ -301,6 +306,7 @@ struct Config: Codable, Equatable, Sendable {
         approvalWaitGrace = try c.decodeIfPresent(TimeInterval.self, forKey: .approvalWaitGrace) ?? d.approvalWaitGrace
         autoApprovePermissions = try c.decodeIfPresent(Bool.self, forKey: .autoApprovePermissions) ?? d.autoApprovePermissions
         resumeAfterOutage = try c.decodeIfPresent(Bool.self, forKey: .resumeAfterOutage) ?? d.resumeAfterOutage
+        deepSeekBalance = try c.decodeIfPresent(Bool.self, forKey: .deepSeekBalance) ?? d.deepSeekBalance
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? d.launchAtLogin
         launchAtLoginInstall = try c.decodeIfPresent(String.self, forKey: .launchAtLoginInstall)
         macAdvisor = try c.decodeIfPresent(Bool.self, forKey: .macAdvisor) ?? d.macAdvisor

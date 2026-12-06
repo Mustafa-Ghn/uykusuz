@@ -43,6 +43,21 @@ enum DeepSeekActivity {
         hostNames.contains(process.name) && (ClaudeActivity.arguments(process.pid)?.contains(hostMarker) ?? false)
     }
 
+    /// A command-line run's host starts the package's `cli.js`; the
+    /// desktop app's starts its `index.js`.
+    static let backgroundEntry = "lib/cli.js"
+
+    /// True when `arguments` are those of a command-line run's host: the
+    /// harness running in the background, as another agent's subagent,
+    /// rather than a task in the desktop app.
+    nonisolated static func isBackgroundHost(arguments: String) -> Bool {
+        arguments.contains(hostMarker + backgroundEntry)
+    }
+
+    nonisolated static func liveIsBackgroundHost(_ pid: pid_t) -> Bool {
+        ClaudeActivity.arguments(pid).map(isBackgroundHost(arguments:)) ?? false
+    }
+
     /// True when a session file under `directory` (`<workspace>/<session>/<file>`)
     /// was written within `window`.
     static func wroteRecently(directory: URL = defaultSessionsDirectory, now: Date, window: TimeInterval = writeWindow) -> Bool {
@@ -197,6 +212,8 @@ final class AgentHostWatcher {
     /// session of theirs (`AgentTurnRule`); or, where that cannot be read,
     /// their process tree used CPU or a session they hold open was written.
     private(set) var workingHosts: Set<pid_t> = []
+    /// Every host the last reading found, at work or not.
+    private(set) var hostProcesses: [BashToolWatcher.Process] = []
     private let tree: BashToolWatcher
     /// Whether each process seen is a host, so its arguments are read once.
     private var known: [pid_t: (started: Date, isHost: Bool)] = [:]
@@ -261,6 +278,7 @@ final class AgentHostWatcher {
             if host { hosts.insert(process.pid) }
         }
         known = seen
+        hostProcesses = all.filter { hosts.contains($0.pid) }
         box.processes = all
         box.hosts = hosts
         // Read every tick, so the CPU readings stay one tick apart.

@@ -67,6 +67,9 @@ Claude çalışırken bunu kendiliğinden de yapar.
   beklerken bir süre sonra kapanır ve istediğinizde belli bir süre duraklatılır.
   ChatGPT (Codex) ve DeepSeek Harness ajanları da hook ya da ayar olmadan
   kendiliğinden algılanır.
+- **DeepSeek bakiyesi.** DeepSeek Harness arka planda, örneğin Claude Code'un
+  başlattığı bir alt ajan olarak çalışırken menü çubuğunda gözün yanında kalan
+  bakiyeyi gösteren bir halka belirir; bakiye azalınca ve bitince haber verir.
 - **Ağ kesintisinden sonra kendiliğinden sürdürme.** İnternet kesildiği için
   yarıda kalan bir Claude oturumu, bağlantı geri gelince kendiliğinden sürer;
   "Try again" düğmesine basmanız gerekmez. Kullanım ya da kredi sınırı gibi
@@ -120,7 +123,9 @@ Claude çalışırken bunu kendiliğinden de yapar.
   yalnızca "Sen yokken" özetini ve defteri yazdırmak için `api.anthropic.com`'a
   istek yapar. Bunun dışında yalnızca, ağ kesintisinden duran bir Claude
   oturumunu beklerken ağın geri gelip gelmediğine bakar: Claude'un API sunucusuna
-  hiçbir veri göndermeden bağlanmayı dener. Ayarlar ve günlükler yalnızca sizin
+  hiçbir veri göndermeden bağlanmayı dener. DeepSeek Harness arka planda
+  çalışırken de onun kendi anahtarıyla `api.deepseek.com`'dan bakiyeyi okur.
+  Ayarlar ve günlükler yalnızca sizin
   hesabınızın okuyabildiği dosyalarda, anahtar giriş Anahtar Zinciri'nde tutulur.
 
 ## Gereksinimler
@@ -334,6 +339,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Ajan uygulamaları | Hiçbir zaman dondurulmayan ya da kısıtlanmayan uygulamalar, App Nap |
 | Pil ve ısı | Düşük Güç Modu ve oturum sonu eşikleri, ısı kuralları |
 | Claude, kod modu ve ekran | Claude Code hook'ları, izin isteklerini otomatik onaylama, ağ kesintisinden duran oturumu kendiliğinden sürdürme, otomatik oturum, yanıt beklerken bitirme ve bekleme süresi, kod modu, boşta siyah ekran süreleri ve kilitleme |
+| DeepSeek bakiyesi | Arka planda DeepSeek çalışırken bakiyeyi göster |
 | Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
 | Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, okunan kelimeyi ekrandaki yazının üzerinde işaretleme |
@@ -444,6 +450,22 @@ geçerlidir.
   açılınca kaldığı yerden sürer. Karar kapak kapanırken verilir: sizden onay
   ya da yanıt bekleyen bir görev çalışıyor sayılmaz. Komut satırından başlatılan alt ajanlar
   ayrı süreçlerdir ve dondurulmaz.
+- **DeepSeek bakiyesi.** DeepSeek Harness masaüstü uygulamasında değil de
+  komut satırında (örneğin Claude Code'un başlattığı bir alt ajan olarak)
+  çalışırken bakiye bitince "Insufficient Balance" hatasıyla durur ve bunu
+  yalnızca kendi çıktısına yazar. Bu yüzden böyle bir çalışma sürerken menü
+  çubuğunda gözün yanında kalan bakiyeyi gösteren bir halka belirir; bakiyenin
+  tamamı sağ tık menüsünde yazar. Halka, son yüklemeden bu yana görülen en
+  yüksek bakiyeye göre dolar. Bakiye bunun %20'sine ya da 1 USD (7 CNY) altına
+  inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı
+  olur, bildirim gelir ve kapak kapalıysa Uykusuz bunu sesle söyler. Kırmızı
+  halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın
+  `~/.dsh/deepseek-api-key` dosyasındaki anahtarla yalnızca
+  `api.deepseek.com`'dan, çalışma sürerken 5 dakikada bir okunur; istek
+  yalnızca anahtarı içerir, anahtar Uykusuz'un dosyalarına ve günlüğe
+  yazılmaz. Bu dosya yoksa hiçbir şey okunmaz. Masaüstü uygulamasında yürüyen
+  görev için halka çıkmaz. Ayarlar'daki **DeepSeek bakiyesi** bölümünden
+  kapatılır.
 - **Yalnızca Claude için olanlar.** Ağ kesintisinden sonra sürdürme, özet,
   yanıtı dinleme ve telefondan yanıt.
 
@@ -997,6 +1019,8 @@ iMessage'ı Mac'teki Mesajlar uygulaması gönderir (bkz.
 Ağ kesintisinden duran bir Claude oturumu beklenirken ayrıca Claude'un API
 sunucusuna veri göndermeden bağlanmak denenir (bkz.
 [Ağ kesintisinden sonra kendiliğinden sürdürme](#ağ-kesintisinden-sonra-kendiliğinden-sürdürme)).
+DeepSeek Harness arka planda çalışırken bakiyesi, Harness'ın kendi anahtarıyla
+`api.deepseek.com`'dan okunur (bkz. [ChatGPT ve DeepSeek Harness](#chatgpt-ve-deepseek-harness)).
 [docs/extras.md](docs/extras.md#yapılandırma-ve-gizlilik) ayrıntıları içerir.
 
 </details>

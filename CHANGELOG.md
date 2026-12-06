@@ -4,6 +4,14 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.25.0 — 2026-12-06
+
+### Eklenenler
+
+- **DeepSeek bakiye halkası.** DeepSeek Harness masaüstü uygulamasında değil de komut satırında (örneğin Claude Code'un başlattığı bir alt ajan olarak) çalışırken menü çubuğunda gözün yanında kalan bakiyeyi gösteren bir halka belirir; bakiyenin tamamı sağ tık menüsünde yazar.
+- **DeepSeek bakiye uyarıları.** Bakiye son yüklemeden bu yana görülen en yüksek değerin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir.
+- **Yeni ayar: DeepSeek bakiyesi.** Bakiye, Harness'ın kendi anahtarıyla yalnızca api.deepseek.com'dan okunur; Ayarlar'daki "Arka planda DeepSeek çalışırken bakiyeyi göster" ile kapatılır.
+
 ## 0.24.1 — 2026-12-06
 
 ### Değişenler
