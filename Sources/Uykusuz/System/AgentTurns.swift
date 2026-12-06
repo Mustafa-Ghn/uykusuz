@@ -23,17 +23,26 @@ struct AgentTurn: Equatable, Sendable {
 /// - no tool call is pending and nothing was written for `thinkingLimit`:
 ///   the turn was left open by a host that hung or lost its connection.
 ///
+/// A command the host started that still runs is work for `commandLimit`,
+/// however quiet: a build that waits its turn behind another one prints
+/// nothing and uses no CPU, and the user has nothing to answer. An approval
+/// that waits has no command yet.
+///
 /// With no turn under way the agent is idle the moment the turn ends.
 enum AgentTurnRule {
     static let quiet: TimeInterval = 90
     static let thinkingLimit: TimeInterval = 10 * 60
+    /// How long a silent command is taken for work; past it, it hangs.
+    static let commandLimit: TimeInterval = 2 * 60 * 60
 
-    static func state(turns: [AgentTurn], treeLastBusy: Date?, now: Date) -> ClaudeActivity.State {
+    /// `commandRunning`: the host has a child process, a command of its own.
+    static func state(turns: [AgentTurn], treeLastBusy: Date?, commandRunning: Bool = false, now: Date) -> ClaudeActivity.State {
         let open = turns.filter(\.open)
         guard !open.isEmpty else { return .idle }
         let lastWrite = turns.map(\.lastWrite).max() ?? .distantPast
         let lastSign = max(lastWrite, treeLastBusy ?? .distantPast)
         if now.timeIntervalSince(lastSign) < quiet { return .working }
+        if commandRunning, now.timeIntervalSince(lastSign) < commandLimit { return .working }
         var waiting: Date?
         for turn in open {
             if let pending = turn.pendingSince {

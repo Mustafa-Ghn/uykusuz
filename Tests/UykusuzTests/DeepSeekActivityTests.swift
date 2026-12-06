@@ -151,7 +151,7 @@ final class DeepSeekActivityTests: XCTestCase {
 
     func testTheSessionIsNamedAfterWhoeverWorksClaudeFirst() {
         XCTAssertEqual(AgentActivity.agentName(claudeWorking: true, deepSeekWorking: false), "Claude")
-        XCTAssertEqual(AgentActivity.agentName(claudeWorking: true, deepSeekWorking: true), "Claude", "a subagent is Claude's work")
+        XCTAssertEqual(AgentActivity.agentName(claudeWorking: true, deepSeekWorking: true), "Claude ve DeepSeek", "a subagent left in the background shows too")
         XCTAssertEqual(AgentActivity.agentName(claudeWorking: false, deepSeekWorking: true), "DeepSeek")
         XCTAssertNil(AgentActivity.agentName(claudeWorking: false, deepSeekWorking: false), "the last name stays through the idle grace")
     }

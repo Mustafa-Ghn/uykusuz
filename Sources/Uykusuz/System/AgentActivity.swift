@@ -76,13 +76,16 @@ enum AgentActivity {
     }
 
     /// Whose work an automatic session is kept on for; nil when nobody is at
-    /// work, so the name last shown stays through the idle grace. Claude
-    /// comes first, then ChatGPT: a DeepSeek agent one of them runs as a
-    /// subagent is that agent's work.
+    /// work, so the name last shown stays through the idle grace. Everyone
+    /// at work is named, Claude first: a DeepSeek agent that Claude started
+    /// in the background and left running shows beside it.
     static func agentName(claudeWorking: Bool, chatGPTWorking: Bool = false, deepSeekWorking: Bool) -> String? {
-        if claudeWorking { return claudeName }
-        if chatGPTWorking { return CodexActivity.name }
-        return deepSeekWorking ? DeepSeekActivity.name : nil
+        var names: [String] = []
+        if claudeWorking { names.append(claudeName) }
+        if chatGPTWorking { names.append(CodexActivity.name) }
+        if deepSeekWorking { names.append(DeepSeekActivity.name) }
+        guard let last = names.popLast() else { return nil }
+        return names.isEmpty ? last : "\(names.joined(separator: ", ")) ve \(last)"
     }
 
     static let claudeName = "Claude"

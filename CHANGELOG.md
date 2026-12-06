@@ -4,6 +4,17 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.24.1 — 2026-12-06
+
+### Değişenler
+
+- **Çalışan ajanların hepsi yazar.** Menü çubuğunda ve sağ tık menüsünde artık yalnızca ilk ajan değil, çalışanların hepsi görünür: Claude'un arka planda başlattığı bir DeepSeek alt ajanı sürerken "Claude ve DeepSeek" yazar. Ad değişince günlüğe de yazılır.
+
+### Düzeltilenler
+
+- **Sırada bekleyen komut artık iş sayılır.** DeepSeek Harness ya da ChatGPT ajanının başlattığı bir komut hiçbir şey yazmadan ve işlemci kullanmadan bekliyorsa (başka bir derlemenin bitmesini bekleyen derleme gibi) ajan 10 dakika sonra boşta ya da 90 saniye sonra "sizi bekliyor" sayılıyordu; komut çalıştığı sürece iki saate kadar çalışıyor sayılır, otomatik oturum açık kalır.
+- **Commit kimlikleri sesli okunmaz.** "e40862c8e, 428b4411c" gibi commit kimlikleri ve UUID'ler okunan metinden çıkarılır; yalnızca bunlardan oluşan parantez de atlanır. Sayılar, sözcükler, dosya adları ve adresler etkilenmez.
+
 ## 0.24.0 — 2026-12-04
 
 ### Eklenenler

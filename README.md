@@ -404,7 +404,8 @@ değilse hiçbir şey yapılmaz.
 
 Uygulamanın yalnızca açık durması oturum açmaz. Menü çubuğunda geri sayım
 yerine çalışan ajanın adı yazar: **Claude**, **ChatGPT** ya da **DeepSeek**.
-Birden fazlası çalışıyorsa bu sırayla ilki yazar. Sağ tık menüsündeki satır da
+Birden fazlası çalışıyorsa hepsi yazar: Claude'un arka planda başlatıp
+bıraktığı bir DeepSeek alt ajanı sürerken "Claude ve DeepSeek". Sağ tık menüsündeki satır da
 aynı adı kullanır: "ChatGPT çalıştıkça açık; ChatGPT durunca 5 dk sonra
 biter". Yukarıdaki devralma, duraklatma ve güvenlik payı kuralları aynen
 geçerlidir.
@@ -413,7 +414,10 @@ geçerlidir.
   sürmediğini okur: ChatGPT'de oturum dosyasındaki tur başlangıcı ve bitişi
   (`~/.codex/sessions`), DeepSeek Harness'ta oturumun durum dosyası
   (`~/.dsh/storages`). Tur sürdükçe ajan çalışıyor sayılır, model uzun süre
-  sessizce düşünse ya da uzun bir derleme koşsa da; tur bitince oturumun
+  sessizce düşünse ya da uzun bir derleme koşsa da. Ajanın başlattığı bir
+  komut hâlâ çalışıyorsa, hiçbir şey yazmasa ve işlemci kullanmasa da (başka
+  bir derlemenin bitmesini sırada bekleyen bir derleme gibi) iki saate kadar
+  iş sayılır; sizden yanıt bekleniyor sanılmaz. Tur bitince oturumun
   bitiş süresi hemen işlemeye başlar. Kayıtlardan yalnızca olayın türü ve
   zamanı okunur, konuşmanın içeriği okunmaz. Kayıt okunamazsa dosyaların
   değişme zamanına ve ajan sürecinin işlemci kullanımına bakılır.
@@ -821,7 +825,9 @@ varsayılan olarak açıktır; kapatınca Mac'in Türkçe sesi okur.
   sonları yükselir, tepe noktaları sınırlandığı için ses patlamaz. Değişiklik bir
   sonraki okumada geçerli olur, **Dinle** ile denenir.
 - **Teknik metni düzgün okur.** `README` "ridmi", `commit` "komit", `API` "Ey Pi
-  Ay" diye söylenir; `Keychain'den` gibi eklerin sesi de okunuşa uyar. Sayılar,
+  Ay" diye söylenir; `Keychain'den` gibi eklerin sesi de okunuşa uyar. Kulağa
+  bir şey söylemeyen kimlikler okunmaz: `1b46c564c` gibi commit kimlikleri ve
+  UUID'ler atlanır, yalnızca bunlardan oluşan parantez de. Sayılar,
   tarihler ve saatler ekleriyle okunur: `14:30'da` "on dört otuzda" olur.
 - **Okuyamazsa.** Ses yüklenemez ya da ses çıkışı açılamazsa okumayı Mac'in Türkçe
   sesi sürdürür. Kulaklık takıp çıkarınca okuma aynı kelimeden devam eder.

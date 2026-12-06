@@ -24,6 +24,9 @@ struct SpokenTurkish: Sendable {
     /// The text for `TurkishNumbers`.
     func spoken(_ text: String) -> String {
         var t = Self.unescape(text.precomposedStringWithCanonicalMapping)
+        // A commit id or a UUID says nothing to the ear.
+        t = Self.opaqueID.replace(in: t) { _ in " " }
+        t = Self.emptiedList.replace(in: t) { _ in " " }
         t = Self.chord.replace(in: t) { match in
             let whole = match[0]
             return String(whole[..<(whole.firstIndex(of: "(") ?? whole.endIndex)]).trimmingCharacters(in: .whitespaces)
@@ -221,6 +224,14 @@ struct SpokenTurkish: Sendable {
     ]
     private static let chord = SpeechPattern(#"\b(?:Control|Command|Option|Shift|Alt|Cmd|Ctrl)(?:\s*\+\s*\w+)+\s*\(\s*[\x{2303}\x{2325}\x{2318}\x{21E7}][^)]*\)"#)
     private static let plusAfterKey = SpeechPattern(#"\b(Cmd|Ctrl|Shift|Option|Alt|Control|Command)\s*\+\s*"#)
+    /// 7 to 40 lowercase hex digits with both a digit and a letter (so a
+    /// number and a word like "facade" stay), or a UUID. Not part of a path,
+    /// an address or a file name.
+    private static let opaqueID = SpeechPattern(
+        #"(?<![\w./@#-])(?:(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}|[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})(?![\w-]|\.\w)"#
+    )
+    /// Brackets left with nothing but separators once the ids are out.
+    private static let emptiedList = SpeechPattern(#"[(\[]\s*(?:[,;]\s*)*[)\]]"#)
     private static let brackets = SpeechPattern(#"\(([^()]*)\)"#)
     private static let codeOnly = SpeechPattern(#"^[A-Za-z_][\w.:-]*(?:\(\))?$"#)
     private static let innerCapital = SpeechPattern(#"[a-z][A-Z]"#)

@@ -105,8 +105,8 @@ final class CodexActivityTests: XCTestCase {
     // MARK: Whose session it is
 
     func testTheSessionIsNamedClaudeThenChatGPTThenDeepSeek() {
-        XCTAssertEqual(AgentActivity.agentName(claudeWorking: true, chatGPTWorking: true, deepSeekWorking: true), "Claude")
-        XCTAssertEqual(AgentActivity.agentName(claudeWorking: false, chatGPTWorking: true, deepSeekWorking: true), "ChatGPT")
+        XCTAssertEqual(AgentActivity.agentName(claudeWorking: true, chatGPTWorking: true, deepSeekWorking: true), "Claude, ChatGPT ve DeepSeek")
+        XCTAssertEqual(AgentActivity.agentName(claudeWorking: false, chatGPTWorking: true, deepSeekWorking: true), "ChatGPT ve DeepSeek")
         XCTAssertEqual(AgentActivity.agentName(claudeWorking: false, chatGPTWorking: true, deepSeekWorking: false), "ChatGPT")
         XCTAssertNil(AgentActivity.agentName(claudeWorking: false, chatGPTWorking: false, deepSeekWorking: false))
         XCTAssertEqual(StatusMenu.autoSessionLine(agent: "ChatGPT"), "ChatGPT çalıştıkça açık; ChatGPT durunca 5 dk sonra biter")

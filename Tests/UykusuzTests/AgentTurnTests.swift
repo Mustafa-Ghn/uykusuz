@@ -21,6 +21,19 @@ final class AgentTurnTests: XCTestCase {
         XCTAssertEqual(AgentTurnRule.state(turns: [hung], treeLastBusy: nil, now: t0), .idle, "a turn a hung host left open")
     }
 
+    func testACommandThatStillRunsIsWorkHoweverQuiet() {
+        // A build queued behind another one: nothing written, no CPU.
+        let queued = AgentTurn(open: true, pendingSince: nil, lastWrite: ago(40 * 60))
+        XCTAssertEqual(AgentTurnRule.state(turns: [queued], treeLastBusy: nil, now: t0), .idle)
+        XCTAssertEqual(AgentTurnRule.state(turns: [queued], treeLastBusy: nil, commandRunning: true, now: t0), .working)
+        let asked = AgentTurn(open: true, pendingSince: ago(300), lastWrite: ago(300))
+        XCTAssertEqual(AgentTurnRule.state(turns: [asked], treeLastBusy: nil, commandRunning: true, now: t0), .working, "the command runs: nothing to approve")
+        let hung = AgentTurn(open: true, pendingSince: nil, lastWrite: ago(AgentTurnRule.commandLimit))
+        XCTAssertEqual(AgentTurnRule.state(turns: [hung], treeLastBusy: nil, commandRunning: true, now: t0), .idle, "past the limit it hangs")
+        let closed = AgentTurn(open: false, pendingSince: nil, lastWrite: ago(300))
+        XCTAssertEqual(AgentTurnRule.state(turns: [closed], treeLastBusy: nil, commandRunning: true, now: t0), .idle, "a server left running after the turn")
+    }
+
     func testAnUnansweredCallThatIsQuietAndUsesNoCPUWaitsOnTheUser() {
         let asked = AgentTurn(open: true, pendingSince: ago(200), lastWrite: ago(198))
         XCTAssertEqual(AgentTurnRule.state(turns: [asked], treeLastBusy: nil, now: t0), .waiting(since: ago(198)))

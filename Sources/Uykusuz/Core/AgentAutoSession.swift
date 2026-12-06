@@ -245,7 +245,10 @@ final class AgentAutoSession {
         let reading = agentState(config)
         // Only on a change: the status item redraws when this is set.
         let name = agentName()
-        if manager.autoSessionAgentName != name { manager.autoSessionAgentName = name }
+        if manager.autoSessionAgentName != name {
+            manager.autoSessionAgentName = name
+            Log.info("agent: \(name)")
+        }
         let waiting = reading.waitingSince
         // Off, a wait counts as work, as it did before this setting.
         let endsWhileWaiting = config.endWhileWaiting

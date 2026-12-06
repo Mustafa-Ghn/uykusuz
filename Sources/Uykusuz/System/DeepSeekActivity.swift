@@ -265,12 +265,18 @@ final class AgentHostWatcher {
         box.hosts = hosts
         // Read every tick, so the CPU readings stay one tick apart.
         let treeBusy = tree.isWorking(now: now, uptime: uptime)
+        let parents = Set(all.map(\.ppid))
         var states: [pid_t: ClaudeActivity.State] = [:]
         var turnsRead = false
         for host in hosts {
             if let turns = turns?(host, now) {
                 turnsRead = true
-                states[host] = AgentTurnRule.state(turns: turns, treeLastBusy: tree.lastBusy(pid: host), now: now)
+                states[host] = AgentTurnRule.state(
+                    turns: turns,
+                    treeLastBusy: tree.lastBusy(pid: host),
+                    commandRunning: parents.contains(host),
+                    now: now
+                )
             } else {
                 states[host] = tree.workingTops.contains(host) || hostWroteRecently(host, now) ? .working : .idle
             }

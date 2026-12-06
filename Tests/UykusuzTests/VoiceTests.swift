@@ -21,6 +21,16 @@ final class SpokenTurkishTests: XCTestCase {
         XCTAssertEqual(front.spoken("Mac'i kapat, iPhone'a bak."), "Meki kapat, Ayfona bak.")
     }
 
+    func testCommitIdsAreNotRead() {
+        XCTAssertEqual(front.spoken("Bu turda değişenler (e40862c8e, 428b4411c, 1b46c564c)"), "Bu turda değişenler")
+        XCTAssertEqual(front.spoken("Kayıt test dalında (1b46c564c). Devam ediyorum."), "Kayıt test dalında. Devam ediyorum.")
+        XCTAssertEqual(front.spoken("Düzeltme 0cbd978 ile geldi."), "Düzeltme ile geldi.")
+        XCTAssertEqual(front.spoken("Kimlik 9f06913a-87f0-4720-b9d0-f4bc36c97c37 oldu."), "Kimlik oldu.")
+        XCTAssertTrue(front.spoken("Toplam 1234567 satır").contains("1234567"), "a number is not an id")
+        XCTAssertTrue(front.spoken("facade deseni").contains("facade"), "a word is not an id")
+        XCTAssertTrue(front.spoken("abc1234.json dosyası").contains("abc1234"), "a file name stays")
+    }
+
     func testASuffixFollowsTheNewSound() {
         XCTAssertEqual(front.spoken("API'leri"), "Ey Pi Ayları", "the back vowel of Ay")
         XCTAssertEqual(front.spoken("SDK'yı"), "Es Di Keyi", "no buffer y after a consonant")
