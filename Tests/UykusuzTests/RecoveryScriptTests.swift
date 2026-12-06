@@ -4575,6 +4575,7 @@ final class RecoveryScriptTests: XCTestCase {
         XCTAssertTrue(fx.exists(fx.app.appendingPathComponent("Contents/Info.plist")))
         XCTAssertTrue(fx.exists(fx.app.appendingPathComponent("Contents/Resources/AppIcon.icns")), "the app icon is bundled")
         XCTAssertTrue(fx.exists(fx.app.appendingPathComponent("Contents/Resources/Voice/caps.txt")), "the voice is bundled")
+        XCTAssertTrue(fx.exists(fx.app.appendingPathComponent("Contents/Resources/LICENSE")), "the license is bundled")
         XCTAssertTrue(r.stdout.contains("==> Kuruldu"), r.stdout)
         XCTAssertEqual(try fx.contents(of: fx.plist.deletingLastPathComponent()), ["com.mustafaghn.uykusuz.backstop.plist"])
     }
@@ -6560,6 +6561,7 @@ private final class ScriptFixture {
         let voice = resources.appendingPathComponent("Voice", isDirectory: true)
         try fm.createDirectory(at: voice, withIntermediateDirectories: true)
         try "voice".write(to: voice.appendingPathComponent("caps.txt"), atomically: true, encoding: .utf8)
+        try "MIT License".write(to: resources.deletingLastPathComponent().appendingPathComponent("LICENSE"), atomically: true, encoding: .utf8)
         let binroot = root.appendingPathComponent("binroot", isDirectory: true)
         try fm.createDirectory(at: binroot, withIntermediateDirectories: true)
         let binary = binroot.appendingPathComponent("Uykusuz")

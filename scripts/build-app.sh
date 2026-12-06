@@ -130,6 +130,8 @@ step "Assembling $APP"
 # The natural voice: the speech model and its word lists, data only, sealed the
 # same way. Nothing in it runs except through the app (Sources/Uykusuz/Voice).
 "$CP" -R "$ROOT/Resources/Voice" "$APP/Contents/Resources/Voice"
+# The MIT license travels with every copy of the app, as it asks.
+"$CP" "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE"
 "$PLUTIL" -lint "$APP/Contents/Info.plist" >/dev/null
 
 # 3. Sign --------------------------------------------------------------------

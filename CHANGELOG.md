@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.31.2 — 2026-12-06
+
+### Değişenler
+
+- **MIT lisans metni uygulamanın içinde gelir.** `LICENSE` dosyası uygulama paketine (`Uykusuz.app/Contents/Resources/LICENSE`) konur; lisansın istediği gibi her kopyada bulunur.
+
 ## 0.31.1 — 2026-12-06
 
 ### Düzeltilenler
