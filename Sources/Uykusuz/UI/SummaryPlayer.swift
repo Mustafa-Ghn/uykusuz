@@ -210,6 +210,8 @@ struct SummaryPlayerView: View {
     let told: String
     let onClose: () -> Void
     let follower: ScreenFollower?
+    /// The "Özet" button of a Claude reply; nil in other windows.
+    let summary: ReplySummaryButton?
     /// The way to the permission `follower` lacks.
     let askPermission: () -> Void
     /// The window fits itself to this: what it shows changes during a reading.
@@ -223,6 +225,7 @@ struct SummaryPlayerView: View {
         title: String,
         told: String,
         follower: ScreenFollower? = nil,
+        summary: ReplySummaryButton? = nil,
         askPermission: @escaping () -> Void = {},
         onResize: @escaping (CGSize) -> Void = { _ in },
         onClose: @escaping () -> Void
@@ -231,6 +234,7 @@ struct SummaryPlayerView: View {
         self.title = title
         self.told = told
         self.follower = follower
+        self.summary = summary
         self.askPermission = askPermission
         self.onResize = onResize
         self.onClose = onClose
@@ -273,6 +277,9 @@ struct SummaryPlayerView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
+                if let summary {
+                    summaryButton(summary)
+                }
                 Button(action: onClose) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title3)
@@ -280,6 +287,12 @@ struct SummaryPlayerView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Kapat")
+            }
+            if let failure = summary?.failure {
+                Text(failure)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let note = follower?.note {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -345,6 +358,26 @@ struct SummaryPlayerView: View {
     }
 }
 
+extension SummaryPlayerView {
+    @ViewBuilder
+    func summaryButton(_ summary: ReplySummaryButton) -> some View {
+        Button(action: summary.tap) {
+            HStack(spacing: 4) {
+                if summary.state == .working {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Image(systemName: summary.state == .showingSummary ? "text.alignleft" : "list.bullet.rectangle")
+                }
+                Text(summary.title)
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(!summary.isEnabled)
+        .help(summary.help)
+    }
+}
+
 /// Clicks reach the controls in a window that is not key.
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -378,6 +411,7 @@ final class SummaryPanel {
         title: String = AwaySummary.title,
         autoplay: Bool = false,
         onScreen: Bool = false,
+        summary: ReplySummaryButton? = nil,
         onFinish: (@MainActor () -> Void)? = nil,
         onClose: (@MainActor () -> Void)? = nil
     ) async {
@@ -395,6 +429,7 @@ final class SummaryPanel {
             title: title,
             told: clock.string(from: told),
             follower: follower,
+            summary: summary,
             askPermission: { [screenPermission] in screenPermission.openSettings() },
             onResize: { [weak self] size in self?.fit(size) },
             onClose: { [weak self] in self?.close() }

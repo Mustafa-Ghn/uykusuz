@@ -421,6 +421,9 @@ final class ClaudeReplyReaderTests: XCTestCase {
     private var screenSays: Bool?
     private var looked: [String] = []
     private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    /// The summary button of each window, nil where it had none.
+    private var buttons: [ReplySummaryButton?] = []
+    private var shownReplies: [ClaudeReply] = []
 
     override func setUp() async throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("uykusuz-reader-\(UUID().uuidString)", isDirectory: true)
@@ -430,7 +433,11 @@ final class ClaudeReplyReaderTests: XCTestCase {
         try? FileManager.default.removeItem(at: root)
     }
 
-    private func reader(linger: TimeInterval = 60) -> ClaudeReplyReader {
+    private func reader(
+        linger: TimeInterval = 60,
+        keyStore: (any AnthropicKeyStoring)? = nil,
+        summarize: @escaping ClaudeReplyReader.Summarize = { _, _ in throw SummaryError.empty }
+    ) -> ClaudeReplyReader {
         let found = found
         return ClaudeReplyReader(
             config: { [unowned self] in self.config },
@@ -439,10 +446,12 @@ final class ClaudeReplyReaderTests: XCTestCase {
                 self.looked.append(reply.text)
                 return self.screenSays
             },
-            present: { [unowned self] reply, onFinish, onClose in
+            present: { [unowned self] reply, summary, onFinish, onClose in
                 // As the window does: a new one closes the one before.
                 self.closers.last?()
                 self.shown.append(reply.text)
+                self.shownReplies.append(reply)
+                self.buttons.append(summary)
                 self.finishers.append(onFinish)
                 self.closers.append(onClose)
             },
@@ -458,7 +467,9 @@ final class ClaudeReplyReaderTests: XCTestCase {
             },
             paths: Paths(root: root),
             clock: { [unowned self] in self.t0 },
-            linger: linger
+            linger: linger,
+            keyStore: keyStore,
+            summarize: summarize
         )
     }
 
@@ -761,5 +772,153 @@ final class SummaryPlayerParagraphTests: XCTestCase {
         XCTAssertFalse(SummaryPlayerView.needsScrolling("Kısa bir özet.", paragraphs: 1))
         let long = Array(repeating: "Claude uzun bir yanıt yazdı ve bu yanıt pencereye sığmayacak kadar uzun oldu.", count: 40).joined(separator: "\n")
         XCTAssertTrue(SummaryPlayerView.needsScrolling(long, paragraphs: 40))
+    }
+}
+
+/// The summary button in the reply window.
+extension ClaudeReplyReaderTests {
+    final class Asked: @unchecked Sendable {
+        var calls: [(key: String, reply: ClaudeReply)] = []
+        var result: Result<ReplyDigest, Error> = .success(ReplyDigest(summary: "Testler geçti.", needsAnswer: ["Push'layayım mı?"], ownDecisions: []))
+    }
+
+    /// A summary comes through a few hops (the key, the request, logging a
+    /// failure): waits for them instead of counting yields.
+    private func until(_ done: @MainActor () -> Bool) async {
+        for _ in 0..<500 where !done() {
+            try? await Task.sleep(for: .milliseconds(2))
+        }
+        XCTAssertTrue(done(), "timed out")
+    }
+
+    private func summarizer(_ asked: Asked) -> ClaudeReplyReader.Summarize {
+        { key, reply in
+            asked.calls.append((key, reply))
+            return try asked.result.get()
+        }
+    }
+
+    func testWithoutAKeyTheButtonCannotBePressed() async {
+        found.reply = reply("Bitti.")
+        let asked = Asked()
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.none), summarize: summarizer(asked))
+        await press(r)
+        let button = try? XCTUnwrap(buttons.last ?? nil)
+        await until { button?.state != .checking }
+        XCTAssertEqual(button?.state, .noKey(ReplySummaryButton.noKey))
+        XCTAssertEqual(button?.isEnabled, false)
+        button?.tap()
+        await settle()
+        XCTAssertTrue(asked.calls.isEmpty)
+        XCTAssertEqual(shown, ["Bitti."])
+    }
+
+    func testAKeyThisBuildCannotReadAlsoKeepsItShut() async {
+        found.reply = reply("Bitti.")
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.unreadable))
+        await press(r)
+        await until { (self.buttons.last ?? nil)?.state != .checking }
+        XCTAssertEqual((buttons.last ?? nil)?.state, .noKey(ReplySummaryButton.unreadableKey))
+    }
+
+    func testWithoutAKeyStoreThereIsNoButton() async {
+        found.reply = reply("Bitti.")
+        let r = reader()
+        await press(r)
+        XCTAssertEqual(buttons.count, 1)
+        XCTAssertNil(buttons[0])
+    }
+
+    func testNothingToReadHasNoButton() async {
+        found.reply = nil
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test")))
+        await press(r)
+        XCTAssertEqual(shown, [ClaudeReplyReader.nothingToRead])
+        XCTAssertNil(buttons.last ?? nil)
+    }
+
+    func testTheSummaryReplacesTheReplyAndGoesBack() async throws {
+        let original = reply("Uzun bir yanıt.")
+        found.reply = original
+        let asked = Asked()
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test")), summarize: summarizer(asked))
+        await press(r)
+        let button = try XCTUnwrap(buttons.last ?? nil)
+        await until { button.state == .ready }
+        button.tap()
+        await until { self.shown.count == 2 }
+        XCTAssertEqual(asked.calls.count, 1)
+        XCTAssertEqual(asked.calls.first?.key, "sk-ant-test")
+        XCTAssertEqual(asked.calls.first?.reply, original)
+        XCTAssertEqual(shown.count, 2)
+        let summary = try XCTUnwrap(shownReplies.last)
+        XCTAssertTrue(summary.isSummary)
+        XCTAssertEqual(summary.title, "\(ClaudeReplyReader.summaryTitle) · t")
+        XCTAssertEqual(summary.text, "Testler geçti.\n\n\(ReplyDigest.needsAnswerTitle)\n1. Push'layayım mı?")
+        let back = try XCTUnwrap(buttons.last ?? nil)
+        XCTAssertEqual(back.state, .showingSummary)
+        back.tap()
+        await until { self.shown.count == 3 }
+        XCTAssertEqual(shown.last, "Uzun bir yanıt.")
+        // Asking again is free: the summary was kept.
+        let again = try XCTUnwrap(buttons.last ?? nil)
+        XCTAssertEqual(again.state, .ready)
+        again.tap()
+        await until { self.shown.count == 4 }
+        XCTAssertEqual(asked.calls.count, 1)
+        XCTAssertEqual(shownReplies.last?.isSummary, true)
+    }
+
+    func testTheShortcutInTheSameChatStillEndsTheSummarysReading() async throws {
+        found.reply = reply("Uzun bir yanıt.")
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test")), summarize: summarizer(Asked()))
+        await press(r)
+        let button = try XCTUnwrap(buttons.last ?? nil)
+        await until { button.state == .ready }
+        button.tap()
+        await until { self.shown.count == 2 }
+        windowReading = true
+        await press(r)
+        XCTAssertEqual(dismissals, 1)
+        XCTAssertEqual(shown.count, 2)
+    }
+
+    func testAFailureIsToldAndCanBeTriedAgain() async throws {
+        found.reply = reply("Bitti.")
+        let asked = Asked()
+        asked.result = .failure(SummaryError.http(401, ""))
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test")), summarize: summarizer(asked))
+        await press(r)
+        let button = try XCTUnwrap(buttons.last ?? nil)
+        await until { button.state == .ready }
+        button.tap()
+        await until { button.title == ReplySummaryButton.retryLabel }
+        XCTAssertEqual(button.state, .failed(SummaryError.http(401, "").localizedDescription))
+        XCTAssertEqual(button.title, ReplySummaryButton.retryLabel)
+        XCTAssertNotNil(button.failure)
+        XCTAssertEqual(shown, ["Bitti."])
+        asked.result = .success(ReplyDigest(summary: "Oldu.", needsAnswer: [], ownDecisions: ["Varsayılanı seçti."]))
+        button.tap()
+        await until { self.shown.count == 2 }
+        XCTAssertEqual(shown.last, "Oldu.\n\n\(ReplyDigest.nothingToAnswer)\n\n\(ReplyDigest.ownDecisionsTitle)\n1. Varsayılanı seçti.")
+    }
+
+    func testASummaryThatComesAfterTheWindowClosedIsNotShown() async throws {
+        found.reply = reply("Bitti.")
+        let gate = AsyncGate()
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test"))) { _, _ in
+            await gate.wait()
+            return ReplyDigest(summary: "Geç kaldı.", needsAnswer: [], ownDecisions: [])
+        }
+        await press(r)
+        let button = try XCTUnwrap(buttons.last ?? nil)
+        await until { button.state == .ready }
+        button.tap()
+        await gate.waitUntilStarted()
+        XCTAssertEqual(button.state, .working)
+        closers.last?()
+        await gate.open()
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(shown, ["Bitti."])
     }
 }

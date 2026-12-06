@@ -4,6 +4,14 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.27.0 — 2026-12-06
+
+### Eklenenler
+
+- **⌃⌥D penceresinde Özet düğmesi.** Sağ üstteki pencerenin başlığındaki Özet düğmesi sohbetin son turunu Claude Opus 5.5'e en yüksek eforla özetletir: önce ne olduğu, sonra yanıtlamanız gereken sorular ve onaylar numarayla, en sonda da Claude'un size sormadan verdiği kararlar (bir varsayılanı seçmek, bir adımı atlamak, commit ya da push gibi) okunur. Özet gelince yanıtın yerine okunur, "Yanıtın tamamı" düğmesiyle geri dönülür.
+- **Düğme yalnızca Claude API anahtarı kayıtlıyken basılabilir.** Anahtar yoksa ya da bu sürüm okuyamıyorsa düğme soluk durur ve üzerine gelince nedenini söyler. Özet bir iki dakika sürebilir; bu sırada yanıt okunmaya devam eder, hata olursa pencere nedenini yazar ve düğme "Yeniden dene" olur.
+- **Özete yalnızca turun ana hatları gider.** Sohbetin adı, son isteğiniz, Claude'un bu turdaki mesajları, komut açıklamaları, değiştirilen dosyaların adları, sorduğu soru ve sunduğu plan gönderilir; komut satırları, çıktılar ve dosya içerikleri gönderilmez. Aynı yanıtın özeti yeniden istenince yeni istek gitmez.
+
 ## 0.26.1 — 2026-12-06
 
 ### Düzeltilenler

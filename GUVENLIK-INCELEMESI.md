@@ -48,8 +48,9 @@ Claude Code çalışırken oturumu kendiliğinden açıp kapatıyor.
   ve istekler kaldırıldı. 0.3.0 ile eklenen tek istek isteğe bağlı "Sen yokken"
   özetidir ve yalnızca kullanıcı bir Claude API anahtarı kaydettiyse yapılır
   ([Sonraki değişiklikler](#sonraki-değişiklikler)). Kaynakta `URLSession` ve
-  `URLRequest` yalnızca `ClaudeSummaryClient.swift` ve defterin
-  `MacAdvisor.swift` dosyasında kullanılır; tek adres
+  `URLRequest` yalnızca `ClaudeSummaryClient.swift`, defterin
+  `MacAdvisor.swift` dosyasında ve 0.27.0'dan beri yanıt özetinin
+  `ReplySummaryClient.swift` dosyasında kullanılır; tek adres
   `https://api.anthropic.com/v1/messages`'tır. Defter (0.15.0), anahtar kayıtlıysa
   ve Ayarlar'da açıksa kullanıcı Mac'in başındayken iki saatte bir kendiliğinden
   bir istek gönderir. `NWConnection` yalnızca `ClaudeOutageResume.swift`
@@ -285,6 +286,21 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   yazılmaz, ağa gitmez. Yeni kurulumun ilk açılışında Ekran Kaydı izniyle birlikte
   `tccutil reset Accessibility com.mustafaghn.uykusuz` çalışır; yalnızca Uykusuz'un
   kaydı silinir.
+- **Yanıtın özeti (0.27.0):** ⌃⌥D penceresindeki Özet düğmesi yalnızca Anahtar
+  Zinciri'ndeki Claude API anahtarı okunabiliyorsa basılabilir; basılınca
+  `api.anthropic.com/v1/messages`'a `claude-opus-5-5` ve `max` eforla tek bir
+  HTTPS isteği gider (`ReplySummaryClient.swift`, çerezsiz `ephemeral` oturum,
+  `fallbacks: "default"`). Kendiliğinden istek yapılmaz. İstek, oturumun
+  `~/.claude/projects` kaydının son 8 MB'ından son turu alır (`ClaudeTurn.swift`):
+  kullanıcının son mesajı (`<system-reminder>` çıkarılmış), Claude'un metin
+  blokları, `Bash` açıklamaları, değiştirilen dosyaların yalnızca adı, soru ve
+  plan metinleri, diğer araçların adı. Komut satırları, araç sonuçları, dosya
+  içerikleri, düşünme blokları ve alt ajan kayıtları gönderilmez; istek en çok
+  60.000 karakterdir. Chat sekmesi yanıtında yalnızca o mesaj gider. Dökümdeki
+  talimatların uygulanmaması sistem isteminde söylenir ve yanıt yalnızca üç alanlı
+  bir JSON şemasıyla alınır; model eylem yapamaz, yalnızca okunacak metin üretir.
+  Özet diske yazılmaz, günlüğe yalnızca madde sayıları yazılır. Yeni izin ya da
+  kalıcı bileşen yoktur.
 - **Yan sohbet yalnızca ekrandayken (0.20.1):** Odaktaki Claude sohbeti bir yan
   sohbetse (`spawnedFrom.sideSession`) ⌃⌥D basışta ekranın tek bir görüntüsüne
   bakar. Bunun için kayıtlardan ayrıca `sessionId` ve `spawnedFrom` alanları

@@ -30,8 +30,9 @@ TCP bağlantısı. DeepSeek bakiyesi için ayrıca `https://api.deepseek.com/use
 adresine istek gider (aşağıdaki "DeepSeek Harness"). `https://api.anthropic.com/v1/messages` adresine yalnızca
 kullanıcı Ayarlar'da bir Claude API anahtarı kaydettiyse gidilir: kapak
 açıldığında ya da Ayarlar'daki düğmeyle özet için, kullanıcı uzaktayken bir
-Claude oturumu onu beklemeye başlayınca da iPhone'a gidecek mesaj için birer
-HTTPS isteği gönderilir. İstekte oturum başlıkları, araç sayıları,
+Claude oturumu onu beklemeye başlayınca da iPhone'a gidecek mesaj için, kullanıcı
+⌃⌥D penceresindeki Özet düğmesine basınca da o sohbetin son turunun özeti için
+(aşağıdaki "Claude'un yanıtını dinleme") birer HTTPS isteği gönderilir. İstekte oturum başlıkları, araç sayıları,
 düzenlenen dosyaların adları, Claude'un komut açıklamaları ve son mesajlarının
 sonu bulunur; dosya içerikleri, komut satırları ve komut çıktıları bulunmaz.
 Anahtar giriş Anahtar Zinciri'nde tutulur; config.json'a ve günlüğe yazılmaz.
@@ -157,6 +158,22 @@ yazılmaz, ağa gitmez; okuma bu Mac'te yapılır (aşağıdaki "Doğal Türkçe
 Kısayol `RegisterEventHotKey` ile
 kaydedilir: sistem uygulamaya yalnızca bu tuş birleşimi basılınca haber verir,
 Uykusuz başka tuş görmez ve bunun için izin istemez.
+
+**Yanıtın özeti (0.27.0).** Okuma penceresindeki Özet düğmesi yalnızca Anahtar
+Zinciri'nde bir Claude API anahtarı okunabiliyorsa basılabilir ve yalnızca
+kullanıcı basınca `https://api.anthropic.com/v1/messages` adresine tek bir HTTPS
+isteği gönderir (model `claude-opus-5-5`, efor `max`, çerezsiz ve önbelleksiz
+oturum). Bunun için o oturumun `~/.claude/projects` kaydının son 8 MB'ı yeniden
+okunur ve son turdan yalnızca şunlar alınır: kullanıcının son mesajı
+(`<system-reminder>` blokları çıkarılır, en çok 4.000 karakter), Claude'un metin
+blokları, `Bash` çağrılarının `description` alanı, değiştirilen ya da yazılan
+dosyaların yalnızca adı, `AskUserQuestion` soru ve seçenekleri, `ExitPlanMode`
+plan metni (en çok 8.000 karakter), alt ajanların açıklaması ve diğer araçların
+yalnızca adı. Komut satırları, araç sonuçları, dosya içerikleri, düşünme blokları
+ve alt ajan kayıtları alınmaz; istek en çok 60.000 karakterdir. Chat sekmesinden
+okunan yanıtta yalnızca okunan mesaj gönderilir. Yanıt ve özet diske yazılmaz;
+günlüğe yalnızca istek yapıldığı ve maddelerin sayısı yazılır. Son beş özet yalnızca
+bellekte tutulur. Yeni izin ya da kalıcı bileşen yoktur.
 
 **Chat sekmesini dinleme.** Claude uygulamasının Chat sekmesindeki sohbetler bu
 Mac'te bir dosyaya yazılmaz; ⌃⌥D onları macOS Erişilebilirlik arayüzüyle Claude

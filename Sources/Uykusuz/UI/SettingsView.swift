@@ -552,6 +552,8 @@ struct SettingsView: View {
         }
     }
 
+    static let replySummaryNote = "Penceredeki Özet düğmesi, sohbetin son turunu Claude Opus 5.5'e en yüksek eforla özetletir: önce ne olduğu, sonra yanıtlamanız gereken sorular ve onaylar, en sonda da Claude'un size sormadan verdiği kararlar (bir varsayılanı seçmek, bir adımı atlamak, commit ya da push gibi) okunur. Düğme yalnızca Sen yokken özeti bölümünde bir Claude API anahtarı kayıtlıysa basılabilir. Özet bir iki dakika sürebilir; bu sırada yanıtı dinlemeye devam edersiniz, özet gelince onun yerine okunur ve Yanıtın tamamı düğmesiyle geri dönersiniz. Her özet bir API isteğidir ve en yüksek efor daha çok kredi harcar; aynı yanıtın özeti yeniden istenince yeni istek gitmez. İstek yalnızca api.anthropic.com'a gider; sohbetin adını, son isteğinizi, Claude'un bu turdaki mesajlarını, komutlarına yazdığı açıklamaları, değiştirdiği dosyaların adlarını ve sorduğu soruyla sunduğu planı içerir. Komut satırları, komut çıktıları ve dosya içerikleri gönderilmez."
+
     private var replyReadingSection: some View {
         Section("Claude'un yanıtını dinle") {
             Toggle("\(ClaudeReplyReader.shortcutLabel) ile son yanıtı dinle", isOn: bind(\.listenShortcut))
@@ -562,6 +564,9 @@ struct SettingsView: View {
                     .foregroundStyle(.red)
             }
             Text("Claude uygulamasında baktığınız sohbetin son mesajı, \(ClaudeReplyReader.shortcutLabel) kısayoluna ya da göze sağ tıklayınca açılan menüdeki Son yanıtı dinle öğesine basınca okunur; önceki adımlar okunmaz ve kendiliğinden hiçbir şey okunmaz. Claude bir planı onaylamanızı ya da bir soruyu yanıtlamanızı bekliyorsa son mesajın yerine plan ya da soru okunur; onaylayınca, geri çevirince ya da yanıtlayınca yine son mesaj okunur. Bir sohbetin yanında açılan yan sohbet yalnızca ekranda açıkken okunur; değilse açıldığı sohbet okunur. Aynı sohbette yeniden basınca okuma durur; başka bir sohbete geçip basınca o sohbetin yanıtı okunur. Kod blokları atlanır, bağlantı adresleri okunmaz, dosya yollarının yalnızca dosya adı söylenir. Ekranın sağ üstündeki küçük pencerede ❚❚ durdurur, çubuk ve ileri geri düğmeleriyle istediğiniz yere gidersiniz. Kısayol hangi uygulamada olursanız olun çalışır ve Uykusuz başka hiçbir tuşu görmez. Yanıt bu Mac'te okunur, hiçbir yere gönderilmez.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(Self.replySummaryNote)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {

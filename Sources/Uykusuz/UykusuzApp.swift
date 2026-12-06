@@ -89,14 +89,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                       let words = try? await ScreenLook().words(near: nil) else { return nil }
                 return ClaudeReplyReader.shows(reply, onScreen: words.map(\.text))
             },
-            present: { reply, onFinish, onClose in
+            present: { reply, summary, onFinish, onClose in
                 await panel.show(
                     ClaudeReplySpeech.plain(reply.text),
                     told: reply.at,
                     title: ClaudeReplyReader.title(of: reply),
                     autoplay: true,
-                    // "Nothing to read" is not on the screen to be found.
-                    onScreen: !reply.session.isEmpty,
+                    // "Nothing to read" and a summary are not on the screen to be found.
+                    onScreen: !reply.session.isEmpty && !reply.isSummary,
+                    summary: summary,
                     onFinish: onFinish,
                     onClose: onClose
                 )
@@ -105,7 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             resume: { panel.resume() },
             windowIsReading: { panel.isReading },
             setShortcut: { hotKey.set($0) },
-            paths: paths
+            paths: paths,
+            keyStore: keys
         )
         let areaKey = areaHotKey
         let picker = AreaPicker()

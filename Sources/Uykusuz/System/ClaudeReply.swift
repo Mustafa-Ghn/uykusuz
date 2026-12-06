@@ -17,6 +17,9 @@ struct ClaudeReply: Equatable, Sendable {
     /// The question the chat waits on the user to answer, read instead of
     /// the last message.
     var isQuestion = false
+    /// Claude's summary of the turn, asked for in the window
+    /// (`ReplySummaryButton`), read instead of the reply.
+    var isSummary = false
 }
 
 /// The chat in front as the shortcut finds it. A side chat, which Claude's

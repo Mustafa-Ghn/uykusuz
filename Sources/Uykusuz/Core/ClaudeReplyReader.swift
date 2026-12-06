@@ -22,6 +22,10 @@ final class ClaudeReplyReader {
     static let planTitle = "Plan"
     /// Before the chat's title in the window, for a question.
     static let questionTitle = "Soru"
+    /// Before the chat's title in the window, for Claude's summary of it.
+    static let summaryTitle = "Özet"
+    /// How many summaries are kept, so asking again costs nothing.
+    static let summariesKept = 5
 
     /// Whether some of what `reply` says is among the words on the screen,
     /// folded as `ScreenText.words` gives them: a run of words in a row, not
@@ -41,7 +45,14 @@ final class ClaudeReplyReader {
         return reply.title
     }
 
-    typealias Present = @MainActor (_ reply: ClaudeReply, _ onFinish: @escaping @MainActor () -> Void, _ onClose: @escaping @MainActor () -> Void) async -> Void
+    typealias Present = @MainActor (
+        _ reply: ClaudeReply,
+        _ summary: ReplySummaryButton?,
+        _ onFinish: @escaping @MainActor () -> Void,
+        _ onClose: @escaping @MainActor () -> Void
+    ) async -> Void
+    /// Claude's summary of a reply's turn, asked with the key.
+    typealias Summarize = @Sendable (_ key: String, _ reply: ClaudeReply) async throws -> ReplyDigest
 
     @ObservationIgnored private let config: @MainActor () -> Config
     @ObservationIgnored private let find: @Sendable () -> ClaudeFront
@@ -55,11 +66,18 @@ final class ClaudeReplyReader {
     @ObservationIgnored private let paths: Paths
     @ObservationIgnored private let clock: @MainActor () -> Date
     @ObservationIgnored private let linger: TimeInterval
+    @ObservationIgnored private let keyStore: (any AnthropicKeyStoring)?
+    @ObservationIgnored private let summarize: Summarize
     @ObservationIgnored private var lingering: Task<Void, Never>?
-    /// The reply in the window. Replacing a window closes it, and `shownID`
-    /// keeps that close from counting as the user's.
+    /// The reply in the window, or the reply whose summary is. Replacing a
+    /// window closes it, and `shownID` keeps that close from counting as the
+    /// user's.
     @ObservationIgnored private var shown: ClaudeReply?
     @ObservationIgnored private var shownID: UUID?
+    /// The window's summary button, nil when it has none.
+    @ObservationIgnored private var button: ReplySummaryButton?
+    @ObservationIgnored private var summarizing: Task<Void, Never>?
+    @ObservationIgnored private var summaries: [(reply: ClaudeReply, digest: ReplyDigest)] = []
 
     /// Another app has the shortcut to itself, for Settings.
     private(set) var shortcutTaken = false
@@ -75,7 +93,11 @@ final class ClaudeReplyReader {
         setShortcut: @escaping @MainActor (Bool) -> Bool,
         paths: Paths = .fromEnvironment(),
         clock: @escaping @MainActor () -> Date = { Date() },
-        linger: TimeInterval = ClaudeReplyReader.lingerAfterEnd
+        linger: TimeInterval = ClaudeReplyReader.lingerAfterEnd,
+        keyStore: (any AnthropicKeyStoring)? = nil,
+        summarize: @escaping Summarize = { key, reply in
+            try await ReplySummaryClient(key: key).summarize(ClaudeTurn.text(for: reply))
+        }
     ) {
         self.config = config
         self.find = find
@@ -88,6 +110,8 @@ final class ClaudeReplyReader {
         self.paths = paths
         self.clock = clock
         self.linger = linger
+        self.keyStore = keyStore
+        self.summarize = summarize
     }
 
     /// Takes the shortcut, for the life of the app. Builds that read every
@@ -125,15 +149,97 @@ final class ClaudeReplyReader {
     }
 
     private func show(_ reply: ClaudeReply) {
+        summarizing?.cancel()
+        summarizing = nil
+        present(reply, as: reply)
+    }
+
+    /// Puts `reply` in the window, or with `displayed` its summary.
+    private func present(_ reply: ClaudeReply, as displayed: ClaudeReply) {
         let id = UUID()
         shownID = id
         shown = reply
         lingering?.cancel()
         lingering = nil
-        Log.info("claude reply: reading \(reply.session.hasPrefix("chat:") ? "the Chat tab, " : "")\(reply.isPlan ? "a plan of " : reply.isQuestion ? "a question of " : "")\(reply.text.count) characters aloud")
-        Task { [weak self, present] in
-            await present(reply, { self?.finished(id) }, { self?.closed(id) })
+        let button = reply.session.isEmpty || keyStore == nil ? nil : makeButton(for: reply, id: id, showingSummary: displayed.isSummary)
+        self.button = button
+        if displayed.isSummary {
+            Log.info("claude reply: reading the summary of a reply aloud")
+        } else {
+            Log.info("claude reply: reading \(reply.session.hasPrefix("chat:") ? "the Chat tab, " : "")\(reply.isPlan ? "a plan of " : reply.isQuestion ? "a question of " : "")\(reply.text.count) characters aloud")
         }
+        Task { [weak self, present] in
+            await present(displayed, button, { self?.finished(id) }, { self?.closed(id) })
+        }
+    }
+
+    private func makeButton(for reply: ClaudeReply, id: UUID, showingSummary: Bool) -> ReplySummaryButton {
+        let button = ReplySummaryButton(state: showingSummary ? .showingSummary : .checking) { [weak self] in
+            self?.summaryTapped(reply, id)
+        }
+        guard !showingSummary else { return button }
+        if summaries.contains(where: { $0.reply == reply }) {
+            button.set(.ready)
+        } else if let keyStore {
+            Task { [weak button] in
+                let key = await keyStore.read()
+                guard let button, button.state == .checking else { return }
+                button.set(ReplySummaryButton.state(for: key))
+            }
+        }
+        return button
+    }
+
+    /// The summary button: ask Claude for the summary, or go back to the
+    /// reply from it.
+    private func summaryTapped(_ reply: ClaudeReply, _ id: UUID) {
+        guard id == shownID, let button else { return }
+        if button.state == .showingSummary {
+            present(reply, as: reply)
+            return
+        }
+        if let kept = summaries.first(where: { $0.reply == reply }) {
+            showSummary(kept.digest, of: reply)
+            return
+        }
+        button.set(.working)
+        summarizing?.cancel()
+        summarizing = Task { [weak self, keyStore, summarize] in
+            let read = await keyStore?.read() ?? .none
+            guard case let .key(key) = read else {
+                button.set(ReplySummaryButton.state(for: read))
+                return
+            }
+            Log.info("reply summary: asking \(ReplySummaryClient.model) at \(ReplySummaryClient.effort) effort")
+            do {
+                let digest = try await summarize(key, reply)
+                guard !Task.isCancelled, let self, id == self.shownID else { return }
+                Log.info("reply summary: \(digest.needsAnswer.count) to answer, \(digest.ownDecisions.count) decisions of its own")
+                self.keep(digest, for: reply)
+                self.showSummary(digest, of: reply)
+            } catch {
+                guard !Task.isCancelled else { return }
+                Log.error("reply summary: \(error.localizedDescription)")
+                button.set(.failed(error.localizedDescription))
+            }
+        }
+    }
+
+    private func keep(_ digest: ReplyDigest, for reply: ClaudeReply) {
+        summaries.removeAll { $0.reply == reply }
+        summaries.append((reply, digest))
+        if summaries.count > Self.summariesKept { summaries.removeFirst() }
+    }
+
+    private func showSummary(_ digest: ReplyDigest, of reply: ClaudeReply) {
+        let summary = ClaudeReply(
+            session: reply.session,
+            title: "\(Self.summaryTitle) · \(reply.title)",
+            text: digest.spoken,
+            at: clock(),
+            isSummary: true
+        )
+        present(reply, as: summary)
     }
 
     private func finished(_ id: UUID) {
@@ -150,6 +256,9 @@ final class ClaudeReplyReader {
         guard id == shownID else { return }
         shownID = nil
         shown = nil
+        button = nil
+        summarizing?.cancel()
+        summarizing = nil
         lingering?.cancel()
         lingering = nil
     }

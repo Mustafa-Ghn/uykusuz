@@ -89,7 +89,9 @@ Claude çalışırken bunu kendiliğinden de yapar.
   Claude uygulamasının Chat sekmesindeki yanıt da okunur.
   Okunan kelime sohbetteki yazının üzerinde işaretlenir, sağ üstte durdurma
   düğmesi ve ileri geri çubuğu kalır. Ara adımlar okunmaz ve siz istemeden
-  hiçbir şey okunmaz.
+  hiçbir şey okunmaz. Claude API anahtarı kayıtlıysa penceredeki **Özet**
+  düğmesi turu Claude Opus 5.5'e özetletir: ne olduğu, yanıtlamanız
+  gerekenler ve Claude'un size sormadan verdiği kararlar okunur.
 - **Seçilen alanı dinleme.** ⌃⌥S ile ekranda bir alan çizersiniz; o alandaki yazı
   aynı küçük pencerede okunur. Yazı bu Mac'te tanınır, görüntü hiçbir yere
   gönderilmez.
@@ -788,6 +790,34 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   gerekir; okuma sırasında macOS menü çubuğunda kayıt simgesi gösterebilir. İzin
   yoksa pencere bunu söyler ve yazı orada izlenir. Ayarlar > Claude'un yanıtını
   dinle bölümünden kapatılınca Uykusuz ekrana bakmaz, yazı yine pencerede izlenir.
+- **Özet.** Pencerenin başlığındaki **Özet** düğmesi sohbetin son turunu
+  Claude Opus 5.5'e en yüksek eforla özetletir. Özet önce ne olduğunu en fazla
+  dört cümleyle söyler, sonra yanıtlamanız gereken soruları ve onayları
+  numarayla sıralar (yoksa "Sizden yanıt bekleyen bir şey yok" der), en sonda
+  da Claude'un size sormadan verdiği kararları okur: bir varsayılanı ya da yolu
+  seçmek, bir varsayımda bulunmak, bir adımı atlamak, istenenden fazlasını ya da
+  azını yapmak, commit, push ya da silme gibi geri alınması zor bir iş. Karar
+  yoksa bu kısım okunmaz. Claude kararları yalnızca dökümde görünenlerden
+  çıkarır, tahmin etmesi istenmez.
+  - **Ne zaman basılır.** Düğme yalnızca [Sen yokken özeti](#sen-yokken-özeti)
+    bölümünde bir Claude API anahtarı kayıtlıysa basılabilir; değilse soluk
+    durur ve üzerine gelince nedenini söyler. "Okunacak bir Claude yanıtı bulunamadı"
+    penceresinde ve ⌃⌥S okumasında düğme yoktur.
+  - **Beklerken.** En yüksek efor bir iki dakika sürebilir. Bu sırada yanıt
+    okunmaya devam eder; özet gelince onun yerine okunur ve başlıkta sohbetin
+    adından önce "Özet" yazar. **Yanıtın tamamı** düğmesi yanıta geri döner.
+    Pencereyi kapatırsanız istek bırakılır. Hata olursa pencere nedenini yazar,
+    düğme **Yeniden dene** olur.
+  - **Ne gönderilir.** Sohbetin adı, son isteğiniz, Claude'un bu turdaki
+    mesajları, komutlarına yazdığı açıklamalar, değiştirdiği ya da yazdığı
+    dosyaların adları, sorduğu soru ve sunduğu plan. Komut satırları, komut
+    çıktıları, dosya içerikleri ve araç sonuçları gönderilmez. Chat sekmesinden
+    okunan bir yanıtta yalnızca o mesaj gider. Tur çok uzunsa en eski adımlar
+    atlanır; son isteğiniz ve Claude'un son sözü hep kalır.
+  - **Maliyet.** Her özet bir API isteğidir ve en yüksek efor düşünmeye daha çok
+    kredi harcar. Aynı yanıtın özeti yeniden istenince yeni istek gitmez; son beş
+    özet uygulama açık kaldıkça saklanır. Model Ayarlar'daki "Özeti yazan model"
+    seçiminden bağımsız olarak hep Claude Opus 5.5'tir.
 - **Pencere.** [Sen yokken özetinin](#sen-yokken-özeti) penceresidir: ❚❚ durdurur,
   ◀◀ ve ▶▶ beşer kelime gider, çubuk istediğiniz yere götürür. Yazı ekranda
   işaretlenirken pencerede yalnızca başlık, düğmeler ve çubuk kalır. Yazı pencerede
@@ -798,8 +828,8 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   kendine ayırmışsa Ayarlar bunu söyler ve menü yine çalışır. macOS diğer
   durumları bildirmez; o uygulama da aynı kısayolu kullanıyorsa ikisi de tepki
   verebilir.
-- **Gizlilik.** Yanıt bu Mac'te okunur, diske yazılmaz ve hiçbir yere
-  gönderilmez. Ekranın görüntüleri de yalnızca bellekte kalır; yazıyı macOS'un
+- **Gizlilik.** Yanıt bu Mac'te okunur, diske yazılmaz ve siz **Özet**'e
+  basmadıkça hiçbir yere gönderilmez. Ekranın görüntüleri de yalnızca bellekte kalır; yazıyı macOS'un
   metin tanıması bu Mac'te okur. Okuma sürerken Uykusuz, farenin kaydırıldığını ve
   tıklamanın bittiğini anlar. Başka hiçbir tuşu görmez ve kısayol için izin istemez.
 
