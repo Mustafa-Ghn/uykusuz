@@ -9,11 +9,12 @@ enum ClaudeEffort: String, CaseIterable, Sendable {
 
     var name: String {
         switch self {
-        case .low: "Düşük"
-        case .medium: "Orta"
-        case .high: "Yüksek"
-        case .xhigh: "Çok yüksek"
-        case .max: "En yüksek"
+        // As Claude Code's own effort menu names them.
+        case .low: "Low"
+        case .medium: "Medium"
+        case .high: "High"
+        case .xhigh: "Extra high"
+        case .max: "Max"
         }
     }
 

@@ -9,7 +9,7 @@ final class UserPresenceTests: XCTestCase {
         XCTAssertTrue(UserPresence.isAway(lidClosed: false, screenLocked: true, idle: 0))
         XCTAssertTrue(UserPresence.isAway(lidClosed: false, screenLocked: false, idle: UserPresence.idleLimit))
         XCTAssertFalse(UserPresence.isAway(lidClosed: false, screenLocked: false, idle: UserPresence.idleLimit - 1))
-        XCTAssertEqual(WaitingAlerts.awayIdle, UserPresence.idleLimit, "the iMessage and the pushes agree on away")
+        XCTAssertGreaterThan(WaitingAlerts.awayIdle, UserPresence.idleLimit, "a message to the phone waits longer than a push: reading a reply touches nothing")
     }
 }
 

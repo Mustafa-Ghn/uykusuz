@@ -4,6 +4,20 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.29.0 — 2026-12-06
+
+### Düzeltilenler
+
+- **Claude işini bitirmeden iPhone'a "bitti" mesajı gitmez.** Claude arka planda başlattığı bir komutun, testin, commit kancasının, alt ajanın ya da iş akışının sonucunu beklerken turunu bitirdiğinde mesaj gidiyordu; son iki günün kayıtlarında turu biten 248 anın 153'ü böyleydi. Artık arka planda süren iş varken iş bitmiş sayılmaz.
+- **Mac'in başındayken giden mesajlar kesildi.** Uzun bir yanıtı okurken 2 dakika dokunmamak "uzakta" sayılıyordu ve o sırada birikmiş birkaç mesaj birden gidiyordu. iPhone mesajı için uzakta sayılmak artık 10 dakika ister (kapak kapalı ya da ekran kilitliyse hemen). Bir bekleme ya da bitişten sonra 2 dakikadan uzun süre Mac'i kullandıysanız onu gördünüz sayılır ve mesaj gitmez.
+
+### Değişenler
+
+- **Mesaj yalnızca sizin yapacağınız bir şey varsa gider.** API anahtarı kayıtlıysa Claude oturumun son turunu okur ve soru, onay, biten iş ya da hatayla duran iş yoksa mesaj göndermez. Açık bir izin ya da soru penceresi her zaman bildirilir.
+- **Mesajlar ne gerektiğiyle başlar ve kısadır.** "Soru:", "Onay bekliyor:", "Bitti:" ya da "Durdu:" ile başlar; soru varsa sorunun kendisi ve seçenekleri, iş bittiyse tek cümlelik sonuç yazılır. Claude'dan iki kısa cümle ve 200 karakter civarında kalması istenir ama gerekirse aşabilir; yalnızca 1.000 karakteri geçen bir yanıt kesilir. Commit kimliği, dal adı, dosya yolu, komut ve bağlantı gibi teknik ayrıntılar yazılmaz. Anahtar yoksa sorunun kendisi ya da Claude'un son mesajının son paragrafı gider.
+- **Efor adları Claude Code'daki gibi İngilizce:** Low, Medium, High, Extra high, Max.
+- **Sürüm etiketi yanlış commit'e konamaz.** Yeni `scripts/release.sh` etiketi ve GitHub sürümünü yalnızca commit'in sürümü ve sürüm notları tutuyorsa yayımlar; `.githooks/pre-push` kancası da sürümü tutmayan bir etiketin push'unu reddeder.
+
 ## 0.28.0 — 2026-12-06
 
 ### Eklenenler

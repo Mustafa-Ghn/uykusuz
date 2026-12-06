@@ -23,12 +23,20 @@ açıkça başka bir şey isterse onun isteği geçerlidir.
 3. **Commit'le ve beklemeden push'la.** Doğrudan `main` dalına çalış; ayrı dal
    ya da pull request açma. Push için kullanıcıya sorma: GitHub her zaman
    güncel kalmalı.
-4. **Sürüm arttıysa** etiketi ve GitHub sürümünü yayımla:
+4. **Sürüm arttıysa** etiketi ve GitHub sürümünü, commit push'landıktan sonra
+   betikle yayımla; elle `git tag` ve `gh release create` çalıştırma:
 
    ```bash
-   git tag v<sürüm> && git push origin v<sürüm>
-   gh release create v<sürüm> --title "Uykusuz <sürüm>" --notes "<CHANGELOG.md'deki o sürümün maddeleri>"
+   ./scripts/release.sh <sürüm>
    ```
+
+   Betik etiketi HEAD'e koyar ve notları `CHANGELOG.md`'deki o sürümün
+   maddelerinden alır. HEAD'in `Info.plist`'i o sürümü söylemiyorsa,
+   `CHANGELOG.md`'de o sürümün bölümü yoksa, HEAD `origin/main`'de değilse ya
+   da etiket zaten varsa hiçbir şey yapmadan durur. Ayrıca `.githooks/pre-push`
+   kancası, işaret ettiği commit'in `Info.plist`'i başka bir sürüm söyleyen bir
+   `v*` etiketinin push'unu reddeder. Kanca çalışma kopyası başına bir kez
+   açılır: `git config core.hooksPath .githooks`. Açık değilse aç.
 
 ## Sürüm numarası
 

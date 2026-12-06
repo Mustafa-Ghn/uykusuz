@@ -30,7 +30,8 @@ TCP bağlantısı. DeepSeek bakiyesi için ayrıca `https://api.deepseek.com/use
 adresine istek gider (aşağıdaki "DeepSeek Harness"). `https://api.anthropic.com/v1/messages` adresine yalnızca
 kullanıcı Ayarlar'da bir Claude API anahtarı kaydettiyse gidilir: kapak
 açıldığında ya da Ayarlar'daki düğmeyle özet için, kullanıcı uzaktayken bir
-Claude oturumu onu beklemeye başlayınca da iPhone'a gidecek mesaj için, kullanıcı
+Claude oturumu onu beklemeye başlayınca ya da işini bitirince de iPhone'a gidecek
+mesaj için (o oturumun son turuyla, aşağıdaki "iPhone'a iMessage"), kullanıcı
 ⌃⌥D penceresindeki Özet düğmesine basınca da o sohbetin son turunun özeti için
 (aşağıdaki "Claude'un yanıtını dinleme") birer HTTPS isteği gönderilir. İstekte oturum başlıkları, araç sayıları,
 düzenlenen dosyaların adları, Claude'un komut açıklamaları ve son mesajlarının
@@ -286,6 +287,14 @@ gömülmez, argüman olarak verilir. Uykusuz ekranı ya da klavyeyi denetlemez v
 Erişilebilirlik izni istemez; macOS ilk gönderimde Mesajlar'ı denetleme iznini
 sorar. Mesajda oturumun adı ve Claude'un ne yaptığına dair bir iki cümle bulunur;
 API anahtarı kayıtlıysa bu cümleleri Claude yazar (yukarıdaki "Ağ").
+0.29.0'dan beri istekte o oturumun son turu gider (`ClaudeTurn`, yanıt özetiyle
+aynı alanlar: kullanıcının son mesajı, Claude'un metinleri, komut açıklamaları,
+dosya adları, soru ve plan metinleri); komut satırları, araç sonuçları ve dosya
+içerikleri gönderilmez. Claude'un yanıtı üç alanlı bir JSON şemasıyla alınır
+(gönderilsin mi, ne tür, metin); yanıt yalnızca mesajın gidip gitmeyeceğine ve
+metnine karar verir, başka bir eylem yaptırmaz. Arka planda süren işi anlamak
+için aynı kaydın son 8 MB'ı yalnızca okunur: arka planda başlatılan araç
+çağrıları ve onları bitiren `<task-notification>` kayıtları sayılır.
 
 "Docker kullanılırken de haber ver" açıksa (varsayılan olarak açıktır, ama
 iMessage kapalıyken hiçbir şey yapılmaz) Uykusuz 30 saniyede bir süreç tablosuna

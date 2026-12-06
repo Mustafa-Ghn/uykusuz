@@ -888,6 +888,10 @@ final class WaitingAlertsTests: XCTestCase {
     private var isAway = true
     private var now = Date(timeIntervalSince1970: 2_000_000_000)
     private let sender = Sender()
+    private var lastInput: Date?
+    private var backgroundWork: Set<String> = []
+    /// Sessions Claude finds nothing to tell about.
+    private var nothingToDo: Set<String> = []
 
     private func make() -> WaitingAlerts {
         config.imessageAlerts = true
@@ -897,7 +901,11 @@ final class WaitingAlertsTests: XCTestCase {
             sessions: { [unowned self] in self.current },
             stillOpen: { [unowned self] _ in self.open },
             away: { [unowned self] in self.isAway },
-            compose: { id, event in "\(id) \(event == .waiting ? "bekliyor" : "bitti")" },
+            lastInput: { [unowned self] in self.lastInput },
+            stillWorking: { [unowned self] id in self.backgroundWork.contains(id) },
+            compose: { [unowned self] id, event in
+                self.nothingToDo.contains(id) ? nil : "\(id) \(event == .waiting ? "bekliyor" : "bitti")"
+            },
             sender: sender,
             clock: { [unowned self] in self.now }
         )
@@ -1053,52 +1061,71 @@ final class WaitingAlertsTests: XCTestCase {
         XCTAssertTrue(alerts.lastResult?.contains("gönderilemedi: izin yok") ?? false, alerts.lastResult ?? "")
     }
 
-    func testTheLocalTextAndTheScriptArguments() {
-        let session = ClaudeDigest.Session(id: "s", title: "Uykusuz", lastTexts: ["Testler geçti; push için onayınızı bekliyorum."], lastActivity: Date())
-        XCTAssertEqual(WaitingAlerts.localText(event: .waiting, session: session),
-                       "Uykusuz · Uykusuz: Claude sizi bekliyor; onay ya da yanıt istiyor. Son mesajı: Testler geçti; push için onayınızı bekliyorum.")
-        XCTAssertEqual(WaitingAlerts.localText(event: .finished, session: nil),
-                       "Uykusuz: Claude işini bitirdi ve yeni isteğinizi bekliyor.")
+    func testTheLocalTextSaysWhatIsNeededFirst() {
+        let question = ClaudeReply(session: "s", title: "Uykusuz", text: "Hangisi?\n- A: ilki", at: Date(), isQuestion: true)
+        XCTAssertEqual(WaitingAlerts.localText(event: .waiting, reply: question), "Uykusuz · Uykusuz: Soru: Hangisi?")
+        let plan = ClaudeReply(session: "s", title: "Uykusuz", text: "1. Yap", at: Date(), isPlan: true)
+        XCTAssertEqual(WaitingAlerts.localText(event: .waiting, reply: plan), "Uykusuz · Uykusuz: Onay bekliyor: Claude bir planı onaylamanızı bekliyor.")
+        XCTAssertEqual(WaitingAlerts.localText(event: .waiting, reply: nil), "Uykusuz: Onay bekliyor: Claude bir izin ya da yanıt istiyor.")
+        let asks = ClaudeReply(session: "s", title: "T", text: "Testler geçti.\n\nPush'layayım mı?", at: Date())
+        XCTAssertEqual(WaitingAlerts.localText(event: .finished, reply: asks), "Uykusuz · T: Soru: Push'layayım mı?")
+        let done = ClaudeReply(session: "s", title: "T", text: "Hepsi **tamam**, `main`'e gönderildi.", at: Date())
+        XCTAssertEqual(WaitingAlerts.localText(event: .finished, reply: done), "Uykusuz · T: Bitti: Hepsi tamam, main'e gönderildi.")
+        XCTAssertEqual(WaitingAlerts.localText(event: .finished, reply: nil), "Uykusuz: Bitti: Claude işini bitirdi ve yeni isteğinizi bekliyor.")
+    }
+
+    func testTheScriptArguments() {
         let args = IMessageSender.arguments(text: "\" & do shell script \"x", handle: "+90555")
         XCTAssertEqual(Array(args.suffix(2)), ["\" & do shell script \"x", "+90555"], "the text is an argument, never script")
         XCTAssertEqual(args.filter { $0 == "-e" }.count, IMessageSender.script.count)
         XCTAssertTrue(IMessageSender.explain("execution error: Not authorized to send Apple events to Messages. (-1743)").contains("Otomasyon"))
     }
 
-    /// A finished session is named however many others are at work: the
-    /// digest of a span keeps only its newest few.
-    func testTheMessageNamesASessionThatManyOthersOutran() async throws {
+    func testClaudesDecisionBecomesTheMessageOrNothing() {
+        let done = AlertDecision(send: true, kind: .done, text: "Ödeme ekranı tamamlandı.")
+        XCTAssertEqual(WaitingAlerts.message(done, event: .finished, title: "T"), "Uykusuz · T: Bitti: Ödeme ekranı tamamlandı.")
+        let working = AlertDecision(send: false, kind: .working, text: "Testler sürüyor.")
+        XCTAssertNil(WaitingAlerts.message(working, event: .finished, title: "T"))
+        XCTAssertNil(WaitingAlerts.message(AlertDecision(send: true, kind: .working, text: "x"), event: .finished, title: "T"))
+        XCTAssertNil(WaitingAlerts.message(AlertDecision(send: false, kind: .done, text: "x"), event: .finished, title: "T"))
+        XCTAssertEqual(WaitingAlerts.message(working, event: .waiting, title: nil), "Uykusuz: Onay bekliyor: Testler sürüyor.", "a window on the Mac is always told")
+        let over = AlertDecision(send: true, kind: .question, text: String(repeating: "a", count: AlertDecision.targetLength + 150))
+        XCTAssertEqual(WaitingAlerts.message(over, event: .finished, title: "T"), "Uykusuz · T: Soru: " + over.text, "past the target is Claude's call, not cut")
+        let runaway = AlertDecision(send: true, kind: .question, text: String(repeating: "a", count: 5_000))
+        XCTAssertLessThanOrEqual(WaitingAlerts.message(runaway, event: .finished, title: "T")!.count, "Uykusuz · T: Soru: ".count + AlertDecision.maxLength + 1)
+    }
+
+    private func transcript(_ lines: [[String: Any]], id: String = "s1") throws -> URL {
         let projects = FileManager.default.temporaryDirectory.appendingPathComponent("uykusuz-alert-\(UUID().uuidString)", isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: projects) }
         let dir = projects.appendingPathComponent("-Users-me-p", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let stampText = { (offset: TimeInterval) in
-            Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(self.now.addingTimeInterval(offset))
-        }
-        func write(_ id: String, title: String, at offset: TimeInterval) throws {
-            let lines: [[String: Any]] = [
-                ["type": "custom-title", "customTitle": title, "sessionId": id],
-                ["type": "assistant", "timestamp": stampText(offset), "cwd": "/Users/me/p",
-                 "message": ["role": "assistant", "content": [["type": "text", "text": "\(title) tamam."]]]],
-            ]
-            let text = try lines.map { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }.joined(separator: "\n")
-            let file = dir.appendingPathComponent("\(id).jsonl")
-            try Data((text + "\n").utf8).write(to: file)
-            try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(offset)], ofItemAtPath: file.path)
-        }
-        try write("finished", title: "Biten oturum", at: -120)
-        for index in 0..<ClaudeDigest.maxSessions + 1 {
-            try write("busy\(index)", title: "Diğer \(index)", at: -Double(index + 1))
-        }
-        let text = await WaitingAlerts.liveCompose(
-            session: "finished",
-            event: .finished,
-            keyStore: InMemoryAnthropicKeyStore(),
-            model: "claude-haiku-5-5",
-            projects: projects,
-            now: now
-        )
-        XCTAssertEqual(text, "Uykusuz · Biten oturum: Claude işini bitirdi ve yeni isteğinizi bekliyor. Son mesajı: Biten oturum tamam.")
+        let text = try lines.map { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }.joined(separator: "\n")
+        try Data((text + "\n").utf8).write(to: dir.appendingPathComponent("\(id).jsonl"))
+        return projects
+    }
+
+    func testWithoutAKeyTheMessageComesFromTheLastTurn() async throws {
+        let projects = try transcript([
+            ["type": "custom-title", "customTitle": "Biten oturum"],
+            ["type": "user", "message": ["role": "user", "content": "yap"]],
+            ["type": "assistant", "timestamp": "2026-12-06T10:00:00Z", "message": ["id": "m1", "model": "claude", "content": [["type": "text", "text": "Yaptım.\n\nYayımlayayım mı?"]]]],
+        ])
+        defer { try? FileManager.default.removeItem(at: projects) }
+        let text = await WaitingAlerts.liveCompose(session: "s1", event: .finished, keyStore: InMemoryAnthropicKeyStore(), model: "claude-haiku-5-5", projects: projects)
+        XCTAssertEqual(text, "Uykusuz · Biten oturum: Soru: Yayımlayayım mı?")
+    }
+
+    func testTheWriterAsksForADecisionWithTheChosenModelAndEffort() throws {
+        let request = try AlertWriter(key: "k", model: "claude-sonnet-5-5", effort: .medium).request("Olay: x", fallbacks: true)
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["model"] as? String, "claude-sonnet-5-5")
+        XCTAssertEqual(body["system"] as? String, AlertWriter.system)
+        let output = try XCTUnwrap(body["output_config"] as? [String: Any])
+        XCTAssertEqual(output["effort"] as? String, "medium")
+        let schema = try XCTUnwrap((output["format"] as? [String: Any])?["schema"] as? [String: Any])
+        XCTAssertEqual(Set(schema["required"] as? [String] ?? []), ["send", "kind", "text"])
+        let answer = #"{"content":[{"type":"text","text":"{\"send\":false,\"kind\":\"working\",\"text\":\"Testler sürüyor.\"}"}],"stop_reason":"end_turn"}"#
+        XCTAssertEqual(try AlertWriter.parse(data: Data(answer.utf8), status: 200), AlertDecision(send: false, kind: .working, text: "Testler sürüyor."))
     }
 
     func testAMessageThatIsAboutNoSessionGoesTheSameWay() async {
@@ -1112,10 +1139,47 @@ final class WaitingAlertsTests: XCTestCase {
         XCTAssertEqual(sender.sent.count, 1, "no one to tell")
     }
 
-    func testAClientWithItsOwnInstructions() throws {
-        let client = AnthropicSummaryClient(key: "k", model: "claude-haiku-5-5", system: WaitingAlerts.system)
-        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(client.request(text: "Olay: x").httpBody)) as? [String: Any])
-        XCTAssertEqual(body["system"] as? String, WaitingAlerts.system)
-        XCTAssertEqual((body["messages"] as? [[String: Any]])?.first?["content"] as? String, "Olay: x")
+    func testATurnThatEndsOnBackgroundWorkIsNoFinish() async {
+        let alerts = make()
+        current = ["s1": working(), "s2": working()]
+        await alerts.tick()
+        backgroundWork = ["s1"]
+        current = [:]
+        await alerts.tick()
+        advance(WaitingAlerts.settle)
+        await alerts.tick()
+        XCTAssertEqual(sender.sent.map(\.text), ["s2 bitti"])
+    }
+
+    func testATurnClaudeFindsNothingToDoInIsNotSent() async {
+        let alerts = make()
+        nothingToDo = ["s1"]
+        current = ["s1": working()]
+        await alerts.tick()
+        current = [:]
+        await alerts.tick()
+        advance(WaitingAlerts.settle)
+        await alerts.tick()
+        XCTAssertTrue(sender.sent.isEmpty)
+        nothingToDo = []
+        current = ["s1": working()]
+        await alerts.tick()
+        current = [:]
+        await alerts.tick()
+        advance(WaitingAlerts.settle)
+        await alerts.tick()
+        XCTAssertEqual(sender.sent.map(\.text), ["s1 bitti"], "a skipped one does not hold the next back")
+    }
+
+    func testWhatTheUserSawAtTheMacIsNotSent() async {
+        let alerts = make()
+        isAway = false
+        current = ["s1": waiting()]
+        await alerts.tick()
+        lastInput = now.addingTimeInterval(WaitingAlerts.seenGrace + 30)
+        advance(WaitingAlerts.seenGrace + 60)
+        isAway = true
+        await alerts.tick()
+        XCTAssertTrue(sender.sent.isEmpty, "the user typed well after the wait came up")
     }
 }

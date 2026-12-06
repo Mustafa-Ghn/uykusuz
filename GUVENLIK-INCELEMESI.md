@@ -49,8 +49,9 @@ Claude Code çalışırken oturumu kendiliğinden açıp kapatıyor.
   özetidir ve yalnızca kullanıcı bir Claude API anahtarı kaydettiyse yapılır
   ([Sonraki değişiklikler](#sonraki-değişiklikler)). Kaynakta `URLSession` ve
   `URLRequest` yalnızca `ClaudeSummaryClient.swift`, defterin
-  `MacAdvisor.swift` dosyasında ve 0.27.0'dan beri yanıt özetinin
-  `ReplySummaryClient.swift` dosyasında kullanılır; tek adres
+  `MacAdvisor.swift` dosyasında, 0.27.0'dan beri yanıt özetinin
+  `ReplySummaryClient.swift`, 0.29.0'dan beri iPhone mesajının
+  `AlertWriter.swift` dosyasında kullanılır; tek adres
   `https://api.anthropic.com/v1/messages`'tır. Defter (0.15.0), anahtar kayıtlıysa
   ve Ayarlar'da açıksa kullanıcı Mac'in başındayken iki saatte bir kendiliğinden
   bir istek gönderir. `NWConnection` yalnızca `ClaudeOutageResume.swift`
@@ -302,6 +303,17 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   bir JSON şemasıyla alınır; model eylem yapamaz, yalnızca okunacak metin üretir.
   Özet diske yazılmaz, günlüğe yalnızca madde sayıları yazılır. Yeni izin ya da
   kalıcı bileşen yoktur.
+- **iPhone mesajının kararı (0.29.0):** iMessage için Claude'a artık son üç saatin
+  dökümü değil, o oturumun son turu gönderilir (`ClaudeTurn`, yanıt özetiyle aynı
+  alanlar) ve yanıt `send`, `kind`, `text` alanlı bir JSON şemasıyla alınır
+  (`AlertWriter.swift`). Model yalnızca mesajın gidip gitmeyeceğine ve metnine
+  karar verir. Arka planda süren iş, kaydın son 8 MB'ındaki arka plan araç
+  çağrılarından ve `<task-notification>` kayıtlarından sayılır
+  (`ClaudeBackgroundWork`); kayıt yalnızca okunur. Uzakta sayılmak için
+  dokunulmadan geçmesi gereken süre 2 dakikadan 10 dakikaya çıktı. Yeni izin ya
+  da kalıcı bileşen yoktur. Depoya `scripts/release.sh` ve `.githooks/pre-push`
+  eklendi: yalnızca geliştiricinin çalışma kopyasında çalışırlar, uygulamaya
+  girmezler.
 - **Yan sohbet yalnızca ekrandayken (0.20.1):** Odaktaki Claude sohbeti bir yan
   sohbetse (`spawnedFrom.sideSession`) ⌃⌥D basışta ekranın tek bir görüntüsüne
   bakar. Bunun için kayıtlardan ayrıca `sessionId` ve `spawnedFrom` alanları

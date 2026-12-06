@@ -91,7 +91,7 @@ Claude çalışırken bunu kendiliğinden de yapar.
   düğmesi ve ileri geri çubuğu kalır. Ara adımlar okunmaz ve siz istemeden
   hiçbir şey okunmaz. Claude API anahtarı kayıtlıysa penceredeki **Özet**
   düğmesi turu Claude'a özetletir (model ve efor Ayarlar'dan seçilir,
-  varsayılan Claude Opus 5.5 en yüksek eforla): ne olduğu, yanıtlamanız
+  varsayılan Claude Opus 5.5 ve Max efor): ne olduğu, yanıtlamanız
   gerekenler ve Claude'un size sormadan verdiği kararlar okunur.
 - **Seçilen alanı dinleme.** ⌃⌥S ile ekranda bir alan çizersiniz; o alandaki yazı
   aynı küçük pencerede okunur. Yazı bu Mac'te tanınır, görüntü hiçbir yere
@@ -105,7 +105,9 @@ Claude çalışırken bunu kendiliğinden de yapar.
   siz uzaktayken gönderir ve yanıtınız gelene kadar Mac'i uyanık tutar.
 - **Claude sizi beklerken iPhone'a haber.** Kapak kapalıyken, ekran kilitliyken
   ya da Mac'e bir süredir dokunulmadıysa, bir Claude oturumu onay ya da yanıt
-  beklemeye başlayınca veya işini bitirince Uykusuz telefonunuza iMessage gönderir.
+  beklemeye başlayınca veya işini gerçekten bitirince Uykusuz telefonunuza
+  iMessage gönderir. Arka planda bir iş sürerken ya da sizin yapacağınız bir şey
+  yokken mesaj gitmez.
   Docker Desktop'ta bir iş sürerken ve o iş bitince de mesaj gelir.
 - **Kapak eylemleri.** Kapak kapanınca ekran ve klavye ışığı söner, seçili
   uygulamalar dondurulur, ses kapanır ve Düşük Güç Modu açılır; kapağı açmak
@@ -589,7 +591,7 @@ uyanık kalacağını belirler.
 
 Ayarlar > Claude sizi beklerken iPhone'a haber ver bölümünde **iMessage gönder**'i
 açıp alıcıya telefon numaranızı ya da Apple ID e-postanızı yazın. Kapak
-kapalıyken, ekran kilitliyken ya da 2 dakikadır Mac'e dokunulmadıysa, bir Claude Code oturumu onay
+kapalıyken, ekran kilitliyken ya da 10 dakikadır Mac'e dokunulmadıysa, bir Claude Code oturumu onay
 ya da yanıt beklemeye başlayınca (bir komut izni, bir soru, bir plan onayı) ya
 da işini bitirip yeni isteğinizi bekleyince Uykusuz bu alıcıya Mac'teki Mesajlar
 uygulaması üzerinden bir iMessage gönderir. Böylece Mac'e dönüp kaldığınız yerden
@@ -597,16 +599,36 @@ devam edebilirsiniz. [Telefondan yanıt](#telefondan-yanıt) açıksa Claude'un 
 bildirimi de gelir; ikisini birden istemiyorsanız iMessage'ı kapatın.
 
 - **Mesajın içeriği.** Her mesaj, Claude uygulamasının kenar çubuğunda görünen
-  oturum adıyla başlar; böylece birden çok oturum varken hangisinin beklediği
-  ya da işini bitirdiği bellidir. Oturuma ad verilmemişse Claude'un ürettiği ad,
-  o da yoksa oturumun çalıştığı klasörün adı yazılır. API anahtarı kayıtlıysa
-  gerisini Claude yazar: Claude'un ne yaptığı
-  ve sizden ne beklediği, en çok iki cümle. Anahtar yoksa ya da istek başarısız
-  olursa Claude'un son mesajının sonu gider.
+  oturum adıyla, ardından ne gerektiğiyle başlar: "Soru:", "Onay bekliyor:",
+  "Bitti:" ya da "Durdu:". Böylece bildirimin ilk satırında hangi oturumun sizden
+  ne istediği bellidir. Oturuma ad verilmemişse oturumun çalıştığı klasörün adı
+  yazılır. API anahtarı kayıtlıysa Claude oturumun son turunu okuyup karar verir
+  ve mesajı yazar (Sen yokken özetinde seçilen model ve eforla):
+  - Soru varsa sorunun kendisi ve seçenekleri, birden çok soru varsa sayısı ve
+    ilki yazılır.
+  - Onay bekleniyorsa neyin onaylanacağı ya da sizin ne yapacağınız yazılır.
+  - İş bittiyse sonuç tek cümleyle, kalan bir şey varsa o da söylenir.
+  - Commit kimliği, dal adı, dosya yolu, komut, bağlantı ve kanca, worktree gibi
+    teknik iç ayrıntılar yazılmaz.
+  - Claude'dan iki kısa cümle ve 200 karakter civarında kalması istenir. Bu kesin
+    bir sınır değildir: soruyu ya da sonucu anlaşılır kılmak için gerekirse
+    aşabilir; yalnızca 1.000 karakteri geçen bir yanıt kesilir.
+  - Claude sizin yapacağınız bir şey görmezse (ör. "bitince şunu yapacağım"
+    diyerek bir işin sonucunu bekliyorsa) mesaj gönderilmez. Açık bir izin ya da
+    soru penceresi her zaman bildirilir.
+  Anahtar yoksa ya da istek başarısız olursa sorunun kendisi ya da Claude'un son
+  mesajının son paragrafı gider; son paragraf soru içeriyorsa "Soru:", değilse
+  "Bitti:" diye başlar.
 - **Ne zaman.** Bekleme ya da bitiş 45 saniye sürmeli; hemen yeni bir tura
-  geçen oturum için mesaj gitmez. Mac'in başındaysanız mesaj gitmez; ama Claude
-  siz başındayken beklemeye başladıysa ve 10 dakika içinde kapağı kapatır ya da
-  Mac'ten uzaklaşırsanız mesaj yine gider. Durdurduğunuz bir tur, kapatılan bir
+  geçen oturum için mesaj gitmez. Claude arka planda başlattığı bir komutun,
+  testin, alt ajanın ya da iş akışının bitmesini beklerken turunu bitirdiyse iş
+  bitmiş sayılmaz; o işin sonucu gelince Claude zaten yeni bir tura geçer.
+  Mac'in başındaysanız mesaj gitmez. Uzun bir yanıtı okurken dokunmadan
+  durabileceğiniz için uzakta sayılmanız için 10 dakika gerekir (Claude'un kendi
+  telefon bildirimlerinde 2 dakika). Claude siz başındayken beklemeye başladıysa
+  ve 10 dakika içinde Mac'ten uzaklaşırsanız mesaj gider; ama bekleme başladıktan
+  sonra 2 dakikadan uzun süre Mac'i kullandıysanız onu gördünüz sayılır ve mesaj
+  gitmez. Durdurduğunuz bir tur, kapatılan bir
   oturum ve yanıtlanmadan kalan bir bekleme "bitti" diye bildirilmez. Her oturum
   için en çok 10 dakikada bir mesaj gönderilir.
 - **İzin.** Uykusuz mesajı Mesajlar'ın kendi AppleScript komutuyla gönderir;
@@ -676,7 +698,8 @@ Ayarlar > Sen yokken özeti bölümündeki **Son 2 saati şimdi özetle** düğm
   çalıştı. En son çalıştığı saat: 01:33."
 - **Anahtarla.** Anahtar kayıtlıysa özeti Claude yazar (varsayılan Claude Opus
   5.5; Ayarlar'dan Sonnet 5.5 ya da Haiku 5.5 seçilebilir). Eforu da Ayarlar'dan
-  seçersiniz: Düşük (varsayılan), Orta, Yüksek, Çok yüksek ya da En yüksek.
+  seçersiniz: Low (varsayılan), Medium, High, Extra high ya da Max; adlar
+  Claude Code'daki gibidir.
   Efor yükseldikçe özet daha özenli olur ama daha geç gelir ve daha çok kredi
   harcar. Aynı model ve efor iPhone'a giden mesajda ve Defter'de de kullanılır. Uykusuz
   `api.anthropic.com`'a tek bir istek gönderir. İstekte yalnızca oturum
@@ -796,7 +819,7 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   dinle bölümünden kapatılınca Uykusuz ekrana bakmaz, yazı yine pencerede izlenir.
 - **Özet.** Pencerenin başlığındaki **Özet** düğmesi sohbetin son turunu
   Ayarlar'da seçtiğiniz model ve eforla özetletir; varsayılan Claude Opus 5.5 ve
-  En yüksek efordur. Özet önce ne olduğunu en fazla
+  Max efordur. Özet önce ne olduğunu en fazla
   dört cümleyle söyler, sonra yanıtlamanız gereken soruları ve onayları
   numarayla sıralar (yoksa "Sizden yanıt bekleyen bir şey yok" der), en sonda
   da Claude'un size sormadan verdiği kararları okur: bir varsayılanı ya da yolu
@@ -808,7 +831,7 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
     bölümünde bir Claude API anahtarı kayıtlıysa basılabilir; değilse soluk
     durur ve üzerine gelince nedenini söyler. "Okunacak bir Claude yanıtı bulunamadı"
     penceresinde ve ⌃⌥S okumasında düğme yoktur.
-  - **Beklerken.** En yüksek efor bir iki dakika sürebilir; Düşük birkaç saniye. Bu sırada yanıt
+  - **Beklerken.** Max efor bir iki dakika sürebilir; Low birkaç saniye. Bu sırada yanıt
     okunmaya devam eder; özet gelince onun yerine okunur ve başlıkta sohbetin
     adından önce "Özet" yazar. **Yanıtın tamamı** düğmesi yanıta geri döner.
     Pencereyi kapatırsanız istek bırakılır. Hata olursa pencere nedenini yazar,
@@ -821,7 +844,7 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
     atlanır; son isteğiniz ve Claude'un son sözü hep kalır.
   - **Model, efor ve maliyet.** Ayarlar > Claude'un yanıtını dinle bölümündeki
     "Yanıt özetini yazan model" (Opus 5.5, Sonnet 5.5 ya da Haiku 5.5) ve "Yanıt
-    özetinin eforu" (Düşük, Orta, Yüksek, Çok yüksek, En yüksek) Sen yokken
+    özetinin eforu" (Low, Medium, High, Extra high, Max) Sen yokken
     özetinin seçimlerinden ayrıdır. Her özet bir API isteğidir; efor yükseldikçe
     düşünmeye daha çok kredi harcanır. Aynı yanıtın özeti aynı model ve eforla
     yeniden istenince yeni istek gitmez; son beş özet uygulama açık kaldıkça

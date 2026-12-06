@@ -129,6 +129,53 @@ final class ClaudeEffortTests: XCTestCase {
     }
 }
 
+final class ClaudeBackgroundWorkTests: XCTestCase {
+    private func write(_ lines: [[String: Any]]) throws -> URL {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("uykusuz-bg-\(UUID().uuidString).jsonl")
+        let text = try lines.map { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }.joined(separator: "\n")
+        try text.write(to: file, atomically: true, encoding: .utf8)
+        return file
+    }
+
+    private let at = "2026-12-06T10:00:00Z"
+    private var now: Date { ClaudeDigest.timestamp(at)!.addingTimeInterval(60) }
+
+    private func call(_ id: String, background: Bool = false) -> [String: Any] {
+        ["type": "assistant", "timestamp": at, "message": ["content": [["type": "tool_use", "id": id, "name": "Bash", "input": ["command": "x", "run_in_background": background]]]]]
+    }
+
+    private func result(_ id: String, _ text: String) -> [String: Any] {
+        ["type": "user", "timestamp": at, "message": ["content": [["type": "tool_result", "tool_use_id": id, "content": text]]]]
+    }
+
+    private func notice(_ id: String, status: String = "completed") -> [String: Any] {
+        ["type": "user", "timestamp": at, "message": ["content": "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>\(id)</tool-use-id>\n<status>\(status)</status>\n</task-notification>"]]
+    }
+
+    func testAStartedCommandRunsUntilItsNoticeComes() throws {
+        let running = try write([call("t1", background: true), result("t1", "Command running in background with ID: b1. You will be notified when it completes.")])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: running, now: now), 1)
+        let done = try write([call("t1", background: true), result("t1", "Command running in background with ID: b1."), notice("t1")])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: done, now: now), 0)
+        let failed = try write([call("t1", background: true), result("t1", "Command running in background with ID: b1."), notice("t1", status: "failed")])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: failed, now: now), 0)
+    }
+
+    func testAnAgentLaunchedInTheBackgroundCountsAndAPlainCommandDoesNot() throws {
+        let file = try write([call("a1"), result("a1", "Async agent launched successfully. agentId: a123"), call("t2"), result("t2", "ok")])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: file, now: now), 1)
+    }
+
+    func testANoticeInTextBlocksAndOldLostWorkAreHandled() throws {
+        var wrapped = notice("t1")
+        wrapped["message"] = ["content": [["type": "text", "text": (notice("t1")["message"] as! [String: Any])["content"] as! String]]]
+        let file = try write([call("t1", background: true), result("t1", "Command running in background with ID: b1."), wrapped])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: file, now: now), 0)
+        let old = try write([call("t1", background: true), result("t1", "Command running in background with ID: b1.")])
+        XCTAssertEqual(ClaudeBackgroundWork.running(in: old, now: now.addingTimeInterval(ClaudeBackgroundWork.maxAge)), 0)
+    }
+}
+
 final class ClaudeTurnTests: XCTestCase {
     private var root: URL!
     private var projects: URL { root.appendingPathComponent("projects", isDirectory: true) }

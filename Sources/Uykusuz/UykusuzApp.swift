@@ -131,8 +131,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             config: { [manager] in manager.config },
             sessions: { ClaudeActivity.liveSessions(paths: paths, now: Date()) },
             away: { WaitingAlerts.liveAway() },
+            lastInput: { WaitingAlerts.liveLastInput() },
+            stillWorking: { session in
+                await Task.detached(priority: .utility) { ClaudeBackgroundWork.running(session: session) > 0 }.value
+            },
             compose: { [manager] session, event in
-                await WaitingAlerts.liveCompose(session: session, event: event, keyStore: keys, model: manager.config.summaryModel, effort: ClaudeEffort.of(manager.config.summaryEffort, or: AnthropicSummaryClient.defaultEffort), paths: paths)
+                await WaitingAlerts.liveCompose(session: session, event: event, keyStore: keys, model: manager.config.summaryModel, effort: ClaudeEffort.of(manager.config.summaryEffort, or: AnthropicSummaryClient.defaultEffort))
             }
         )
         pushGate = ClaudePushGate(file: ClaudePushGate.file(in: paths)) { [manager] in manager.config.phoneReplies }
