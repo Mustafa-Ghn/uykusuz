@@ -64,6 +64,7 @@ enum AgentActivity {
         let chatGPT = codexWatcher.state(now: now)
         let balance = DeepSeekBalanceMonitor.shared
         balance.observe(backgroundRunning: balance.backgroundRunning(hosts: deepSeekWatcher.hostProcesses), now: now)
+        ChatGPTQuotaMonitor.shared.observe(working: chatGPT == .working, limits: codexSessions.rateLimits, now: now)
         if let name = agentName(claudeWorking: claude == .working, chatGPTWorking: chatGPT == .working, deepSeekWorking: deepSeek == .working) {
             workingAgentName = name
         }

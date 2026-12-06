@@ -80,7 +80,10 @@ enum CodexActivity {
 /// is a list of JSON lines, and three kinds matter here: a turn starting
 /// (`task_started`), a turn ending (`task_complete`, `turn_aborted`) and a
 /// tool call with or without its result. Only the type, the call id and the
-/// time of such lines are read; what the session says is not kept.
+/// time of such lines are read; what the session says is not kept. A
+/// fourth kind, the `token_count` line each turn ends with, gives the
+/// account's usage limits (`ChatGPTRateLimits`); only those numbers are
+/// read from it.
 ///
 /// A file is read once, then only what was appended since. Files written
 /// within `trackWindow` are followed, and one with a turn open for as long
@@ -95,6 +98,7 @@ final class CodexSessionReader {
     static let turnEnds: Set<String> = ["task_complete", "turn_aborted"]
     static let calls: Set<String> = ["function_call", "custom_tool_call"]
     static let results: Set<String> = ["function_call_output", "custom_tool_call_output"]
+    static let tokenCount = "token_count"
 
     struct Session: Equatable {
         var offset: UInt64 = 0
@@ -102,10 +106,17 @@ final class CodexSessionReader {
         var pending: [String: Date] = [:]
         /// The next read starts inside a line: a first read of a long file.
         var midLine = false
+        /// The newest usage limits this file reported, and when.
+        var rateLimits: ChatGPTRateLimits?
+        var rateLimitsAt: Date?
     }
 
     private let directory: URL
     private(set) var sessions: [String: Session] = [:]
+    /// The newest usage limits any session reported; kept after its file
+    /// is no longer followed.
+    private(set) var rateLimits: ChatGPTRateLimits?
+    private var rateLimitsAt: Date?
 
     init(directory: URL = CodexActivity.defaultSessionsDirectory) {
         self.directory = directory
@@ -132,6 +143,10 @@ final class CodexSessionReader {
             }
             if UInt64(size) < session!.offset { session = Session() }
             if UInt64(size) > session!.offset { Self.readAppended(file, into: &session!, written: written) }
+            if let limits = session!.rateLimits, let at = session!.rateLimitsAt, at >= (rateLimitsAt ?? .distantPast) {
+                rateLimits = limits
+                rateLimitsAt = at
+            }
             guard session!.open || now.timeIntervalSince(written) < Self.trackWindow else { continue }
             seen[file.path] = session
             out.append(AgentTurn(open: session!.open, pendingSince: session!.open ? session!.pending.values.min() : nil, lastWrite: written))
@@ -154,7 +169,7 @@ final class CodexSessionReader {
     }
 
     private static let markers: [Data] = (
-        [turnStart] + Array(turnEnds) + Array(calls) + Array(results)
+        [turnStart, tokenCount] + Array(turnEnds) + Array(calls) + Array(results)
     ).map { Data("\"\($0)\"".utf8) }
 
     private static let stamp: ISO8601DateFormatter = {
@@ -177,6 +192,9 @@ final class CodexSessionReader {
             } else if turnEnds.contains(kind) {
                 session.open = false
                 session.pending = [:]
+            } else if kind == tokenCount, let limits = ChatGPTRateLimits.parse(payload["rate_limits"]) {
+                session.rateLimits = limits
+                session.rateLimitsAt = (entry["timestamp"] as? String).flatMap(stamp.date(from:)) ?? written
             }
         case "response_item":
             guard let id = payload["call_id"] as? String else { return }

@@ -401,9 +401,13 @@ struct SettingsView: View {
     }
 
     private var deepSeekBalanceSection: some View {
-        Section("DeepSeek bakiyesi") {
+        Section("Kota halkaları") {
+            Toggle("ChatGPT çalışırken kotayı göster", isOn: bind(\.chatGPTQuota))
+            Text("ChatGPT ajanı çalışırken menü çubuğunda adının solunda kotanın ne kadarının kaldığını gösteren bir halka belirir. Halka, en çok kullanılmış sınırı (örneğin 5 saatlik, haftalık ya da aylık) gösterir; sınırın adı ve yenilenme zamanı sağ tık menüsünde yazar. Kotanın %20'si ya da daha azı kalınca halka turuncu olur ve bildirim gelir; kota dolunca halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kota, ChatGPT'nin bu Mac'te ~/.codex/sessions altına yazdığı oturum dosyalarından okunur; bu dosyalardan yalnızca sınır sayıları alınır, ağ isteği yapılmaz. Claude'un kotası bu Mac'te bir dosyada yazmadığı için onun için halka yoktur.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
             Toggle("Arka planda DeepSeek çalışırken bakiyeyi göster", isOn: bind(\.deepSeekBalance))
-            Text("DeepSeek Harness masaüstü uygulamasında değil de komut satırında, örneğin Claude Code'un başlattığı bir alt ajan olarak çalışırken menü çubuğunda gözün yanında kalan bakiyeyi gösteren bir halka belirir. Halka, son yüklemeden bu yana görülen en yüksek bakiyeye göre dolar; bakiyenin tamamı sağ tık menüsünde yazar. Bakiye en yüksek değerin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kırmızı halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın ~/.dsh/deepseek-api-key dosyasındaki anahtarla yalnızca api.deepseek.com'dan, çalışma sürerken 5 dakikada bir okunur. İstek yalnızca anahtarı içerir; anahtar config.json'a ve günlüğe yazılmaz. Bu dosya yoksa hiçbir şey okunmaz ve gönderilmez.")
+            Text("DeepSeek Harness masaüstü uygulamasında değil de komut satırında, örneğin Claude Code'un başlattığı bir alt ajan olarak çalışırken menü çubuğunda DeepSeek adının solunda kalan bakiyeyi gösteren bir halka belirir. Halka, son yüklemeden bu yana görülen en yüksek bakiyeye göre dolar; bakiyenin tamamı sağ tık menüsünde yazar. Bakiye en yüksek değerin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kırmızı halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın ~/.dsh/deepseek-api-key dosyasındaki anahtarla yalnızca api.deepseek.com'dan, çalışma sürerken 5 dakikada bir okunur. İstek yalnızca anahtarı içerir; anahtar config.json'a ve günlüğe yazılmaz. Bu dosya yoksa hiçbir şey okunmaz ve gönderilmez.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

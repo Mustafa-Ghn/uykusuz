@@ -87,6 +87,10 @@ zamanına bakar, hiçbir şey yazmaz. Turun sürüp sürmediğini ve yanıt bekl
 beklenmediğini anlamak için bu dosyalarda yalnızca tur başlangıcı, tur bitişi
 ve araç çağrısı satırlarının türünü, çağrı kimliğini ve zamanını okur;
 konuşmanın, komutların ve çıktıların içeriğini okumaz ve hiçbirini saklamaz.
+ChatGPT kota halkası (0.30.0) için her turun sonundaki `token_count`
+satırlarından yalnızca `rate_limits` nesnesinin sayılarını (kullanılan yüzde,
+sınırın süresi, yenilenme zamanı, sınıra ulaşıldı mı) okur ve yalnızca bellekte
+tutar; ağ isteği yapmaz, `~/.codex/auth.json` dosyasını okumaz.
 
 **DeepSeek Harness.** Otomatik oturum için süreç tablosuna bakar; adı DeepSeek
 Harness, `node` ya da `dsh` olan süreçlerin argümanlarını bir kez okur ve ajan

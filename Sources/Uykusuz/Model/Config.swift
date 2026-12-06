@@ -117,6 +117,10 @@ struct Config: Codable, Equatable, Sendable {
     /// and when it is gone (`DeepSeekBalanceMonitor`). Read with the
     /// harness's own key, only when its key file exists.
     var deepSeekBalance: Bool = true
+    /// While a ChatGPT agent works, a ring left of its name shows what is
+    /// left of its usage limit, with a warning when it runs low and when it
+    /// is used up (`ChatGPTQuotaMonitor`). Read from its own session files.
+    var chatGPTQuota: Bool = true
     /// "While you were away": when the lid opens after a while, what Claude
     /// did is told in a small window that reads it aloud on request
     /// (`AwaySummary`, `SummaryPanel`). Claude writes it with `summaryModel`
@@ -317,6 +321,7 @@ struct Config: Codable, Equatable, Sendable {
         autoApprovePermissions = try c.decodeIfPresent(Bool.self, forKey: .autoApprovePermissions) ?? d.autoApprovePermissions
         resumeAfterOutage = try c.decodeIfPresent(Bool.self, forKey: .resumeAfterOutage) ?? d.resumeAfterOutage
         deepSeekBalance = try c.decodeIfPresent(Bool.self, forKey: .deepSeekBalance) ?? d.deepSeekBalance
+        chatGPTQuota = try c.decodeIfPresent(Bool.self, forKey: .chatGPTQuota) ?? d.chatGPTQuota
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? d.launchAtLogin
         launchAtLoginInstall = try c.decodeIfPresent(String.self, forKey: .launchAtLoginInstall)
         macAdvisor = try c.decodeIfPresent(Bool.self, forKey: .macAdvisor) ?? d.macAdvisor

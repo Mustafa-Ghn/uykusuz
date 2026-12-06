@@ -103,11 +103,7 @@ struct DeepSeekBalance: Equatable, Sendable {
 /// for its currency, and once when it is gone; a top-up above the line
 /// arms each warning again.
 struct DeepSeekBalanceGauge: Codable, Equatable, Sendable {
-    enum Level: Equatable, Sendable {
-        case normal
-        case low
-        case out
-    }
+    typealias Level = QuotaLevel
 
     enum Alert: Equatable, Sendable {
         case low

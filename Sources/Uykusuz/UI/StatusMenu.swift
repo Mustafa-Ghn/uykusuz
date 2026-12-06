@@ -147,6 +147,7 @@ enum StatusMenu {
         listenAreaShortcut: Bool? = nil,
         notebookTitle: String? = nil,
         deepSeekBalance: DeepSeekBalanceDisplay? = nil,
+        chatGPTQuota: ChatGPTQuotaDisplay? = nil,
         machine: String?,
         actions: String?,
         throttledBrowsers: [ThrottledBrowser],
@@ -184,6 +185,9 @@ enum StatusMenu {
         }
         if let notebookTitle {
             out.append(Item(title: notebookTitle, kind: .showNotebook))
+        }
+        if let quota = chatGPTQuota {
+            out.append(Item(title: quota.menuLine, kind: quota.level == .normal ? .info : .warning))
         }
         if let balance = deepSeekBalance {
             out.append(Item(title: balance.menuLine, kind: balance.level == .normal ? .info : .warning))

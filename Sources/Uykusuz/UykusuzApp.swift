@@ -250,6 +250,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             speak: { [weak services = manager.services] text in services?.announce(text) },
             stateFile: Paths.fromEnvironment().deepSeekBalanceFile
         )
+        ChatGPTQuotaMonitor.shared.configure(
+            enabled: { [manager] in manager.config.chatGPTQuota },
+            notify: { [weak services = manager.services] title, body in services?.notifier.post(title: title, body: body) },
+            speak: { [weak services = manager.services] text in services?.announce(text) }
+        )
         autoSession.onAgentActivityChange = { [weak services = manager.services] active in
             services?.setAgentActive(active)
         }

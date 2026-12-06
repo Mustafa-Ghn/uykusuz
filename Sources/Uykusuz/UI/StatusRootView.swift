@@ -22,6 +22,8 @@ struct StatusRootView: View {
     let onWidthChange: (CGFloat) -> Void
     /// The DeepSeek balance ring, while a background DeepSeek agent runs.
     var deepSeekBalance: DeepSeekBalanceMonitor = .shared
+    /// The ChatGPT quota ring, while a ChatGPT agent works.
+    var chatGPTQuota: ChatGPTQuotaMonitor = .shared
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotionEnv
 
@@ -124,10 +126,14 @@ struct StatusRootView: View {
             } else if showsPauseMark {
                 pauseMark
             }
-            // Not beside the pills: the bar is for typing a time then.
-            if !model.slotsPresent, let shown = deepSeekBalance.display {
-                DeepSeekBalanceRing(display: shown)
-                    .transition(Motion.ringTransition(reduceMotion: reduceMotion))
+            // Not beside the pills: the bar is for typing a time then. A
+            // ring whose agent is named in the countdown sits left of the
+            // name instead (`agentLabel`).
+            if !model.slotsPresent {
+                ForEach(standaloneRings) { ring in
+                    QuotaRing(ring: ring)
+                        .transition(Motion.ringTransition(reduceMotion: reduceMotion))
+                }
             }
         }
         .padding(.leading, 6)
@@ -223,13 +229,98 @@ struct StatusRootView: View {
         return before + Self.slotSpacing * CGFloat(index)
     }
 
+    /// Each quota ring shown now, in the order agents are named.
+    private var rings: [QuotaRing.Spec] {
+        var out: [QuotaRing.Spec] = []
+        if let quota = chatGPTQuota.display {
+            out.append(QuotaRing.Spec(agent: CodexActivity.name, fraction: quota.fraction, level: quota.level, help: quota.menuLine, accessibilityText: quota.accessibilityText))
+        }
+        if let balance = deepSeekBalance.display {
+            out.append(QuotaRing.Spec(agent: DeepSeekActivity.name, fraction: balance.fraction, level: balance.level, help: balance.menuLine, accessibilityText: balance.accessibilityText))
+        }
+        return out
+    }
+
+    /// The countdown reads the names of the agents at work.
+    private var showsAgentNames: Bool {
+        showsCountdown && model.pendingCountdown == nil && manager.isAutoSession && countdownText == manager.autoSessionAgentName
+    }
+
+    /// The rings not drawn beside their agent's name.
+    private var standaloneRings: [QuotaRing.Spec] {
+        let all = rings
+        guard showsAgentNames else { return all }
+        let inline = Set(Self.labelRuns(countdownText, ringed: all.map(\.agent)).compactMap { run -> String? in
+            if case let .ring(agent) = run { return agent }
+            return nil
+        })
+        return all.filter { !inline.contains($0.agent) }
+    }
+
+    enum LabelRun: Equatable {
+        case text(String)
+        case ring(String)
+    }
+
+    /// The agent names cut where a ringed name starts, each such piece led
+    /// by its ring: "Claude ve DeepSeek" with DeepSeek ringed reads
+    /// "Claude ve", the ring, "DeepSeek". Only a whole word is a name.
+    static func labelRuns(_ text: String, ringed: [String]) -> [LabelRun] {
+        var starts: [(String.Index, String)] = []
+        for name in ringed where !name.isEmpty {
+            var from = text.startIndex
+            while let range = text.range(of: name, range: from..<text.endIndex) {
+                let before = range.lowerBound == text.startIndex || !text[text.index(before: range.lowerBound)].isLetter
+                let after = range.upperBound == text.endIndex || !text[range.upperBound].isLetter
+                if before, after { starts.append((range.lowerBound, name)) }
+                from = range.upperBound
+            }
+        }
+        starts.sort { $0.0 < $1.0 }
+        var runs: [LabelRun] = []
+        var cursor = text.startIndex
+        func piece(_ end: String.Index) {
+            let part = text[cursor..<end].trimmingCharacters(in: .whitespaces)
+            if !part.isEmpty { runs.append(.text(part)) }
+        }
+        // The name itself opens the next piece.
+        for (start, name) in starts where runs.isEmpty || start > cursor {
+            piece(start)
+            runs.append(.ring(name))
+            cursor = start
+        }
+        piece(text.endIndex)
+        return runs
+    }
+
+    /// The countdown's text, with each ringed agent's ring left of its name.
+    @ViewBuilder private var countdownLabel: some View {
+        let specs = rings
+        if showsAgentNames, !specs.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(Array(Self.labelRuns(countdownText, ringed: specs.map(\.agent)).enumerated()), id: \.offset) { _, run in
+                    switch run {
+                    case let .text(part):
+                        Text(part)
+                    case let .ring(agent):
+                        if let spec = specs.first(where: { $0.agent == agent }) {
+                            QuotaRing(ring: spec)
+                        }
+                    }
+                }
+            }
+        } else {
+            Text(countdownText)
+        }
+    }
+
     /// The live countdown while running, or the projected one while a start
     /// is pending: the manager has to arm the recovery agent and disable
     /// sleep first, and either can take seconds. The projection is what the
     /// session will read once confirmed, so the live text replaces it
     /// without a jump; the hold-to-end ring waits for the confirmation.
     private var countdown: some View {
-        Text(countdownText)
+        countdownLabel
             .font(.system(size: 13, weight: .medium, design: .rounded))
             .monospacedDigit()
             // No content transition and no animation: a per-frame one is a
@@ -265,16 +356,26 @@ struct StatusRootView: View {
     }
 }
 
-/// The DeepSeek balance as a ring: full at the highest balance seen since
-/// the last top-up. Monochrome like the mark while there is enough; orange
-/// once low, an empty red ring once gone.
-struct DeepSeekBalanceRing: View {
-    let display: DeepSeekBalanceDisplay
-    static let diameter: CGFloat = 13
-    static let lineWidth: CGFloat = 2.2
+/// A quota as a ring left of its agent's name: monochrome like the mark
+/// while there is enough, orange once low, an empty red ring once gone.
+/// The DeepSeek balance is full at the highest balance seen since the last
+/// top-up; ChatGPT's quota at an unused window.
+struct QuotaRing: View {
+    struct Spec: Equatable, Identifiable {
+        var agent: String
+        var fraction: Double
+        var level: QuotaLevel
+        var help: String
+        var accessibilityText: String
+        var id: String { agent }
+    }
+
+    let ring: Spec
+    static let diameter: CGFloat = 12
+    static let lineWidth: CGFloat = 2
 
     private var tint: Color {
-        switch display.level {
+        switch ring.level {
         case .normal: .primary
         case .low: .orange
         case .out: .red
@@ -284,16 +385,15 @@ struct DeepSeekBalanceRing: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(display.level == .out ? Color.red : Color.primary.opacity(0.25), lineWidth: Self.lineWidth)
+                .stroke(ring.level == .out ? Color.red : Color.primary.opacity(0.25), lineWidth: Self.lineWidth)
             Circle()
-                .trim(from: 0, to: display.fraction)
+                .trim(from: 0, to: ring.fraction)
                 .stroke(tint, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: Self.diameter, height: Self.diameter)
-        .padding(.trailing, 1)
-        .help(display.menuLine)
+        .help(ring.help)
         .accessibilityElement()
-        .accessibilityLabel(display.accessibilityText)
+        .accessibilityLabel(ring.accessibilityText)
     }
 }

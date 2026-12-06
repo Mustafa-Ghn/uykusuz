@@ -4,6 +4,16 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.30.0 — 2026-12-06
+
+### Eklenenler
+
+- **ChatGPT kota halkası.** ChatGPT çalışırken menü çubuğunda adının solunda kotanın ne kadarının kaldığını gösteren bir halka belirir; sınırın adı ve yenilenme zamanı sağ tık menüsünde yazar. Kotanın %20'si kalınca halka turuncu olur ve bildirim gelir, kota dolunca kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kota ChatGPT'nin bu Mac'teki oturum dosyalarından okunur; ağ isteği yapılmaz. Ayarlar > Kota halkaları'ndan kapatılır.
+
+### Değişenler
+
+- **DeepSeek bakiye halkası DeepSeek adının solunda.** Menü çubuğunda ajanların adı yazarken halka en sağda değil, "Claude ve ◯ DeepSeek" gibi kendi ajanının adının solunda durur. Ayarlar'daki bölümün adı "Kota halkaları" oldu.
+
 ## 0.29.1 — 2026-12-06
 
 ### Düzeltilenler

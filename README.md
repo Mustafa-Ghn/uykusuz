@@ -67,9 +67,11 @@ Claude çalışırken bunu kendiliğinden de yapar.
   beklerken bir süre sonra kapanır ve istediğinizde belli bir süre duraklatılır.
   ChatGPT (Codex) ve DeepSeek Harness ajanları da hook ya da ayar olmadan
   kendiliğinden algılanır.
-- **DeepSeek bakiyesi.** DeepSeek Harness arka planda, örneğin Claude Code'un
-  başlattığı bir alt ajan olarak çalışırken menü çubuğunda gözün yanında kalan
-  bakiyeyi gösteren bir halka belirir; bakiye azalınca ve bitince haber verir.
+- **Kota halkaları.** ChatGPT çalışırken menü çubuğunda adının solunda
+  kotasının ne kadarının kaldığını gösteren bir halka belirir. DeepSeek Harness
+  arka planda, örneğin Claude Code'un başlattığı bir alt ajan olarak
+  çalışırken de DeepSeek adının solunda kalan bakiyeyi gösteren bir halka
+  belirir. Kota ya da bakiye azalınca ve bitince haber verir.
 - **Ağ kesintisinden sonra kendiliğinden sürdürme.** İnternet kesildiği için
   yarıda kalan bir Claude oturumu, bağlantı geri gelince kendiliğinden sürer;
   "Try again" düğmesine basmanız gerekmez. Kullanım ya da kredi sınırı gibi
@@ -347,7 +349,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Ajan uygulamaları | Hiçbir zaman dondurulmayan ya da kısıtlanmayan uygulamalar, App Nap |
 | Pil ve ısı | Düşük Güç Modu ve oturum sonu eşikleri, ısı kuralları |
 | Claude, kod modu ve ekran | Claude Code hook'ları, izin isteklerini otomatik onaylama, ağ kesintisinden duran oturumu kendiliğinden sürdürme, otomatik oturum, yanıt beklerken bitirme ve bekleme süresi, kod modu, boşta siyah ekran süreleri ve kilitleme |
-| DeepSeek bakiyesi | Arka planda DeepSeek çalışırken bakiyeyi göster |
+| Kota halkaları | ChatGPT çalışırken kotayı göster, arka planda DeepSeek çalışırken bakiyeyi göster |
 | Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model ve eforu, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
 | Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, yanıt özetini yazan model ve eforu |
@@ -458,11 +460,23 @@ geçerlidir.
   açılınca kaldığı yerden sürer. Karar kapak kapanırken verilir: sizden onay
   ya da yanıt bekleyen bir görev çalışıyor sayılmaz. Komut satırından başlatılan alt ajanlar
   ayrı süreçlerdir ve dondurulmaz.
+- **ChatGPT kotası.** ChatGPT çalışırken menü çubuğunda adının solunda
+  kotanın ne kadarının kaldığını gösteren bir halka belirir: "◯ ChatGPT".
+  Halka, en çok kullanılmış sınırı (örneğin 5 saatlik, haftalık ya da aylık)
+  gösterir; sınırın adı ve yenilenme zamanı sağ tık menüsünde yazar.
+  Kotanın %20'si ya da daha azı kalınca halka turuncu olur ve bildirim gelir;
+  kota dolunca halka kırmızı olur, bildirim gelir ve kapak kapalıysa Uykusuz
+  bunu sesle söyler. Kota, ChatGPT'nin her turun sonunda oturum dosyasına
+  (`~/.codex/sessions`) yazdığı sınır satırından okunur; o satırdan yalnızca
+  sınır sayıları alınır, ağ isteği yapılmaz. Ayarlar'daki **Kota halkaları**
+  bölümünden kapatılır. Claude'un kotası bu Mac'te bir dosyada yazmadığı için
+  onun için halka yoktur.
 - **DeepSeek bakiyesi.** DeepSeek Harness masaüstü uygulamasında değil de
   komut satırında (örneğin Claude Code'un başlattığı bir alt ajan olarak)
   çalışırken bakiye bitince "Insufficient Balance" hatasıyla durur ve bunu
   yalnızca kendi çıktısına yazar. Bu yüzden böyle bir çalışma sürerken menü
-  çubuğunda gözün yanında kalan bakiyeyi gösteren bir halka belirir; bakiyenin
+  çubuğunda DeepSeek adının solunda kalan bakiyeyi gösteren bir halka belirir
+  ("Claude ve ◯ DeepSeek"); bakiyenin
   tamamı sağ tık menüsünde yazar. Halka, son yüklemeden bu yana görülen en
   yüksek bakiyeye göre dolar. Bakiye bunun %20'sine ya da 1 USD (7 CNY) altına
   inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı
@@ -472,8 +486,9 @@ geçerlidir.
   `api.deepseek.com`'dan, çalışma sürerken 5 dakikada bir okunur; istek
   yalnızca anahtarı içerir, anahtar Uykusuz'un dosyalarına ve günlüğe
   yazılmaz. Bu dosya yoksa hiçbir şey okunmaz. Masaüstü uygulamasında yürüyen
-  görev için halka çıkmaz. Ayarlar'daki **DeepSeek bakiyesi** bölümünden
-  kapatılır.
+  görev için halka çıkmaz. Menü çubuğunda ajanların adı değil de oturumun
+  geri sayımı yazıyorsa halka gözün yanında, en sağda durur. Ayarlar'daki
+  **Kota halkaları** bölümünden kapatılır.
 - **Yalnızca Claude için olanlar.** Ağ kesintisinden sonra sürdürme, özet,
   yanıtı dinleme ve telefondan yanıt.
 
