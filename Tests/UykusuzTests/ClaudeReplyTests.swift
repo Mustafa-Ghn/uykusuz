@@ -315,6 +315,36 @@ final class ClaudeChatsTests: XCTestCase {
         return #"{"type":"assistant","timestamp":"2026-10-31T11:00:00Z","cwd":"/Users/me/proje","message":{"id":"\#(id)","model":"claude","content":[{"type":"tool_use","id":"\#(call)","name":"AskUserQuestion","input":{"questions":[{"question":\#(quoted(question)),"header":"Docker","multiSelect":false,"options":[\#(choices)]}]}}]}}"#
     }
 
+    /// A session this chat started asks its question inside this chat
+    /// ("Request from …"), below this chat's last reply.
+    func testAQuestionOfASessionThisChatStartedIsReadInItsPlace() throws {
+        try record("ana", session: "ana-oturum", focus: 2_000)
+        try record("gorev", session: "gorev-oturum", focus: nil, spawnedFrom: ["sessionId": "local_ana", "taskId": "task_1", "sideSession": true, "name": "gorev"])
+        try record("bitmis", session: "bitmis-oturum", focus: nil, spawnedFrom: ["sessionId": "local_ana", "sideSession": true])
+        try record("baskasi", session: "baskasi-oturum", focus: nil, spawnedFrom: ["sessionId": "local_baska", "sideSession": true])
+        try transcript("ana-oturum", lines: [said("Görevi başlattım.")])
+        try transcript("gorev-oturum", lines: [said("Bakıyorum."), asks("Ekstre görünsün mü?", options: [("Evet", "iOS gibi"), ("Hayır", "Ekstre yok")])])
+        try transcript("bitmis-oturum", lines: [said("Bitti.")])
+        try transcript("baskasi-oturum", lines: [asks("Başka sohbetin sorusu?", options: [("Evet", "")])])
+        XCTAssertEqual(ClaudeChats.focusedChat(in: sessions)?.session, "ana-oturum")
+        let front = ClaudeChats.front(sessions: sessions, projects: projects, plans: plans)
+        XCTAssertEqual(front.reply?.session, "gorev-oturum")
+        XCTAssertTrue(front.reply?.isQuestion == true)
+        XCTAssertTrue(front.reply?.text.hasPrefix("Ekstre görünsün mü?") == true)
+
+        // Answered, the chat's own reply is read again.
+        try transcript("gorev-oturum", lines: [said("Bakıyorum."), asks("Ekstre görünsün mü?", options: [("Evet", "iOS gibi")]), answer("q1", "Evet"), said("Tamam.", id: "m3")])
+        XCTAssertEqual(ClaudeChats.front(sessions: sessions, projects: projects, plans: plans).reply?.text, "Görevi başlattım.")
+    }
+
+    func testTheChatsOwnQuestionComesBeforeOneOfASessionItStarted() throws {
+        try record("ana", session: "ana-oturum", focus: 2_000)
+        try record("gorev", session: "gorev-oturum", focus: nil, spawnedFrom: ["sessionId": "local_ana", "sideSession": true])
+        try transcript("ana-oturum", lines: [asks("Ana sohbetin sorusu?", options: [("Evet", "")])])
+        try transcript("gorev-oturum", lines: [asks("Görevin sorusu?", options: [("Evet", "")])])
+        XCTAssertEqual(ClaudeChats.front(sessions: sessions, projects: projects, plans: plans).reply?.session, "ana-oturum")
+    }
+
     func testAQuestionWaitingForAnAnswerIsReadWithItsChoices() throws {
         // As Claude Code writes it: a message that sends a message and then
         // asks, the send answered before the question.

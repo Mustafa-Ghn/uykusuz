@@ -275,6 +275,10 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   mesaj yerine kayıttaki soru ve seçenek metinlerini okur. Hiçbir dosya açılmaz;
   metin diske ve günlüğe yazılmaz, ağa gitmez. Yeni izin, ağ isteği ya da kalıcı
   bileşen yoktur.
+- **Başlatılan oturumun sorusunu dinleme (0.31.1):** Öndeki sohbetin
+  başlattığı oturumların kaydında (`spawnedFrom`) yanıt bekleyen bir soru ya da
+  plan varsa ⌃⌥D onu okur. Yalnızca o oturumların kayıt dosyası okunur; yeni
+  izin, ağ isteği ya da kalıcı bileşen yoktur.
 - **Chat sekmesini dinleme (0.26.0):** Claude uygulamasında Chat sekmesi açıksa
   ⌃⌥D son mesajı macOS Erişilebilirlik arayüzüyle Claude penceresinden okur. Bu
   sürümle gelen yeni izin budur: Erişilebilirlik, yalnızca kullanıcı Ayarlar'daki

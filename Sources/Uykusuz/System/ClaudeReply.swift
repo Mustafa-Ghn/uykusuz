@@ -86,8 +86,17 @@ enum ClaudeChats {
         guard let focus = focusedChat(in: sessions) else {
             return ClaudeFront(reply: newestTranscript(in: projects).flatMap { reply(in: $0, plans: plans) })
         }
+        var shown = read(focus.session)
+        // A session this one started shows its plan or question in this chat
+        // ("Request from …") while it waits on the user, below what this chat
+        // said, so that is what the user sees last. The chat's own plan or
+        // question still comes first.
+        if shown?.isPlan != true, shown?.isQuestion != true,
+           let asked = focus.startedSessions.compactMap(read).filter({ $0.isPlan || $0.isQuestion }).max(by: { $0.at < $1.at }) {
+            shown = asked
+        }
         return ClaudeFront(
-            reply: read(focus.session),
+            reply: shown,
             isSideChat: focus.isSideChat,
             mainChat: focus.mainSession.flatMap(read)
         )
@@ -99,6 +108,9 @@ enum ClaudeChats {
         /// For a side chat: the chat it was opened from, or without its record
         /// the newest focused chat that is not a side chat.
         var mainSession: String?
+        /// Sessions the chat started (`start_session`), which ask for the
+        /// user's answer inside it.
+        var startedSessions: [String] = []
     }
 
     /// The session of the chat with the newest focus stamp, from the records
@@ -113,6 +125,7 @@ enum ClaudeChats {
             var id: String?
             var session: String
             var openedFrom: String?
+            var startedBy: String?
         }
         var records: [Record] = []
         for account in children(of: sessions) {
@@ -120,22 +133,25 @@ enum ClaudeChats {
                 for file in children(of: organization) where file.lastPathComponent.hasPrefix("local_") && file.pathExtension == "json" {
                     guard let data = try? Data(contentsOf: file),
                           let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                          let focus = record["lastFocusedAt"] as? Double,
                           let session = record["cliSessionId"] as? String else { continue }
+                    // A started session the user never went to has no stamp.
+                    let focus = record["lastFocusedAt"] as? Double ?? 0
                     let spawn = record["spawnedFrom"] as? [String: Any]
                     // Only a side chat in a pane (`btw`) is read by what is on
                     // the screen; a session another one started is also marked
                     // `sideSession` but opens as a chat of its own.
                     let inPane = spawn?["sideSession"] as? Bool == true && spawn?["btw"] as? Bool == true
                     let openedFrom = inPane ? spawn?["sessionId"] as? String ?? "" : nil
-                    records.append(Record(focus: focus, id: record["sessionId"] as? String, session: session, openedFrom: openedFrom))
+                    let startedBy = inPane || record["isArchived"] as? Bool == true ? nil : spawn?["sessionId"] as? String
+                    records.append(Record(focus: focus, id: record["sessionId"] as? String, session: session, openedFrom: openedFrom, startedBy: startedBy))
                 }
             }
         }
         records.sort { $0.focus > $1.focus }
         guard let front = records.first, front.focus > 0 else { return nil }
-        guard let from = front.openedFrom else { return Focus(session: front.session) }
-        let main = records.first { $0.id != nil && $0.id == from } ?? records.first { $0.openedFrom == nil }
+        let started = front.id.map { id in records.filter { $0.startedBy == id }.map(\.session) } ?? []
+        guard let from = front.openedFrom else { return Focus(session: front.session, startedSessions: started) }
+        let main = records.first { $0.id != nil && $0.id == from } ?? records.first { $0.openedFrom == nil && $0.focus > 0 }
         return Focus(session: front.session, isSideChat: true, mainSession: main?.session)
     }
 

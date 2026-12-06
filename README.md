@@ -818,6 +818,10 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   bekliyorsa son mesajın yerine soru okunur, ardından seçenekler adı ve
   açıklamasıyla tek tek okunur. Pencerenin başlığında sohbetin adından önce
   "Soru" yazar. Soruyu yanıtlayınca yine son mesaj okunur.
+- **Başlatılan oturumun sorusu.** Baktığınız sohbetin başlattığı bir oturum
+  soru ya da plan için yanıtınızı bekliyorsa ("Request from …" kartı), son
+  mesajın yerine o soru ya da plan okunur. Sohbetin kendi sorusu ya da planı
+  varsa önce o okunur.
 - **Yeniden basınca.** Aynı sohbette okuma sürerken basmak okumayı durdurur.
   Başka bir sohbete geçip basmak o sohbetin yanıtını okur; Claude bu arada yeni
   bir şey yazdıysa yenisi okunur.

@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.31.1 — 2026-12-06
+
+### Düzeltilenler
+
+- **⌃⌥D, sohbetin başlattığı oturumun bekleyen sorusunu okur.** Bir oturumun başlattığı oturum soru ya da plan için yanıt beklerken ("Request from …" kartı), ⌃⌥D sohbetin üstteki son mesajını okuyordu; artık o soruyu ya da planı seçenekleriyle okur.
+
 ## 0.31.0 — 2026-12-06
 
 ### Değişenler
