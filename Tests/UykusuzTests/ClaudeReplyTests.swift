@@ -85,15 +85,15 @@ final class ClaudeChatsTests: XCTestCase {
     func testASideChatInFrontKnowsTheChatItWasOpenedFrom() throws {
         try record("ana", session: "ana-oturum", focus: 1_000)
         try record("baska", session: "baska-oturum", focus: 1_500)
-        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true, "title": "yok sayılır"])
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true, "btw": true, "userFork": true])
         XCTAssertEqual(ClaudeChats.focusedChat(in: sessions), ClaudeChats.Focus(session: "yan-oturum", isSideChat: true, mainSession: "ana-oturum"))
         XCTAssertEqual(ClaudeChats.focusedSession(in: sessions), "yan-oturum")
     }
 
     func testASideChatWhoseChatIsGoneFallsBackToTheNewestOtherChat() throws {
         try record("baska", session: "baska-oturum", focus: 1_500)
-        try record("eski-yan", session: "eski-yan-oturum", focus: 1_800, spawnedFrom: ["sessionId": "local_yok", "sideSession": true])
-        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_yok", "sideSession": true])
+        try record("eski-yan", session: "eski-yan-oturum", focus: 1_800, spawnedFrom: ["sessionId": "local_yok", "sideSession": true, "btw": true])
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_yok", "sideSession": true, "btw": true])
         XCTAssertEqual(ClaudeChats.focusedChat(in: sessions)?.mainSession, "baska-oturum")
     }
 
@@ -103,9 +103,17 @@ final class ClaudeChatsTests: XCTestCase {
         XCTAssertEqual(ClaudeChats.focusedChat(in: sessions), ClaudeChats.Focus(session: "gorev-oturum"))
     }
 
+    /// A session another session started (`start_session`) is also marked
+    /// `sideSession`, but it opens as a chat of its own, not in a pane.
+    func testASessionStartedFromAnotherIsAnOrdinaryChatThoughMarkedSide() throws {
+        try record("ana", session: "ana-oturum", focus: 1_000)
+        try record("gorev", session: "gorev-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "taskId": "task_1", "title": "Görev", "sideSession": true, "name": "gorev"])
+        XCTAssertEqual(ClaudeChats.focusedChat(in: sessions), ClaudeChats.Focus(session: "gorev-oturum"))
+    }
+
     func testTheFrontOfASideChatCarriesBothReplies() throws {
         try record("ana", session: "ana-oturum", focus: 1_000)
-        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true])
+        try record("yan", session: "yan-oturum", focus: 2_000, spawnedFrom: ["sessionId": "local_ana", "sideSession": true, "btw": true])
         try transcript("ana-oturum", lines: [said("Ana sohbetin yanıtı.")])
         try transcript("yan-oturum", folder: "-Users-me-baska", lines: [said("Yan sohbetin yanıtı.")])
         let front = ClaudeChats.front(sessions: sessions, projects: projects, plans: plans)

@@ -37,7 +37,7 @@ struct ClaudeFront: Sendable {
 /// (fork addition). Claude's desktop app stamps `lastFocusedAt` in a chat's
 /// record when the user goes to it, so the newest stamp is the chat in front
 /// of them. Only that stamp, the session's ids and whether it is a side chat
-/// opened from another (`spawnedFrom`) are taken from a record, and only the
+/// opened beside another (`spawnedFrom`, `btw`) are taken from a record, and only the
 /// session's title, folder and last message from a transcript, or the plan
 /// waiting on the user and that plan's file. Without any record, as with
 /// Claude Code in a terminal alone, the transcript written to last stands in.
@@ -123,7 +123,11 @@ enum ClaudeChats {
                           let focus = record["lastFocusedAt"] as? Double,
                           let session = record["cliSessionId"] as? String else { continue }
                     let spawn = record["spawnedFrom"] as? [String: Any]
-                    let openedFrom = spawn?["sideSession"] as? Bool == true ? spawn?["sessionId"] as? String ?? "" : nil
+                    // Only a side chat in a pane (`btw`) is read by what is on
+                    // the screen; a session another one started is also marked
+                    // `sideSession` but opens as a chat of its own.
+                    let inPane = spawn?["sideSession"] as? Bool == true && spawn?["btw"] as? Bool == true
+                    let openedFrom = inPane ? spawn?["sessionId"] as? String ?? "" : nil
                     records.append(Record(focus: focus, id: record["sessionId"] as? String, session: session, openedFrom: openedFrom))
                 }
             }

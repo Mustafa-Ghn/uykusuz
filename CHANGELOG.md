@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.29.1 — 2026-12-06
+
+### Düzeltilenler
+
+- **⌃⌥D başka bir oturumun başlattığı oturumda doğru sohbeti okur.** Kenar çubuğunda bir oturumun altında görünen, ondan başlatılmış oturumlar yan sohbet sanılıyordu; ekran kaydı izni yokken ya da ekranda tanınamayınca ekrandaki sohbet yerine onu başlatan oturumun yanıtı okunuyordu. Artık yalnızca sohbetin yanındaki panelde açılan yan sohbet için ekrana bakılır.
+
 ## 0.29.0 — 2026-12-06
 
 ### Düzeltilenler

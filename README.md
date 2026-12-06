@@ -778,7 +778,8 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   ekrana bir kez bakar: yan sohbetin yazısı görünüyorsa onu, görünmüyorsa (ör.
   paneli kapattıysanız) açıldığı sohbeti okur. Bunun için ekran kaydı izni
   gerekir; izin yoksa açıldığı sohbet okunur. Odaktaki sohbet yan sohbet
-  değilse ekrana bakılmaz.
+  değilse ekrana bakılmaz; başka bir oturumun başlattığı, kenar çubuğunda onun
+  altında görünen oturumlar da yan sohbet sayılmaz, her zaman kendileri okunur.
 - **Onay bekleyen plan.** Claude bir plan sunup onayınızı bekliyorsa son
   mesajın yerine plan okunur ve pencerenin başlığında sohbetin adından önce
   "Plan" yazar. Plan, `~/.claude/plans` altındaki dosyasından okunur; dosya
