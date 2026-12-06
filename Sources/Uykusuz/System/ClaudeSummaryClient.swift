@@ -120,8 +120,9 @@ struct AnthropicSummaryClient: SummaryWriting {
         ("claude-haiku-5-5", "Claude Haiku 5.5"),
     ]
     /// Room for the low-effort thinking these models always do, and the
-    /// two sentences.
+    /// two sentences; a higher effort gets more (`ClaudeEffort.maxTokens`).
     static let maxTokens = 2000
+    static let defaultEffort = ClaudeEffort.low
     static let system = """
     Bir Mac menü çubuğu uygulamasının içindesin. Aşağıda Claude Code oturumlarında bir süre \
     boyunca olanların dökümü var; ilk satırı bu sürenin ne olduğunu söyler. Kullanıcıya Türkçe, en fazla \
@@ -137,18 +138,16 @@ struct AnthropicSummaryClient: SummaryWriting {
     let model: String
     /// The instructions; the away summary's unless another use gives its own.
     var system: String = AnthropicSummaryClient.system
-    var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
-        try await AnthropicSummaryClient.session.data(for: request)
-    }
+    /// `Config.summaryEffort`.
+    var effort: ClaudeEffort = AnthropicSummaryClient.defaultEffort
+    /// A test's stand-in for the network; nil sends through the effort's session.
+    var send: (@Sendable (URLRequest) async throws -> (Data, URLResponse))?
 
-    /// No cache, no cookies, and a bound on a request that hangs.
-    static let session: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 30
-        configuration.timeoutIntervalForResource = 45
-        configuration.waitsForConnectivity = false
-        return URLSession(configuration: configuration)
-    }()
+    private var transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) {
+        if let send { return send }
+        let session = effort.session
+        return { try await session.data(for: $0) }
+    }
 
     func request(for digest: ClaudeDigest) throws -> URLRequest {
         try request(text: digest.promptText)
@@ -162,8 +161,8 @@ struct AnthropicSummaryClient: SummaryWriting {
         request.setValue(Self.apiVersion, forHTTPHeaderField: "anthropic-version")
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": Self.maxTokens,
-            "output_config": ["effort": "low"],
+            "max_tokens": effort.maxTokens(base: Self.maxTokens),
+            "output_config": ["effort": effort.rawValue],
             "system": system,
             "messages": [["role": "user", "content": text]],
         ]
@@ -179,7 +178,7 @@ struct AnthropicSummaryClient: SummaryWriting {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await send(request(text: text))
+            (data, response) = try await transport(request(text: text))
         } catch {
             throw SummaryError.transport(error.localizedDescription)
         }

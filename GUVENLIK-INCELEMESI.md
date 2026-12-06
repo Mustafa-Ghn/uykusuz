@@ -288,7 +288,8 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   kaydı silinir.
 - **Yanıtın özeti (0.27.0):** ⌃⌥D penceresindeki Özet düğmesi yalnızca Anahtar
   Zinciri'ndeki Claude API anahtarı okunabiliyorsa basılabilir; basılınca
-  `api.anthropic.com/v1/messages`'a `claude-opus-5-5` ve `max` eforla tek bir
+  `api.anthropic.com/v1/messages`'a Ayarlar'da seçilen model ve eforla
+  (varsayılan `claude-opus-5-5` ve `max`, 0.28.0'dan beri seçilebilir) tek bir
   HTTPS isteği gider (`ReplySummaryClient.swift`, çerezsiz `ephemeral` oturum,
   `fallbacks: "default"`). Kendiliğinden istek yapılmaz. İstek, oturumun
   `~/.claude/projects` kaydının son 8 MB'ından son turu alır (`ClaudeTurn.swift`):

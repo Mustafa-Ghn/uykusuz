@@ -162,8 +162,8 @@ Uykusuz başka tuş görmez ve bunun için izin istemez.
 **Yanıtın özeti (0.27.0).** Okuma penceresindeki Özet düğmesi yalnızca Anahtar
 Zinciri'nde bir Claude API anahtarı okunabiliyorsa basılabilir ve yalnızca
 kullanıcı basınca `https://api.anthropic.com/v1/messages` adresine tek bir HTTPS
-isteği gönderir (model `claude-opus-5-5`, efor `max`, çerezsiz ve önbelleksiz
-oturum). Bunun için o oturumun `~/.claude/projects` kaydının son 8 MB'ı yeniden
+isteği gönderir (Ayarlar'da seçilen model ve efor, varsayılan `claude-opus-5-5`
+ve `max`; 0.28.0'dan beri seçilebilir; çerezsiz ve önbelleksiz oturum). Bunun için o oturumun `~/.claude/projects` kaydının son 8 MB'ı yeniden
 okunur ve son turdan yalnızca şunlar alınır: kullanıcının son mesajı
 (`<system-reminder>` blokları çıkarılır, en çok 4.000 karakter), Claude'un metin
 blokları, `Bash` çağrılarının `description` alanı, değiştirilen ya da yazılan

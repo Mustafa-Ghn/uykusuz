@@ -88,7 +88,9 @@ final class MacAdvisor {
         self.notebook = notebook
         self.save = save
         self.keyStore = keyStore
-        self.writer = writer ?? { key, model in AnthropicAdviceClient(key: key, model: model) }
+        self.writer = writer ?? { key, model in
+            AnthropicAdviceClient(key: key, model: model, effort: ClaudeEffort.of(config().summaryEffort, or: AnthropicSummaryClient.defaultEffort))
+        }
         self.snapshot = snapshot ?? { lastActive, since in await MacSnapshot.live(lastActive: lastActive, watchingSince: since) }
         self.runner = runner
         self.notifier = notifier
@@ -534,8 +536,16 @@ struct AnthropicAdviceClient: AdviceWriting {
 
     let key: String
     let model: String
-    var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
-        try await AnthropicSummaryClient.session.data(for: request)
+    /// The summary's effort (`Config.summaryEffort`): the notebook writes with
+    /// the summary's model.
+    var effort: ClaudeEffort = AnthropicSummaryClient.defaultEffort
+    /// A test's stand-in for the network; nil sends through the effort's session.
+    var send: (@Sendable (URLRequest) async throws -> (Data, URLResponse))?
+
+    private var transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) {
+        if let send { return send }
+        let session = effort.session
+        return { try await session.data(for: $0) }
     }
 
     /// Haiku has no server-side fallback.
@@ -551,8 +561,8 @@ struct AnthropicAdviceClient: AdviceWriting {
         request.setValue(AnthropicSummaryClient.apiVersion, forHTTPHeaderField: "anthropic-version")
         var body: [String: Any] = [
             "model": model,
-            "max_tokens": Self.maxTokens,
-            "output_config": ["effort": "low", "format": ["type": "json_schema", "schema": Self.schema]],
+            "max_tokens": effort.maxTokens(base: Self.maxTokens),
+            "output_config": ["effort": effort.rawValue, "format": ["type": "json_schema", "schema": Self.schema]],
             "system": Self.system,
             "messages": [["role": "user", "content": prompt]],
         ]
@@ -578,7 +588,7 @@ struct AnthropicAdviceClient: AdviceWriting {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await send(request(prompt, fallbacks: fallbacks))
+            (data, response) = try await transport(request(prompt, fallbacks: fallbacks))
         } catch {
             throw SummaryError.transport(error.localizedDescription)
         }

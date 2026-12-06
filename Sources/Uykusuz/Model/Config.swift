@@ -123,6 +123,9 @@ struct Config: Codable, Equatable, Sendable {
     /// when a Claude API key is saved; otherwise it is made here from counts.
     var awaySummary: Bool = true
     var summaryModel: String = AnthropicSummaryClient.defaultModel
+    /// `ClaudeEffort` for the summary, and the iMessage text and the notebook
+    /// that write with its model.
+    var summaryEffort: String = AnthropicSummaryClient.defaultEffort.rawValue
     /// The notebook (`MacAdvisor`): with an API key saved, look at the Mac
     /// every two hours while the user is at it and write down what is worth
     /// saying. On by default, like the away summary: nothing is sent without
@@ -131,6 +134,10 @@ struct Config: Codable, Equatable, Sendable {
     /// A system-wide shortcut reads aloud what Claude last said in the chat
     /// the user is looking at (`ClaudeReplyReader`).
     var listenShortcut: Bool = true
+    /// The model and `ClaudeEffort` the reply window's summary button asks
+    /// with (`ReplySummaryClient`).
+    var replySummaryModel: String = ReplySummaryClient.defaultModel
+    var replySummaryEffort: String = ReplySummaryClient.defaultEffort.rawValue
     /// A system-wide shortcut lets the user draw an area of the screen and
     /// hear what is written in it (`AreaReader`).
     var listenAreaShortcut: Bool = true
@@ -297,6 +304,9 @@ struct Config: Codable, Equatable, Sendable {
         phoneReplyWindow = try c.decodeIfPresent(TimeInterval.self, forKey: .phoneReplyWindow) ?? d.phoneReplyWindow
         awaySummary = try c.decodeIfPresent(Bool.self, forKey: .awaySummary) ?? d.awaySummary
         summaryModel = try c.decodeIfPresent(String.self, forKey: .summaryModel) ?? d.summaryModel
+        summaryEffort = try c.decodeIfPresent(String.self, forKey: .summaryEffort) ?? d.summaryEffort
+        replySummaryModel = try c.decodeIfPresent(String.self, forKey: .replySummaryModel) ?? d.replySummaryModel
+        replySummaryEffort = try c.decodeIfPresent(String.self, forKey: .replySummaryEffort) ?? d.replySummaryEffort
         listenShortcut = try c.decodeIfPresent(Bool.self, forKey: .listenShortcut) ?? d.listenShortcut
         listenAreaShortcut = try c.decodeIfPresent(Bool.self, forKey: .listenAreaShortcut) ?? d.listenAreaShortcut
         followOnScreen = try c.decodeIfPresent(Bool.self, forKey: .followOnScreen) ?? d.followOnScreen

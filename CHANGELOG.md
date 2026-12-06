@@ -4,6 +4,17 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.28.0 — 2026-12-06
+
+### Eklenenler
+
+- **Yanıt özetinin modeli ve eforu Ayarlar'dan seçilir.** Ayarlar > Claude'un yanıtını dinle bölümüne "Yanıt özetini yazan model" (Opus 5.5, Sonnet 5.5, Haiku 5.5) ve "Yanıt özetinin eforu" (Düşük, Orta, Yüksek, Çok yüksek, En yüksek) eklendi. Varsayılan Claude Opus 5.5 ve En yüksek; seçim Sen yokken özetininkinden ayrıdır.
+- **Sen yokken özetinin eforu da seçilir.** "Özetin eforu" ayarı Düşük'te başlar; aynı model ve efor iPhone'a giden mesajda ve Defter'de de kullanılır. Efor yükseldikçe yanıt daha özenli olur ama daha geç gelir ve daha çok kredi harcar; Uykusuz yüksek eforda isteğe daha çok süre ve yer tanır.
+
+### Değişenler
+
+- **Aynı yanıtın özeti yalnızca aynı model ve eforla yeniden istenince saklanandan okunur.** Model ya da efor değişince yeni özet istenir.
+
 ## 0.27.0 — 2026-12-06
 
 ### Eklenenler

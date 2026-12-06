@@ -51,8 +51,8 @@ final class ClaudeReplyReader {
         _ onFinish: @escaping @MainActor () -> Void,
         _ onClose: @escaping @MainActor () -> Void
     ) async -> Void
-    /// Claude's summary of a reply's turn, asked with the key.
-    typealias Summarize = @Sendable (_ key: String, _ reply: ClaudeReply) async throws -> ReplyDigest
+    /// Claude's summary of a reply's turn, asked with the key of the model.
+    typealias Summarize = @Sendable (_ key: String, _ model: String, _ effort: ClaudeEffort, _ reply: ClaudeReply) async throws -> ReplyDigest
 
     @ObservationIgnored private let config: @MainActor () -> Config
     @ObservationIgnored private let find: @Sendable () -> ClaudeFront
@@ -77,7 +77,19 @@ final class ClaudeReplyReader {
     /// The window's summary button, nil when it has none.
     @ObservationIgnored private var button: ReplySummaryButton?
     @ObservationIgnored private var summarizing: Task<Void, Never>?
-    @ObservationIgnored private var summaries: [(reply: ClaudeReply, digest: ReplyDigest)] = []
+    /// Kept by the model and effort that wrote them: another is asked anew.
+    @ObservationIgnored private var summaries: [(reply: ClaudeReply, asker: Asker, digest: ReplyDigest)] = []
+
+    /// The model and effort a summary is asked with.
+    private struct Asker: Equatable {
+        var model: String
+        var effort: ClaudeEffort
+    }
+
+    private var asker: Asker {
+        let config = config()
+        return Asker(model: config.replySummaryModel, effort: ClaudeEffort.of(config.replySummaryEffort, or: ReplySummaryClient.defaultEffort))
+    }
 
     /// Another app has the shortcut to itself, for Settings.
     private(set) var shortcutTaken = false
@@ -95,8 +107,8 @@ final class ClaudeReplyReader {
         clock: @escaping @MainActor () -> Date = { Date() },
         linger: TimeInterval = ClaudeReplyReader.lingerAfterEnd,
         keyStore: (any AnthropicKeyStoring)? = nil,
-        summarize: @escaping Summarize = { key, reply in
-            try await ReplySummaryClient(key: key).summarize(ClaudeTurn.text(for: reply))
+        summarize: @escaping Summarize = { key, model, effort, reply in
+            try await ReplySummaryClient(key: key, model: model, effort: effort).summarize(ClaudeTurn.text(for: reply))
         }
     ) {
         self.config = config
@@ -178,7 +190,8 @@ final class ClaudeReplyReader {
             self?.summaryTapped(reply, id)
         }
         guard !showingSummary else { return button }
-        if summaries.contains(where: { $0.reply == reply }) {
+        let asker = asker
+        if summaries.contains(where: { $0.reply == reply && $0.asker == asker }) {
             button.set(.ready)
         } else if let keyStore {
             Task { [weak button] in
@@ -198,7 +211,8 @@ final class ClaudeReplyReader {
             present(reply, as: reply)
             return
         }
-        if let kept = summaries.first(where: { $0.reply == reply }) {
+        let asker = asker
+        if let kept = summaries.first(where: { $0.reply == reply && $0.asker == asker }) {
             showSummary(kept.digest, of: reply)
             return
         }
@@ -210,12 +224,12 @@ final class ClaudeReplyReader {
                 button.set(ReplySummaryButton.state(for: read))
                 return
             }
-            Log.info("reply summary: asking \(ReplySummaryClient.model) at \(ReplySummaryClient.effort) effort")
+            Log.info("reply summary: asking \(asker.model) at \(asker.effort.rawValue) effort")
             do {
-                let digest = try await summarize(key, reply)
+                let digest = try await summarize(key, asker.model, asker.effort, reply)
                 guard !Task.isCancelled, let self, id == self.shownID else { return }
                 Log.info("reply summary: \(digest.needsAnswer.count) to answer, \(digest.ownDecisions.count) decisions of its own")
-                self.keep(digest, for: reply)
+                self.keep(digest, for: reply, by: asker)
                 self.showSummary(digest, of: reply)
             } catch {
                 guard !Task.isCancelled else { return }
@@ -225,9 +239,9 @@ final class ClaudeReplyReader {
         }
     }
 
-    private func keep(_ digest: ReplyDigest, for reply: ClaudeReply) {
-        summaries.removeAll { $0.reply == reply }
-        summaries.append((reply, digest))
+    private func keep(_ digest: ReplyDigest, for reply: ClaudeReply, by asker: Asker) {
+        summaries.removeAll { $0.reply == reply && $0.asker == asker }
+        summaries.append((reply, asker, digest))
         if summaries.count > Self.summariesKept { summaries.removeFirst() }
     }
 

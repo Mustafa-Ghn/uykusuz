@@ -220,6 +220,7 @@ final class WaitingAlerts {
         event: Event,
         keyStore: any AnthropicKeyStoring,
         model: String,
+        effort: ClaudeEffort = AnthropicSummaryClient.defaultEffort,
         paths: Paths = .fromEnvironment(),
         projects: URL = ClaudeDigest.defaultProjectsDirectory,
         now: Date = Date()
@@ -239,7 +240,7 @@ final class WaitingAlerts {
             ? "Olay: Claude bu oturumda kullanıcıdan onay ya da yanıt bekliyor."
             : "Olay: Claude bu oturumda görevini bitirdi ve kullanıcının yeni isteğini bekliyor."
         do {
-            let text = try await AnthropicSummaryClient(key: key, model: model, system: system)
+            let text = try await AnthropicSummaryClient(key: key, model: model, system: system, effort: effort)
                 .summarize(text: happened + "\n\n" + one.promptText)
             return lead(session) + ClaudeDigest.clip(text, to: 600, keepingEnd: false)
         } catch {

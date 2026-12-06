@@ -506,6 +506,10 @@ struct SettingsView: View {
                     Text(model.name).tag(model.id)
                 }
             }
+            effortPicker(Self.summaryEffortLabel, \.summaryEffort)
+            Text(Self.summaryEffortNote)
+                .font(.caption)
+                .foregroundStyle(.secondary)
             if let awaySummary {
                 Button("Son 2 saati şimdi özetle") {
                     let now = Date()
@@ -526,7 +530,7 @@ struct SettingsView: View {
     }
 
     static let notebookToggle = "Mac'i arada bir gözden geçir, öneriyi deftere yaz"
-    static let notebookNote = "Claude API anahtarı kayıtlıyken Uykusuz, siz Mac'in başındayken iki saatte bir açık simülatörlere, çalışan Docker kapsayıcılarına, en çok bellek ve işlemci kullanan uygulamalara, belleğe, takasa, pile ve diske bakar ve Claude'a ne yapılabileceğini sorar. Söylenecek bir şey varsa deftere yazar; bildirim en fazla dört saatte bir gelir. Bildirimden ya da menüdeki Defter'den yanıt yazarsınız, Claude da yanıt verir. Bir simülatörü kapatmak, bir uygulamadan çıkmak ya da bir Docker kapsayıcısını durdurmak gibi bir işi Uykusuz yalnızca siz onaylarsanız yapar. Claude'a uygulama, simülatör ve kapsayıcı adlarıyla sayılar gider; pencere başlıkları, dosya adları ve komut satırları gitmez. Her bakış bir API isteğidir ve özeti yazan model kullanılır."
+    static let notebookNote = "Claude API anahtarı kayıtlıyken Uykusuz, siz Mac'in başındayken iki saatte bir açık simülatörlere, çalışan Docker kapsayıcılarına, en çok bellek ve işlemci kullanan uygulamalara, belleğe, takasa, pile ve diske bakar ve Claude'a ne yapılabileceğini sorar. Söylenecek bir şey varsa deftere yazar; bildirim en fazla dört saatte bir gelir. Bildirimden ya da menüdeki Defter'den yanıt yazarsınız, Claude da yanıt verir. Bir simülatörü kapatmak, bir uygulamadan çıkmak ya da bir Docker kapsayıcısını durdurmak gibi bir işi Uykusuz yalnızca siz onaylarsanız yapar. Claude'a uygulama, simülatör ve kapsayıcı adlarıyla sayılar gider; pencere başlıkları, dosya adları ve komut satırları gitmez. Her bakış bir API isteğidir; Sen yokken özeti bölümünde seçilen model ve efor kullanılır."
 
     private var notebookSection: some View {
         Section("Defter") {
@@ -552,7 +556,20 @@ struct SettingsView: View {
         }
     }
 
-    static let replySummaryNote = "Penceredeki Özet düğmesi, sohbetin son turunu Claude Opus 5.5'e en yüksek eforla özetletir: önce ne olduğu, sonra yanıtlamanız gereken sorular ve onaylar, en sonda da Claude'un size sormadan verdiği kararlar (bir varsayılanı seçmek, bir adımı atlamak, commit ya da push gibi) okunur. Düğme yalnızca Sen yokken özeti bölümünde bir Claude API anahtarı kayıtlıysa basılabilir. Özet bir iki dakika sürebilir; bu sırada yanıtı dinlemeye devam edersiniz, özet gelince onun yerine okunur ve Yanıtın tamamı düğmesiyle geri dönersiniz. Her özet bir API isteğidir ve en yüksek efor daha çok kredi harcar; aynı yanıtın özeti yeniden istenince yeni istek gitmez. İstek yalnızca api.anthropic.com'a gider; sohbetin adını, son isteğinizi, Claude'un bu turdaki mesajlarını, komutlarına yazdığı açıklamaları, değiştirdiği dosyaların adlarını ve sorduğu soruyla sunduğu planı içerir. Komut satırları, komut çıktıları ve dosya içerikleri gönderilmez."
+    static let replySummaryModelLabel = "Yanıt özetini yazan model"
+    static let replySummaryEffortLabel = "Yanıt özetinin eforu"
+    static let summaryEffortLabel = "Özetin eforu"
+    static let summaryEffortNote = "Efor, Claude'un yanıtlamadan önce ne kadar düşüneceğidir. Yükseldikçe özet daha özenli olur ama daha geç gelir ve daha çok kredi harcar; Düşük birkaç saniyede, En yüksek bir iki dakikada yazar. Bu model ve efor, iPhone'a giden mesajda ve Defter'de de kullanılır."
+
+    /// A picker of `ClaudeEffort`s for a setting saved as its raw value.
+    private func effortPicker(_ label: String, _ keyPath: WritableKeyPath<Config, String>) -> some View {
+        Picker(label, selection: bind(keyPath)) {
+            ForEach(ClaudeEffort.allCases, id: \.self) { effort in
+                Text(effort.name).tag(effort.rawValue)
+            }
+        }
+    }
+    static let replySummaryNote = "Penceredeki Özet düğmesi, sohbetin son turunu yukarıda seçtiğiniz model ve eforla (varsayılan Claude Opus 5.5, En yüksek) özetletir: önce ne olduğu, sonra yanıtlamanız gereken sorular ve onaylar, en sonda da Claude'un size sormadan verdiği kararlar (bir varsayılanı seçmek, bir adımı atlamak, commit ya da push gibi) okunur. Düğme yalnızca Sen yokken özeti bölümünde bir Claude API anahtarı kayıtlıysa basılabilir. Özet en yüksek eforda bir iki dakika sürebilir; bu sırada yanıtı dinlemeye devam edersiniz, özet gelince onun yerine okunur ve Yanıtın tamamı düğmesiyle geri dönersiniz. Her özet bir API isteğidir; efor yükseldikçe daha çok kredi harcar. Opus en ayrıntılı, Haiku en ucuz ve en hızlı özeti yazar. Aynı yanıtın özeti aynı model ve eforla yeniden istenince yeni istek gitmez. İstek yalnızca api.anthropic.com'a gider; sohbetin adını, son isteğinizi, Claude'un bu turdaki mesajlarını, komutlarına yazdığı açıklamaları, değiştirdiği dosyaların adlarını ve sorduğu soruyla sunduğu planı içerir. Komut satırları, komut çıktıları ve dosya içerikleri gönderilmez."
 
     private var replyReadingSection: some View {
         Section("Claude'un yanıtını dinle") {
@@ -566,6 +583,12 @@ struct SettingsView: View {
             Text("Claude uygulamasında baktığınız sohbetin son mesajı, \(ClaudeReplyReader.shortcutLabel) kısayoluna ya da göze sağ tıklayınca açılan menüdeki Son yanıtı dinle öğesine basınca okunur; önceki adımlar okunmaz ve kendiliğinden hiçbir şey okunmaz. Claude bir planı onaylamanızı ya da bir soruyu yanıtlamanızı bekliyorsa son mesajın yerine plan ya da soru okunur; onaylayınca, geri çevirince ya da yanıtlayınca yine son mesaj okunur. Bir sohbetin yanında açılan yan sohbet yalnızca ekranda açıkken okunur; değilse açıldığı sohbet okunur. Aynı sohbette yeniden basınca okuma durur; başka bir sohbete geçip basınca o sohbetin yanıtı okunur. Kod blokları atlanır, bağlantı adresleri okunmaz, dosya yollarının yalnızca dosya adı söylenir. Ekranın sağ üstündeki küçük pencerede ❚❚ durdurur, çubuk ve ileri geri düğmeleriyle istediğiniz yere gidersiniz. Kısayol hangi uygulamada olursanız olun çalışır ve Uykusuz başka hiçbir tuşu görmez. Yanıt bu Mac'te okunur, hiçbir yere gönderilmez.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            Picker(Self.replySummaryModelLabel, selection: bind(\.replySummaryModel)) {
+                ForEach(AnthropicSummaryClient.models, id: \.id) { model in
+                    Text(model.name).tag(model.id)
+                }
+            }
+            effortPicker(Self.replySummaryEffortLabel, \.replySummaryEffort)
             Text(Self.replySummaryNote)
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -25,7 +25,7 @@ final class ReplySummaryButton {
     static let workingLabel = "Özetleniyor\u{2026}"
     static let retryLabel = "Yeniden dene"
     static let backLabel = "Yanıtın tamamı"
-    static let readyHelp = "Claude Opus 5.5 bu turu en yüksek eforla özetler; yanıtlamanız gerekenleri ve size sormadan verdiği kararları sıralar. Bir iki dakika sürebilir."
+    static let readyHelp = "Claude bu turu Ayarlar'da seçtiğiniz model ve eforla özetler; yanıtlamanız gerekenleri ve size sormadan verdiği kararları sıralar. Yüksek eforda bir iki dakika sürebilir."
     static let backHelp = "Claude'un yanıtının tamamını dinle"
     static let noKey = "Özet için Ayarlar > Sen yokken özeti bölümüne Claude API anahtarı kaydedin."
     static let unreadableKey = "Kayıtlı Claude API anahtarını bu sürüm okuyamıyor; Ayarlar'da yeniden kaydedin."

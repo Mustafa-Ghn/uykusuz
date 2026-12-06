@@ -45,15 +45,16 @@ struct ReplyDigest: Decodable, Equatable, Sendable {
     }
 }
 
-/// One Messages API request per summary the user asks for: Claude Opus 5.5 at
-/// its highest effort, as the user chose for this. Only api.anthropic.com is
-/// contacted, only with the key saved in Settings, and only
-/// `ClaudeTurn.text(for:)` is sent.
+/// One Messages API request per summary the user asks for, with the model and
+/// effort chosen in Settings (`Config.replySummaryModel`,
+/// `Config.replySummaryEffort`: Claude Opus 5.5 at its highest unless changed). Only api.anthropic.com is contacted, only
+/// with the key saved in Settings, and only `ClaudeTurn.text(for:)` is sent.
 struct ReplySummaryClient: Sendable {
-    static let model = "claude-opus-5-5"
-    static let effort = "max"
-    /// Room for the long thinking the highest effort does, and the answer.
-    static let maxTokens = 32_000
+    static let defaultModel = "claude-opus-5-5"
+    static let defaultEffort = ClaudeEffort.max
+    /// Room for the answer at low effort; a higher effort gets more
+    /// (`ClaudeEffort.maxTokens`).
+    static let maxTokens = 4_000
     static let fallbackBeta = "server-side-fallback-2026-07-01"
 
     static let system = """
@@ -95,18 +96,17 @@ struct ReplySummaryClient: Sendable {
         ]
     }
 
-    /// The highest effort can think for minutes before it answers.
-    static let session: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 600
-        configuration.timeoutIntervalForResource = 660
-        configuration.waitsForConnectivity = false
-        return URLSession(configuration: configuration)
-    }()
-
     let key: String
-    var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
-        try await ReplySummaryClient.session.data(for: request)
+    var model: String = ReplySummaryClient.defaultModel
+    /// `Config.replySummaryEffort`; the highest can think for minutes.
+    var effort: ClaudeEffort = ReplySummaryClient.defaultEffort
+    /// A test's stand-in for the network; nil sends through the effort's session.
+    var send: (@Sendable (URLRequest) async throws -> (Data, URLResponse))?
+
+    private var transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) {
+        if let send { return send }
+        let session = effort.session
+        return { try await session.data(for: $0) }
     }
 
     func request(_ text: String, fallbacks: Bool) throws -> URLRequest {
@@ -116,9 +116,9 @@ struct ReplySummaryClient: Sendable {
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(AnthropicSummaryClient.apiVersion, forHTTPHeaderField: "anthropic-version")
         var body: [String: Any] = [
-            "model": Self.model,
-            "max_tokens": Self.maxTokens,
-            "output_config": ["effort": Self.effort, "format": ["type": "json_schema", "schema": Self.schema]],
+            "model": model,
+            "max_tokens": effort.maxTokens(base: Self.maxTokens),
+            "output_config": ["effort": effort.rawValue, "format": ["type": "json_schema", "schema": Self.schema]],
             "system": Self.system,
             "messages": [["role": "user", "content": text]],
         ]
@@ -132,9 +132,11 @@ struct ReplySummaryClient: Sendable {
     }
 
     func summarize(_ text: String) async throws -> ReplyDigest {
+        // Haiku has no server-side fallback.
+        let fallbacks = AnthropicAdviceClient.fallsBack(model)
         do {
-            return try await summarize(text, fallbacks: true)
-        } catch let SummaryError.http(400, message) where message.localizedCaseInsensitiveContains("fallback") {
+            return try await summarize(text, fallbacks: fallbacks)
+        } catch let SummaryError.http(400, message) where fallbacks && message.localizedCaseInsensitiveContains("fallback") {
             Log.info("reply summary: the API refused fallbacks (\(message)); asking without")
             return try await summarize(text, fallbacks: false)
         }
@@ -144,7 +146,7 @@ struct ReplySummaryClient: Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await send(request(text, fallbacks: fallbacks))
+            (data, response) = try await transport(request(text, fallbacks: fallbacks))
         } catch {
             throw SummaryError.transport(error.localizedDescription)
         }

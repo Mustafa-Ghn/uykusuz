@@ -65,7 +65,9 @@ final class AwaySummary {
         self.digest = digest ?? { from, to in
             ClaudeDigest.build(from: from, to: to) { AwaySummary.status(ofSession: $0, paths: paths, now: to) }
         }
-        self.writer = writer ?? { key, model in AnthropicSummaryClient(key: key, model: model) }
+        self.writer = writer ?? { key, model in
+            AnthropicSummaryClient(key: key, model: model, effort: ClaudeEffort.of(config().summaryEffort, or: AnthropicSummaryClient.defaultEffort))
+        }
         self.clock = clock
         self.screenIsLocked = screenIsLocked
         self.idleSeconds = idleSeconds

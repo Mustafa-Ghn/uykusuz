@@ -82,6 +82,53 @@ final class ReplySummaryClientTests: XCTestCase {
     }
 }
 
+final class ClaudeEffortTests: XCTestCase {
+    private func body(_ request: URLRequest) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+    }
+
+    func testEachClientSendsTheChosenEffortWithRoomForIt() throws {
+        let away = try body(AnthropicSummaryClient(key: "k", model: "claude-opus-5-5", effort: .high).request(text: "x"))
+        XCTAssertEqual((away["output_config"] as? [String: Any])?["effort"] as? String, "high")
+        XCTAssertEqual(away["max_tokens"] as? Int, 16_000)
+        let advice = try body(AnthropicAdviceClient(key: "k", model: "claude-opus-5-5", effort: .xhigh).request("x", fallbacks: false))
+        XCTAssertEqual((advice["output_config"] as? [String: Any])?["effort"] as? String, "xhigh")
+        XCTAssertEqual(advice["max_tokens"] as? Int, 32_000)
+        let reply = try body(ReplySummaryClient(key: "k", model: "claude-sonnet-5-5", effort: .low).request("x", fallbacks: true))
+        XCTAssertEqual(reply["model"] as? String, "claude-sonnet-5-5")
+        XCTAssertEqual((reply["output_config"] as? [String: Any])?["effort"] as? String, "low")
+        XCTAssertEqual(reply["max_tokens"] as? Int, ReplySummaryClient.maxTokens)
+    }
+
+    func testTheDefaultsKeepTheSummaryLowAndTheReplySummaryAtTheTop() {
+        let config = Config()
+        XCTAssertEqual(config.summaryEffort, "low")
+        XCTAssertEqual(config.replySummaryModel, "claude-opus-5-5")
+        XCTAssertEqual(config.replySummaryEffort, "max")
+    }
+
+    func testAnOlderSettingsFileGetsTheDefaultsAndAnUnknownEffortFallsBack() throws {
+        let config = try JSONDecoder().decode(Config.self, from: Data("{}".utf8))
+        XCTAssertEqual(config.summaryEffort, "low")
+        XCTAssertEqual(config.replySummaryEffort, "max")
+        XCTAssertEqual(ClaudeEffort.of("ultra", or: .low), .low)
+        XCTAssertEqual(ClaudeEffort.of("xhigh", or: .low), .xhigh)
+    }
+
+    func testHaikuIsAskedWithoutFallbacks() async throws {
+        final class Sent: @unchecked Sendable { var beta: [String?] = [] }
+        let sent = Sent()
+        var client = ReplySummaryClient(key: "k", model: "claude-haiku-5-5", effort: .low)
+        client.send = { request in
+            sent.beta.append(request.value(forHTTPHeaderField: "anthropic-beta"))
+            let answer = #"{"content":[{"type":"text","text":"{\"summary\":\"Bitti.\",\"needs_answer\":[],\"own_decisions\":[]}"}],"stop_reason":"end_turn"}"#
+            return (Data(answer.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        _ = try await client.summarize("x")
+        XCTAssertEqual(sent.beta, [nil])
+    }
+}
+
 final class ClaudeTurnTests: XCTestCase {
     private var root: URL!
     private var projects: URL { root.appendingPathComponent("projects", isDirectory: true) }

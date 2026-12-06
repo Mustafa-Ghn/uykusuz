@@ -436,7 +436,7 @@ final class ClaudeReplyReaderTests: XCTestCase {
     private func reader(
         linger: TimeInterval = 60,
         keyStore: (any AnthropicKeyStoring)? = nil,
-        summarize: @escaping ClaudeReplyReader.Summarize = { _, _ in throw SummaryError.empty }
+        summarize: @escaping ClaudeReplyReader.Summarize = { _, _, _, _ in throw SummaryError.empty }
     ) -> ClaudeReplyReader {
         let found = found
         return ClaudeReplyReader(
@@ -778,7 +778,7 @@ final class SummaryPlayerParagraphTests: XCTestCase {
 /// The summary button in the reply window.
 extension ClaudeReplyReaderTests {
     final class Asked: @unchecked Sendable {
-        var calls: [(key: String, reply: ClaudeReply)] = []
+        var calls: [(key: String, model: String, effort: ClaudeEffort, reply: ClaudeReply)] = []
         var result: Result<ReplyDigest, Error> = .success(ReplyDigest(summary: "Testler geçti.", needsAnswer: ["Push'layayım mı?"], ownDecisions: []))
     }
 
@@ -792,8 +792,8 @@ extension ClaudeReplyReaderTests {
     }
 
     private func summarizer(_ asked: Asked) -> ClaudeReplyReader.Summarize {
-        { key, reply in
-            asked.calls.append((key, reply))
+        { key, model, effort, reply in
+            asked.calls.append((key, model, effort, reply))
             return try asked.result.get()
         }
     }
@@ -906,7 +906,7 @@ extension ClaudeReplyReaderTests {
     func testASummaryThatComesAfterTheWindowClosedIsNotShown() async throws {
         found.reply = reply("Bitti.")
         let gate = AsyncGate()
-        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test"))) { _, _ in
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test"))) { _, _, _, _ in
             await gate.wait()
             return ReplyDigest(summary: "Geç kaldı.", needsAnswer: [], ownDecisions: [])
         }
@@ -920,5 +920,28 @@ extension ClaudeReplyReaderTests {
         await gate.open()
         try? await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(shown, ["Bitti."])
+    }
+
+    func testTheModelAndEffortComeFromSettingsAndAnotherIsAskedAnew() async throws {
+        config.replySummaryModel = "claude-haiku-5-5"
+        config.replySummaryEffort = "medium"
+        found.reply = reply("Uzun bir yanıt.")
+        let asked = Asked()
+        let r = reader(keyStore: InMemoryAnthropicKeyStore(.key("sk-ant-test")), summarize: summarizer(asked))
+        await press(r)
+        let button = try XCTUnwrap(buttons.last ?? nil)
+        await until { button.state == .ready }
+        button.tap()
+        await until { self.shown.count == 2 }
+        XCTAssertEqual(asked.calls.first?.model, "claude-haiku-5-5")
+        XCTAssertEqual(asked.calls.first?.effort, .medium)
+        try XCTUnwrap(buttons.last ?? nil).tap()
+        await until { self.shown.count == 3 }
+        config.replySummaryEffort = "max"
+        let again = try XCTUnwrap(buttons.last ?? nil)
+        again.tap()
+        await until { self.shown.count == 4 }
+        XCTAssertEqual(asked.calls.count, 2, "a summary kept for another effort is not reused")
+        XCTAssertEqual(asked.calls.last?.effort, .max)
     }
 }

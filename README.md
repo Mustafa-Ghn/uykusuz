@@ -90,7 +90,8 @@ Claude çalışırken bunu kendiliğinden de yapar.
   Okunan kelime sohbetteki yazının üzerinde işaretlenir, sağ üstte durdurma
   düğmesi ve ileri geri çubuğu kalır. Ara adımlar okunmaz ve siz istemeden
   hiçbir şey okunmaz. Claude API anahtarı kayıtlıysa penceredeki **Özet**
-  düğmesi turu Claude Opus 5.5'e özetletir: ne olduğu, yanıtlamanız
+  düğmesi turu Claude'a özetletir (model ve efor Ayarlar'dan seçilir,
+  varsayılan Claude Opus 5.5 en yüksek eforla): ne olduğu, yanıtlamanız
   gerekenler ve Claude'un size sormadan verdiği kararlar okunur.
 - **Seçilen alanı dinleme.** ⌃⌥S ile ekranda bir alan çizersiniz; o alandaki yazı
   aynı küçük pencerede okunur. Yazı bu Mac'te tanınır, görüntü hiçbir yere
@@ -345,9 +346,9 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Pil ve ısı | Düşük Güç Modu ve oturum sonu eşikleri, ısı kuralları |
 | Claude, kod modu ve ekran | Claude Code hook'ları, izin isteklerini otomatik onaylama, ağ kesintisinden duran oturumu kendiliğinden sürdürme, otomatik oturum, yanıt beklerken bitirme ve bekleme süresi, kod modu, boşta siyah ekran süreleri ve kilitleme |
 | DeepSeek bakiyesi | Arka planda DeepSeek çalışırken bakiyeyi göster |
-| Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model, son 2 saati şimdi özetle |
+| Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model ve eforu, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
-| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme |
+| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, yanıt özetini yazan model ve eforu |
 | Seçilen alanı dinle | ⌃⌥S kısayolunu açıp kapatma |
 | Telefondan yanıt | Claude'un telefon bildirimleri yalnızca uzaktayken, yanıt için Mac'in uyanık kalacağı süre |
 | Claude sizi beklerken iPhone'a haber ver | iMessage gönder, alıcı (telefon numarası ya da Apple ID e-postası), deneme mesajı, Docker kullanılırken de haber ver |
@@ -674,7 +675,10 @@ Ayarlar > Sen yokken özeti bölümündeki **Son 2 saati şimdi özetle** düğm
   belirtilir: "9 saat 4 dakika uzaktaydınız. Bu sürede Claude ... üzerinde
   çalıştı. En son çalıştığı saat: 01:33."
 - **Anahtarla.** Anahtar kayıtlıysa özeti Claude yazar (varsayılan Claude Opus
-  5.5; Ayarlar'dan Sonnet 5.5 ya da Haiku 5.5 seçilebilir). Uykusuz
+  5.5; Ayarlar'dan Sonnet 5.5 ya da Haiku 5.5 seçilebilir). Eforu da Ayarlar'dan
+  seçersiniz: Düşük (varsayılan), Orta, Yüksek, Çok yüksek ya da En yüksek.
+  Efor yükseldikçe özet daha özenli olur ama daha geç gelir ve daha çok kredi
+  harcar. Aynı model ve efor iPhone'a giden mesajda ve Defter'de de kullanılır. Uykusuz
   `api.anthropic.com`'a tek bir istek gönderir. İstekte yalnızca oturum
   başlıkları, araçların kaç kez çalıştığı, düzenlenen dosyaların adları,
   Claude'un komutlarına yazdığı açıklamalar ve son mesajlarının sonu bulunur;
@@ -730,8 +734,8 @@ menüdeki **Defter** penceresine yazar.
 - **Dosya.** Defter `~/Library/Application Support/Uykusuz/defter.json`
   dosyasında, yalnızca sizin hesabınızın okuyabileceği izinlerle tutulur; en yeni
   300 kayıt kalır. `uninstall.sh --purge` onu da siler.
-- **Model ve maliyet.** Her bakış ve her yanıt bir API isteğidir; özeti yazan
-  model kullanılır. Ayarlar > Defter'den kapatılır; **Şimdi bak** beklemeden
+- **Model ve maliyet.** Her bakış ve her yanıt bir API isteğidir; Sen yokken
+  özeti bölümünde seçilen model ve efor kullanılır. Ayarlar > Defter'den kapatılır; **Şimdi bak** beklemeden
   bakar.
 
 ### Claude'un yanıtını dinleme
@@ -791,7 +795,8 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   yoksa pencere bunu söyler ve yazı orada izlenir. Ayarlar > Claude'un yanıtını
   dinle bölümünden kapatılınca Uykusuz ekrana bakmaz, yazı yine pencerede izlenir.
 - **Özet.** Pencerenin başlığındaki **Özet** düğmesi sohbetin son turunu
-  Claude Opus 5.5'e en yüksek eforla özetletir. Özet önce ne olduğunu en fazla
+  Ayarlar'da seçtiğiniz model ve eforla özetletir; varsayılan Claude Opus 5.5 ve
+  En yüksek efordur. Özet önce ne olduğunu en fazla
   dört cümleyle söyler, sonra yanıtlamanız gereken soruları ve onayları
   numarayla sıralar (yoksa "Sizden yanıt bekleyen bir şey yok" der), en sonda
   da Claude'un size sormadan verdiği kararları okur: bir varsayılanı ya da yolu
@@ -803,7 +808,7 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
     bölümünde bir Claude API anahtarı kayıtlıysa basılabilir; değilse soluk
     durur ve üzerine gelince nedenini söyler. "Okunacak bir Claude yanıtı bulunamadı"
     penceresinde ve ⌃⌥S okumasında düğme yoktur.
-  - **Beklerken.** En yüksek efor bir iki dakika sürebilir. Bu sırada yanıt
+  - **Beklerken.** En yüksek efor bir iki dakika sürebilir; Düşük birkaç saniye. Bu sırada yanıt
     okunmaya devam eder; özet gelince onun yerine okunur ve başlıkta sohbetin
     adından önce "Özet" yazar. **Yanıtın tamamı** düğmesi yanıta geri döner.
     Pencereyi kapatırsanız istek bırakılır. Hata olursa pencere nedenini yazar,
@@ -814,10 +819,13 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
     çıktıları, dosya içerikleri ve araç sonuçları gönderilmez. Chat sekmesinden
     okunan bir yanıtta yalnızca o mesaj gider. Tur çok uzunsa en eski adımlar
     atlanır; son isteğiniz ve Claude'un son sözü hep kalır.
-  - **Maliyet.** Her özet bir API isteğidir ve en yüksek efor düşünmeye daha çok
-    kredi harcar. Aynı yanıtın özeti yeniden istenince yeni istek gitmez; son beş
-    özet uygulama açık kaldıkça saklanır. Model Ayarlar'daki "Özeti yazan model"
-    seçiminden bağımsız olarak hep Claude Opus 5.5'tir.
+  - **Model, efor ve maliyet.** Ayarlar > Claude'un yanıtını dinle bölümündeki
+    "Yanıt özetini yazan model" (Opus 5.5, Sonnet 5.5 ya da Haiku 5.5) ve "Yanıt
+    özetinin eforu" (Düşük, Orta, Yüksek, Çok yüksek, En yüksek) Sen yokken
+    özetinin seçimlerinden ayrıdır. Her özet bir API isteğidir; efor yükseldikçe
+    düşünmeye daha çok kredi harcanır. Aynı yanıtın özeti aynı model ve eforla
+    yeniden istenince yeni istek gitmez; son beş özet uygulama açık kaldıkça
+    saklanır.
 - **Pencere.** [Sen yokken özetinin](#sen-yokken-özeti) penceresidir: ❚❚ durdurur,
   ◀◀ ve ▶▶ beşer kelime gider, çubuk istediğiniz yere götürür. Yazı ekranda
   işaretlenirken pencerede yalnızca başlık, düğmeler ve çubuk kalır. Yazı pencerede
