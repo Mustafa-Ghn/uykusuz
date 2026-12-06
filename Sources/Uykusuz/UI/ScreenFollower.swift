@@ -228,23 +228,54 @@ extension ScreenFollower {
         return player.words.map { WordAligner.fold(ns.substring(with: $0)) }
     }
 
+    /// How long the screen slides after switching spaces or bringing a
+    /// full-screen app forward; a look during the slide sees the words where
+    /// they are passing through.
+    static let spaceSlide: TimeInterval = 0.7
+
     /// What tells it the screen moved: the scroll wheel and letting go of the
     /// mouse anywhere (only that they happened, with no permission asked), and
-    /// another app or space coming forward.
+    /// another app or space coming forward. Another space moves everything, like
+    /// a scroll, so the mark comes off and it looks again once the slide is over.
     static func watchScreen(_ moved: @escaping @MainActor (_ scrolling: Bool) -> Void) -> @MainActor () -> Void {
         let monitor = NSEvent.addGlobalMonitorForEvents(matching: [.scrollWheel, .leftMouseUp]) { event in
             let scrolling = event.type == .scrollWheel
             MainActor.assumeIsolated { moved(scrolling) }
         }
         let center = NSWorkspace.shared.notificationCenter
-        let observers = [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification].map { name in
-            center.addObserver(forName: name, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated { moved(false) }
+        let watching = Watching()
+        let activated = center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                moved(false)
+                // Coming back to an app in another space slides the screen too.
+                watching.after(spaceSlide) { moved(false) }
+            }
+        }
+        let spaceChanged = center.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                moved(true)
+                watching.after(spaceSlide) { moved(false) }
             }
         }
         return {
+            watching.isOn = false
             if let monitor { NSEvent.removeMonitor(monitor) }
-            for observer in observers { center.removeObserver(observer) }
+            center.removeObserver(activated)
+            center.removeObserver(spaceChanged)
+        }
+    }
+
+    /// Lets a late look be called off when the watching ends.
+    @MainActor
+    private final class Watching {
+        var isOn = true
+
+        func after(_ delay: TimeInterval, _ work: @escaping @MainActor () -> Void) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [self] in
+                MainActor.assumeIsolated {
+                    if isOn { work() }
+                }
+            }
         }
     }
 }
@@ -263,7 +294,9 @@ final class WordMarker {
         let panel = panel ?? makePanel()
         self.panel = panel
         panel.setFrame(rect.insetBy(dx: -2, dy: -1), display: true)
-        if !panel.isVisible { panel.orderFrontRegardless() }
+        // Ordered in during a space switch, it can be left on the space the
+        // user went away from, still counted as visible there.
+        if !panel.isVisible || !panel.isOnActiveSpace { panel.orderFrontRegardless() }
     }
 
     func hide() {

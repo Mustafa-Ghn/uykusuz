@@ -782,7 +782,8 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   kaydırmanız gerektiğini söyler; kaydırınca işaret yeniden sohbete geçer.
 - **Nasıl bulunur.** Bir uygulama başka bir uygulamanın penceresine yazamadığı
   için Uykusuz kelimenin yerini ekrandan okuyarak bulur: okuma başlayınca, okuma
-  sürerken iki saniyede bir ve siz kaydırınca ya da tıklayınca ekrana bakar. Her
+  sürerken iki saniyede bir, siz kaydırınca ya da tıklayınca ve başka bir
+  uygulamadan ya da masaüstünden sohbete dönünce ekrana bakar. Her
   bakış işlemciden yaklaşık 0,1 saniye alır. Bunun için macOS ekran kaydı izni
   gerekir; okuma sırasında macOS menü çubuğunda kayıt simgesi gösterebilir. İzin
   yoksa pencere bunu söyler ve yazı orada izlenir. Ayarlar > Claude'un yanıtını

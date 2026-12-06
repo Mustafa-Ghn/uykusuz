@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.26.1 — 2026-12-06
+
+### Düzeltilenler
+
+- **Başka bir uygulamadan ya da masaüstünden Claude'a dönünce okunan kelimenin işareti hemen yazının üzerine gelir.** Önceden sağ üstteki pencere daralıyor ama mavi işaret ayrılınan masaüstünde kaldığı için görünmüyordu ve ancak bir kez kaydırınca düzeliyordu. Masaüstü değişince işaret kalkar ve kayma bitince ekrana yeniden bakılır.
+
 ## 0.26.0 — 2026-12-06
 
 ### Eklenenler
