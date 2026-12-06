@@ -158,6 +158,21 @@ Kısayol `RegisterEventHotKey` ile
 kaydedilir: sistem uygulamaya yalnızca bu tuş birleşimi basılınca haber verir,
 Uykusuz başka tuş görmez ve bunun için izin istemez.
 
+**Chat sekmesini dinleme.** Claude uygulamasının Chat sekmesindeki sohbetler bu
+Mac'te bir dosyaya yazılmaz; ⌃⌥D onları macOS Erişilebilirlik arayüzüyle Claude
+penceresinden okur. Bunun için Erişilebilirlik izni gerekir ve yalnızca kullanıcı
+Ayarlar'daki düğmeye basınca istenir; izin yoksa bu yol hiç çalışmaz. Bu izin
+macOS'te geniş kapsamlıdır (ekrandaki öğeleri okuma ve denetleme), Uykusuz onu
+yalnızca okumak için kullanır: kısayola basılınca `com.anthropic.claudefordesktop`
+uygulamasının ana penceresinde Chromium'un erişilebilirlik ağacını ister
+(`AXManualAccessibility`), açık sekmeyi sayfa başlığından, sohbetin adını ve
+"Claude responded" başlıklı son mesajın metnini alır, ardından ağacı bırakır.
+Başka bir uygulamaya ya da pencereye bakılmaz; hiçbir öğeye tıklanmaz, tuş ya da
+olay gönderilmez. Metin diske ve günlüğe yazılmaz (günlüğe yalnızca karakter
+sayısı yazılır), ağa gitmez. İzin de imzaya bağlı olduğundan yeni bir kurulumun
+ilk açılışında `tccutil reset Accessibility com.mustafaghn.uykusuz` ile yalnızca
+Uykusuz'un kendi eski kaydı silinir.
+
 **Seçilen alanı dinleme.** Yalnızca kullanıcı ⌃⌥S kısayoluna ya da menüdeki öğeye
 basıp fareyle bir alan çizince çalışır. macOS'un ekran kaydı iznini ister; izin
 verilmezse yalnızca bu özellik çalışmaz. macOS izni uygulamanın imzasına bağlar ve

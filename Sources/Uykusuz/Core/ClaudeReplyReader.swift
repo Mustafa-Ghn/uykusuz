@@ -130,7 +130,7 @@ final class ClaudeReplyReader {
         shown = reply
         lingering?.cancel()
         lingering = nil
-        Log.info("claude reply: reading \(reply.isPlan ? "a plan of " : reply.isQuestion ? "a question of " : "")\(reply.text.count) characters aloud")
+        Log.info("claude reply: reading \(reply.session.hasPrefix("chat:") ? "the Chat tab, " : "")\(reply.isPlan ? "a plan of " : reply.isQuestion ? "a question of " : "")\(reply.text.count) characters aloud")
         Task { [weak self, present] in
             await present(reply, { self?.finished(id) }, { self?.closed(id) })
         }

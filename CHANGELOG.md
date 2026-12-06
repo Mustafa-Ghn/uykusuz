@@ -4,6 +4,16 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.26.0 — 2026-12-06
+
+### Eklenenler
+
+- **⌃⌥D Claude'un Chat sekmesini de okur.** Claude uygulamasında Chat sekmesi açıksa son mesaj oradan okunur; mesajın kullandığı araçlar, saat, kaynak etiketleri ve düğmeler okunmaz. Bunun için Ayarlar > Claude'un yanıtını dinle'deki "Erişilebilirlik iznini ver" düğmesiyle izin verilir; izin yoksa ya da Code sekmesi açıksa Claude Code okunur. Uykusuz yalnızca kısayola basınca ve yalnızca Claude'un penceresine bakar, hiçbir şeye tıklamaz.
+
+### Değişenler
+
+- **Yeni kurulumda Erişilebilirlik izni de sıfırlanır.** Kurulum uygulamayı yeniden imzaladığı için eski izin geçersiz kalır; ilk açılışta Ekran Kaydı izniyle birlikte Uykusuz'un eski Erişilebilirlik kaydı da silinir ve izin Ayarlar'dan yeniden verilir.
+
 ## 0.25.0 — 2026-12-06
 
 ### Eklenenler

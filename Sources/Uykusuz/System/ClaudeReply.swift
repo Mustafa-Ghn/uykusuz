@@ -65,6 +65,12 @@ enum ClaudeChats {
         front(sessions: sessions, projects: projects, plans: plans).reply
     }
 
+    /// What the shortcut reads: the Chat tab of Claude's app when that is in
+    /// front (`ClaudeChatTab`), otherwise the Claude Code chat in front.
+    static func frontWithChatTab() -> ClaudeFront {
+        ClaudeChatTab.front() ?? front()
+    }
+
     /// The chat in front, and for a side chat the chat it came from too.
     static func front(
         sessions: URL = defaultSessionsDirectory,
@@ -323,7 +329,7 @@ enum LastReplyCommand {
 
     static let sideChatLine = "Bu bir yan sohbet: ekranda görünmüyorsa açıldığı sohbet okunur."
 
-    static func run(_ arguments: [String], find: () -> ClaudeFront = { ClaudeChats.front() }) -> Int32? {
+    static func run(_ arguments: [String], find: () -> ClaudeFront = { ClaudeChats.frontWithChatTab() }) -> Int32? {
         guard arguments.first == flag else { return nil }
         let front = find()
         guard let reply = front.reply else {

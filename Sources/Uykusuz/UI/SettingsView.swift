@@ -24,6 +24,7 @@ struct SettingsView: View {
     var openNotebook: () -> Void = {}
 
     @State private var newPreset = ""
+    @State private var chatTabGranted = AXIsProcessTrusted()
     @State private var presetError: String?
     @State private var newFreezeBundle = ""
     @State private var newAgentBundle = ""
@@ -560,7 +561,24 @@ struct SettingsView: View {
                     .font(.callout)
                     .foregroundStyle(.red)
             }
-            Text("Claude uygulamasında baktığınız sohbetin son mesajı, \(ClaudeReplyReader.shortcutLabel) kısayoluna ya da göze sağ tıklayınca açılan menüdeki Son yanıtı dinle öğesine basınca okunur; önceki adımlar okunmaz ve kendiliğinden hiçbir şey okunmaz. Claude bir planı onaylamanızı bekliyorsa son mesajın yerine plan okunur; planı onaylayınca ya da geri çevirince yine son mesaj okunur. Bir sohbetin yanında açılan yan sohbet yalnızca ekranda açıkken okunur; değilse açıldığı sohbet okunur. Aynı sohbette yeniden basınca okuma durur; başka bir sohbete geçip basınca o sohbetin yanıtı okunur. Kod blokları atlanır, bağlantı adresleri okunmaz, dosya yollarının yalnızca dosya adı söylenir. Ekranın sağ üstündeki küçük pencerede ❚❚ durdurur, çubuk ve ileri geri düğmeleriyle istediğiniz yere gidersiniz. Kısayol hangi uygulamada olursanız olun çalışır ve Uykusuz başka hiçbir tuşu görmez. Yanıt bu Mac'te okunur, hiçbir yere gönderilmez.")
+            Text("Claude uygulamasında baktığınız sohbetin son mesajı, \(ClaudeReplyReader.shortcutLabel) kısayoluna ya da göze sağ tıklayınca açılan menüdeki Son yanıtı dinle öğesine basınca okunur; önceki adımlar okunmaz ve kendiliğinden hiçbir şey okunmaz. Claude bir planı onaylamanızı ya da bir soruyu yanıtlamanızı bekliyorsa son mesajın yerine plan ya da soru okunur; onaylayınca, geri çevirince ya da yanıtlayınca yine son mesaj okunur. Bir sohbetin yanında açılan yan sohbet yalnızca ekranda açıkken okunur; değilse açıldığı sohbet okunur. Aynı sohbette yeniden basınca okuma durur; başka bir sohbete geçip basınca o sohbetin yanıtı okunur. Kod blokları atlanır, bağlantı adresleri okunmaz, dosya yollarının yalnızca dosya adı söylenir. Ekranın sağ üstündeki küçük pencerede ❚❚ durdurur, çubuk ve ileri geri düğmeleriyle istediğiniz yere gidersiniz. Kısayol hangi uygulamada olursanız olun çalışır ve Uykusuz başka hiçbir tuşu görmez. Yanıt bu Mac'te okunur, hiçbir yere gönderilmez.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack {
+                Text(chatTabGranted ? Self.chatTabGranted : Self.chatTabMissing)
+                    .font(.callout)
+                Spacer()
+                if !chatTabGranted {
+                    Button("Erişilebilirlik iznini ver") { AccessibilityPermission().ask() }
+                }
+            }
+            .task {
+                while !Task.isCancelled {
+                    chatTabGranted = AXIsProcessTrusted()
+                    try? await Task.sleep(for: .seconds(2))
+                }
+            }
+            Text(Self.chatTabNote)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Toggle(Self.followOnScreenTitle, isOn: bind(\.followOnScreen))
@@ -570,6 +588,9 @@ struct SettingsView: View {
         }
     }
 
+    static let chatTabGranted = "Chat sekmesi de okunur: Erişilebilirlik izni verildi."
+    static let chatTabMissing = "Chat sekmesini okumak için Erişilebilirlik izni gerekir."
+    static let chatTabNote = "Claude uygulamasında Chat sekmesi açıksa son mesajı oradan okunur. Chat sohbetleri bu Mac'te bir dosyaya yazılmadığı için Uykusuz yanıtı Claude penceresinden macOS Erişilebilirlik arayüzüyle alır: yalnızca kısayola basınca, yalnızca Claude'un ana penceresine bakar; hangi sekmenin açık olduğunu, sohbetin adını ve Claude'un son mesajını okur, hiçbir şeye tıklamaz ve yazmaz. İzin yoksa ya da Code sekmesi açıksa Claude Code okunur. Her kurulumdan sonra izin yeniden verilir."
     static let followOnScreenTitle = "Okunan kelimeyi ekrandaki yazının üzerinde işaretle"
     static let followOnScreenNote = "Yanıt ya da seçilen alan ekranda görünüyorsa okunan kelime yazının kendisinde işaretlenir, sağ üstteki pencerede yalnızca düğmeler ve çubuk kalır. Okunan yer ekranda değilse yazı o pencerede görünür; yazıyı kaydırınca işaret yine ekrana geçer. Uygulamalar başka bir uygulamanın penceresine yazamadığı için Uykusuz kelimenin yerini ekrandan okuyarak bulur: okuma sürerken birkaç saniyede bir ve kaydırınca ya da tıklayınca ekrana bakar. Bunun için macOS ekran kaydı izni gerekir. Görüntü diske yazılmaz, yazı bu Mac'te tanınır ve hiçbir şey gönderilmez."
 

@@ -85,7 +85,8 @@ Claude çalışırken bunu kendiliğinden de yapar.
   siz onaylarsanız yapar.
 - **Claude'un yanıtını dinleme.** Baktığınız Claude sohbetinin son mesajını
   ⌃⌥D ile dinlersiniz; Claude bir planı onaylamanızı ya da bir soruyu
-  yanıtlamanızı bekliyorsa plan ya da soru okunur.
+  yanıtlamanızı bekliyorsa plan ya da soru okunur. Erişilebilirlik izniyle
+  Claude uygulamasının Chat sekmesindeki yanıt da okunur.
   Okunan kelime sohbetteki yazının üzerinde işaretlenir, sağ üstte durdurma
   düğmesi ve ileri geri çubuğu kalır. Ara adımlar okunmaz ve siz istemeden
   hiçbir şey okunmaz.
@@ -145,7 +146,7 @@ kullanıldığında izin ister; hangisinin neden istendiği
 [Gerekli izinler](#gerekli-izinler) bölümündedir.
 
 <p align="center">
-  <img src="docs/assets/install-permissions.svg" alt="Kurulumdan ilk kullanıma üç adım: Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz; Aç, open komutundan sonra göz menü çubuğunda görünür; İzin ver, bir özellik ilk kullanılınca macOS izin ister, kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği dört izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken sorulur; Konum, hotspot'un Wi-Fi ağ adını okumak için, hotspot kaydedilince sorulur; Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için, ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için, ilk mesajda sorulur. Her kartta Sistem Ayarları'ndaki yeri yazar. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir." width="880">
+  <img src="docs/assets/install-permissions.svg" alt="Kurulumdan ilk kullanıma üç adım: Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz; Aç, open komutundan sonra göz menü çubuğunda görünür; İzin ver, bir özellik ilk kullanılınca macOS izin ister, kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken sorulur; Konum, hotspot'un Wi-Fi ağ adını okumak için, hotspot kaydedilince sorulur; Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için, ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için, ilk mesajda sorulur; Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için, Ayarlar'daki düğmeyle sorulur. Her kartta Sistem Ayarları'ndaki yeri yazar. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir." width="880">
 </p>
 
 ### Terminalden
@@ -268,9 +269,11 @@ istenmez ve Uykusuz'un geri kalanı izinsiz çalışır.
 | Konum | Hotspot'un Wi-Fi ağ adını okumak; konumunuz hiçbir zaman istenmez | Hotspot kaydedilince ya da hotspot ayarlıyken oturum başlarken | Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri |
 | Ekran ve Sistem Sesi Kaydı | [Seçilen alanı dinleme](#seçilen-alanı-dinleme) ve okunan kelimenin ekranda işaretlenmesi | ⌃⌥S'ye ilk basışta; macOS sormaz, Sistem Ayarları açılır ve Uykusuz'u siz açarsınız | Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı |
 | Otomasyon (Mesajlar) | [Claude sizi beklerken iPhone'a haber](#claude-sizi-beklerken-iphonea-haber) | İlk iMessage gönderiminde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
+| Erişilebilirlik | ⌃⌥D'nin [Claude uygulamasının Chat sekmesindeki](#claudeun-yanıtını-dinleme) yanıtı okuması | Ayarlar > Claude'un yanıtını dinle'deki **Erişilebilirlik iznini ver** düğmesine basınca; macOS sorar, Uykusuz'u siz açarsınız | Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik |
 
 Her yeniden kurulum ya da güncelleme uygulamayı yeniden imzalar. Bu yüzden
-Ekran ve Sistem Sesi Kaydı izni ilk kullanımda yeniden istenir ve kayıtlı
+Ekran ve Sistem Sesi Kaydı izni ilk kullanımda yeniden istenir, Erişilebilirlik
+izni Ayarlar'daki düğmeyle yeniden verilir ve kayıtlı
 hotspot parolası Ayarlar'da ya da [terminalden](#parolaları-terminalden-girme)
 yeniden girilir. Claude Code hook'ları uygulama
 açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan oturumlarda
@@ -342,7 +345,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | DeepSeek bakiyesi | Arka planda DeepSeek çalışırken bakiyeyi göster |
 | Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
-| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, okunan kelimeyi ekrandaki yazının üzerinde işaretleme |
+| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme |
 | Seçilen alanı dinle | ⌃⌥S kısayolunu açıp kapatma |
 | Telefondan yanıt | Claude'un telefon bildirimleri yalnızca uzaktayken, yanıt için Mac'in uyanık kalacağı süre |
 | Claude sizi beklerken iPhone'a haber ver | iMessage gönder, alıcı (telefon numarası ya da Apple ID e-postası), deneme mesajı, Docker kullanılırken de haber ver |
@@ -753,6 +756,15 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   orada değilse Claude'un onaya sunduğu metin okunur. Bu yalnızca onay
   aşamasında olur: planı onaylayınca ya da geri çevirince yine son mesaj okunur,
   üzerinde çalışılan plan her basışta yeniden okunmaz.
+- **Chat sekmesi.** Claude uygulamasında Chat sekmesi açıksa son mesaj oradan
+  okunur. Chat sohbetleri bu Mac'te bir dosyaya yazılmadığı için Uykusuz yanıtı
+  Claude penceresinden macOS Erişilebilirlik arayüzüyle alır; bunun için
+  Ayarlar > Claude'un yanıtını dinle'deki **Erişilebilirlik iznini ver**
+  düğmesiyle izin verirsiniz. Uykusuz yalnızca kısayola basınca ve yalnızca
+  Claude'un ana penceresine bakar: hangi sekmenin açık olduğunu, sohbetin adını
+  ve Claude'un son mesajını okur; mesajın kullandığı araçlar, saat ve düğmeler
+  okunmaz. Hiçbir şeye tıklamaz, yazmaz. İzin yoksa ya da Code sekmesi açıksa
+  Claude Code okunur. Her kurulumdan sonra izin yeniden verilir.
 - **Yanıt bekleyen soru.** Claude size seçenekli bir soru sorup yanıtınızı
   bekliyorsa son mesajın yerine soru okunur, ardından seçenekler adı ve
   açıklamasıyla tek tek okunur. Pencerenin başlığında sohbetin adından önce

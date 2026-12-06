@@ -83,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let screenPermission = ScreenPermission()
         replyReader = ClaudeReplyReader(
             config: { [manager] in manager.config },
+            find: { ClaudeChats.frontWithChatTab() },
             onScreen: { reply in
                 guard screenPermission.isGranted,
                       let words = try? await ScreenLook().words(near: nil) else { return nil }
@@ -175,12 +176,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // The screen recording grant is tied to the signature too, and a
         // stale one shows switched on but no longer counts: drop it, so ⌃⌥S
-        // puts this install on the list afresh.
+        // puts this install on the list afresh. The Accessibility grant the
+        // Chat tab needs is dropped with it.
         let install = LoginItem.liveInstall()
         if Notifier.runningInsideAppBundle(), let bundleID = Bundle.main.bundleIdentifier {
             Task { @MainActor [manager] in
                 let recorded = manager.config.screenPermissionInstall
-                guard await ScreenPermission.dropStaleGrant(install: install, recorded: recorded, reset: { await ScreenPermission.resetGrant(bundleID: bundleID) }) else { return }
+                guard await ScreenPermission.dropStaleGrant(install: install, recorded: recorded, reset: {
+                    let dropped = await ScreenPermission.resetGrant(bundleID: bundleID)
+                    _ = await ScreenPermission.resetGrant(bundleID: bundleID, service: "Accessibility")
+                    return dropped
+                }) else { return }
                 var config = manager.config
                 config.screenPermissionInstall = install
                 manager.config = config

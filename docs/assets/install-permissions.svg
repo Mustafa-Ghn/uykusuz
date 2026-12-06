@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" role="img" aria-labelledby="ip-title ip-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1364" height="640" viewBox="0 0 1364 640" role="img" aria-labelledby="ip-title ip-desc">
   <title id="ip-title">Kurulumdan ilk kullanıma Uykusuz ve izinleri</title>
-  <desc id="ip-desc">Sadeleştirilmiş bir çizim. Üstte üç adım: 1 Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz. 2 Aç, open "$HOME/Applications/Uykusuz.app" komutundan sonra göz menü çubuğunda görünür. 3 İzin ver, bir özellik ilk kullanılınca macOS izin ister; kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği dört izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken macOS sorar, yeri Sistem Ayarları > Bildirimler. Konum, hotspot'un Wi-Fi ağ adını okumak için, konum istenmez; hotspot kaydedilince macOS sorar, yeri Gizlilik ve Güvenlik > Konum Servisleri. Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için; ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; yeri Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı. Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için; ilk mesajda macOS sorar; yeri Gizlilik ve Güvenlik > Otomasyon. En altta: yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir.</desc>
+  <desc id="ip-desc">Sadeleştirilmiş bir çizim. Üstte üç adım: 1 Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz. 2 Aç, open "$HOME/Applications/Uykusuz.app" komutundan sonra göz menü çubuğunda görünür. 3 İzin ver, bir özellik ilk kullanılınca macOS izin ister; kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken macOS sorar, yeri Sistem Ayarları > Bildirimler. Konum, hotspot'un Wi-Fi ağ adını okumak için, konum istenmez; hotspot kaydedilince macOS sorar, yeri Gizlilik ve Güvenlik > Konum Servisleri. Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için; ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; yeri Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı. Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için; ilk mesajda macOS sorar; yeri Gizlilik ve Güvenlik > Otomasyon. Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için; Ayarlar'daki düğmeyle macOS sorar, siz açarsınız; yeri Gizlilik ve Güvenlik > Erişilebilirlik. En altta: yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir.</desc>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; }
     .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
@@ -45,7 +45,7 @@
     </marker>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1100" height="640" rx="24"/>
+  <rect class="bg" x="0" y="0" width="1364" height="640" rx="24"/>
 
   <!-- Header -->
   <g transform="translate(32 20) scale(1.6667)">
@@ -55,36 +55,39 @@
 
   <!-- Row 1: three steps -->
   <g>
-    <rect class="panel" x="32" y="80" width="320" height="160" rx="16"/>
+    <rect class="panel" x="32" y="80" width="408" height="160" rx="16"/>
     <circle class="badge" cx="66" cy="112" r="14"/>
     <text class="badge-t" x="66" y="118" font-size="16" font-weight="700" text-anchor="middle">1</text>
     <text class="t" x="90" y="119" font-size="19" font-weight="700">Kur</text>
-    <rect class="chip" x="52" y="138" width="280" height="36" rx="8"/>
+    <rect class="chip" x="52" y="138" width="368" height="36" rx="8"/>
     <text class="t mono" x="66" y="161" font-size="15">./scripts/install.sh</text>
     <text class="t" x="52" y="200" font-size="15">Yönetici parolasını bir kez</text>
     <text class="t" x="52" y="222" font-size="15">siz girersiniz.</text>
   </g>
 
-  <path class="ln" d="M358 160 H384" marker-end="url(#ip-arrow)"/>
+  <path class="ln" d="M446 160 H472" marker-end="url(#ip-arrow)"/>
 
   <g>
-    <rect class="panel" x="390" y="80" width="320" height="160" rx="16"/>
+    <g transform="translate(88 0)">
+    <rect class="panel" x="390" y="80" width="408" height="160" rx="16"/>
     <circle class="badge" cx="424" cy="112" r="14"/>
     <text class="badge-t" x="424" y="118" font-size="16" font-weight="700" text-anchor="middle">2</text>
     <text class="t" x="448" y="119" font-size="19" font-weight="700">Aç</text>
-    <rect class="chip" x="410" y="138" width="280" height="36" rx="8"/>
+    <rect class="chip" x="410" y="138" width="368" height="36" rx="8"/>
     <text class="t mono" x="420" y="161" font-size="11.5">open "$HOME/Applications/Uykusuz.app"</text>
-    <rect class="chip" x="410" y="186" width="280" height="40" rx="8"/>
+    <rect class="chip" x="410" y="186" width="368" height="40" rx="8"/>
     <text class="t" x="424" y="211" font-size="15">Göz menü çubuğunda görünür</text>
-    <g transform="translate(656 194)">
+    <g transform="translate(744 194)">
       <use href="#ip-mark-open"/>
     </g>
   </g>
+  </g>
 
-  <path class="ln" d="M716 160 H742" marker-end="url(#ip-arrow)"/>
+  <path class="ln" d="M892 160 H918" marker-end="url(#ip-arrow)"/>
 
   <g>
-    <rect class="panel" x="748" y="80" width="320" height="160" rx="16"/>
+    <g transform="translate(176 0)">
+    <rect class="panel" x="748" y="80" width="408" height="160" rx="16"/>
     <circle class="badge" cx="782" cy="112" r="14"/>
     <text class="badge-t" x="782" y="118" font-size="16" font-weight="700" text-anchor="middle">3</text>
     <text class="t" x="806" y="119" font-size="19" font-weight="700">İzin ver</text>
@@ -92,6 +95,7 @@
     <text class="t" x="768" y="178" font-size="15">macOS izin ister.</text>
     <text class="m" x="768" y="206" font-size="15">Kullanmadığınız özelliğin</text>
     <text class="m" x="768" y="228" font-size="15">izni hiç istenmez.</text>
+  </g>
   </g>
 
   <!-- Row 2: the permissions macOS may ask for -->
@@ -176,5 +180,25 @@
     <text class="t" x="854" y="560" font-size="13">Otomasyon</text>
   </g>
 
-  <text class="m" x="32" y="616" font-size="15">Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı izni yeniden istenir. Sadeleştirilmiş çizim.</text>
+  <!-- Erişilebilirlik -->
+  <g>
+    <rect class="panel" x="1088" y="300" width="244" height="284" rx="16"/>
+    <g transform="translate(1108 316)">
+      <circle class="ic" cx="12" cy="4.5" r="2"/>
+      <path class="ic" d="M4 8.5 L12 10 L20 8.5 M12 10 V14.5 M12 14.5 L8.5 21 M12 14.5 L15.5 21"/>
+    </g>
+    <text class="t" x="1142" y="335" font-size="17" font-weight="700">Erişilebilirlik</text>
+    <path class="sep" d="M1108 372 H1312"/>
+    <text class="m" x="1108" y="396" font-size="13">Ne için</text>
+    <text class="t" x="1108" y="418" font-size="15">Claude'un Chat sekmesindeki</text>
+    <text class="t" x="1108" y="438" font-size="15">yanıtı ⌃⌥D ile okumak</text>
+    <text class="m" x="1108" y="466" font-size="13">Ne zaman</text>
+    <text class="t" x="1108" y="488" font-size="15">Ayarlar'daki düğmeyle;</text>
+    <text class="t" x="1108" y="508" font-size="15">macOS sorar, siz açarsınız</text>
+    <rect class="chip" x="1108" y="524" width="204" height="44" rx="8"/>
+    <text class="m" x="1118" y="542" font-size="12">Gizlilik ve Güvenlik</text>
+    <text class="t" x="1118" y="560" font-size="13">Erişilebilirlik</text>
+  </g>
+
+  <text class="m" x="32" y="616" font-size="15">Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir. Sadeleştirilmiş çizim.</text>
 </svg>

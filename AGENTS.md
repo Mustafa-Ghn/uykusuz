@@ -76,7 +76,8 @@ ver:
 - Uykusuz'u Mac'ten kaldıran komutu: `./scripts/uninstall.sh`; ayarlar ve
   günlüklerle birlikte `./scripts/uninstall.sh --purge`.
 - Kurulumun sıfırladıklarını (ad-hoc imza her kuruluma yeni bir kimlik verir):
-  Ekran Kaydı izni ilk kullanımda yeniden istenir, kayıtlı hotspot parolası
+  Ekran Kaydı izni ilk kullanımda yeniden istenir, Erişilebilirlik izni
+  (Chat sekmesini okumak için) Ayarlar'dan yeniden verilir, kayıtlı hotspot parolası
   okunamaz olur ve yeniden girilir. Claude Code hook'ları uygulama açılınca
   kendiliğinden yenilenir ve yalnızca sonradan açılan oturumlarda geçerlidir.
 

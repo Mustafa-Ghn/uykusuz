@@ -33,17 +33,18 @@ final class ScreenPermission {
         return await reset()
     }
 
-    /// Only this app's own entry: `tccutil reset ScreenCapture <bundle id>`.
-    static func resetGrant(bundleID: String, tccutil: String = ScreenPermission.tccutilPath) async -> Bool {
+    /// Only this app's own entry: `tccutil reset ScreenCapture <bundle id>`,
+    /// or another service's (`Accessibility` for `ClaudeChatTab`).
+    static func resetGrant(bundleID: String, service: String = "ScreenCapture", tccutil: String = ScreenPermission.tccutilPath) async -> Bool {
         do {
-            let result = try await Shell.run(tccutil, ["reset", "ScreenCapture", bundleID], timeout: 10)
+            let result = try await Shell.run(tccutil, ["reset", service, bundleID], timeout: 10)
             if result.succeeded {
-                Log.info("screen recording: dropped the grant an earlier install had")
+                Log.info("\(service): dropped the grant an earlier install had")
                 return true
             }
-            Log.error("screen recording: tccutil exited \(result.status): \(result.stderr.trimmingCharacters(in: .whitespacesAndNewlines))")
+            Log.error("\(service): tccutil exited \(result.status): \(result.stderr.trimmingCharacters(in: .whitespacesAndNewlines))")
         } catch {
-            Log.error("screen recording: tccutil failed: \(error.localizedDescription)")
+            Log.error("\(service): tccutil failed: \(error.localizedDescription)")
         }
         return false
     }

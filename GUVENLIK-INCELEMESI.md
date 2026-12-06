@@ -272,6 +272,19 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   mesaj yerine kayıttaki soru ve seçenek metinlerini okur. Hiçbir dosya açılmaz;
   metin diske ve günlüğe yazılmaz, ağa gitmez. Yeni izin, ağ isteği ya da kalıcı
   bileşen yoktur.
+- **Chat sekmesini dinleme (0.26.0):** Claude uygulamasında Chat sekmesi açıksa
+  ⌃⌥D son mesajı macOS Erişilebilirlik arayüzüyle Claude penceresinden okur. Bu
+  sürümle gelen yeni izin budur: Erişilebilirlik, yalnızca kullanıcı Ayarlar'daki
+  düğmeye basınca istenir, verilmezse ⌃⌥D eskisi gibi yalnızca Claude Code'u okur.
+  Kısayola basılınca yalnızca `com.anthropic.claudefordesktop` uygulamasının ana
+  penceresi için `AXManualAccessibility` açılır, ağaç okunur ve iş bitince yeniden
+  kapatılır; açık sekme sayfa başlığından (" - Claude Code" / " - Claude"),
+  sohbetin adı ve "Claude responded" başlıklı son mesajın paragrafları, listeleri
+  ve başlıkları alınır. Araç kartları, saat, kaynak etiketleri ve düğmeler alınmaz.
+  Hiçbir öğeye tıklanmaz, değer yazılmaz, olay gönderilmez. Metin diske ve günlüğe
+  yazılmaz, ağa gitmez. Yeni kurulumun ilk açılışında Ekran Kaydı izniyle birlikte
+  `tccutil reset Accessibility com.mustafaghn.uykusuz` çalışır; yalnızca Uykusuz'un
+  kaydı silinir.
 - **Yan sohbet yalnızca ekrandayken (0.20.1):** Odaktaki Claude sohbeti bir yan
   sohbetse (`spawnedFrom.sideSession`) ⌃⌥D basışta ekranın tek bir görüntüsüne
   bakar. Bunun için kayıtlardan ayrıca `sessionId` ve `spawnedFrom` alanları
