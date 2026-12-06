@@ -407,7 +407,21 @@ struct SettingsView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Toggle("Arka planda DeepSeek çalışırken bakiyeyi göster", isOn: bind(\.deepSeekBalance))
-            Text("DeepSeek Harness masaüstü uygulamasında değil de komut satırında, örneğin Claude Code'un başlattığı bir alt ajan olarak çalışırken menü çubuğunda DeepSeek adının solunda kalan bakiyeyi gösteren bir halka belirir. Halka, son yüklemeden bu yana görülen en yüksek bakiyeye göre dolar; bakiyenin tamamı sağ tık menüsünde yazar. Bakiye en yüksek değerin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kırmızı halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın ~/.dsh/deepseek-api-key dosyasındaki anahtarla yalnızca api.deepseek.com'dan, çalışma sürerken 5 dakikada bir okunur. İstek yalnızca anahtarı içerir; anahtar config.json'a ve günlüğe yazılmaz. Bu dosya yoksa hiçbir şey okunmaz ve gönderilmez.")
+            if manager.config.deepSeekBalance {
+                LabeledContent("Son yüklenen tutar") {
+                    HStack(spacing: 6) {
+                        TextField("Bilinmiyor", value: Binding(
+                            get: { DeepSeekBalanceMonitor.shared.topUp },
+                            set: { DeepSeekBalanceMonitor.shared.setTopUp($0) }
+                        ), format: .number.precision(.fractionLength(0...2)).locale(Locale(identifier: "tr_TR")))
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 90)
+                        Text(DeepSeekBalanceMonitor.shared.currency)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text("DeepSeek Harness masaüstü uygulamasında değil de komut satırında, örneğin Claude Code'un başlattığı bir alt ajan olarak çalışırken menü çubuğunda DeepSeek adının solunda kalan bakiyeyi gösteren bir halka belirir. DeepSeek önden ödemeli olduğu için halka, son yüklenen tutara göre dolar: 10 USD yüklediyseniz ve 3,50 USD kaldıysa halkanın %35'i doludur. Bakiye yükselince Uykusuz artışı son yükleme sayar; ilk kullanımda ya da yüklediğiniz tutar farklıysa aşağıya yazın. Tutar bilinmezken halka, görülen en yüksek bakiyeye göre dolar. Bakiye son yüklemenin %20'sine ya da 1 USD (7 CNY) altına inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı olur, bildirim gelir ve kapak kapalıysa sesle söylenir. Kırmızı halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın ~/.dsh/deepseek-api-key dosyasındaki anahtarla yalnızca api.deepseek.com'dan, çalışma sürerken 5 dakikada bir okunur. İstek yalnızca anahtarı içerir; anahtar config.json'a ve günlüğe yazılmaz. Bu dosya yoksa hiçbir şey okunmaz ve gönderilmez.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

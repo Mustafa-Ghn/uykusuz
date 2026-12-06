@@ -76,15 +76,59 @@ final class DeepSeekBalanceTests: XCTestCase {
 
     // MARK: Gauge
 
-    func testRingIsTheBalanceOverThePeakSinceTheLastTopUp() {
+    func testWithoutAKnownTopUpTheRingIsTheBalanceOverThePeak() {
         var gauge = DeepSeekBalanceGauge()
         XCTAssertNil(gauge.record(balance(10)))
         XCTAssertEqual(gauge.fraction(balance(10)), 1)
         XCTAssertNil(gauge.record(balance(6)))
         XCTAssertEqual(gauge.fraction(balance(6)), 0.6, accuracy: 1e-9)
-        // A top-up is the new peak.
-        XCTAssertNil(gauge.record(balance(20)))
-        XCTAssertEqual(gauge.peak, 20)
+        XCTAssertFalse(gauge.topUpKnown)
+    }
+
+    func testTheRingIsTheBalanceOverTheLastTopUp() {
+        var gauge = DeepSeekBalanceGauge()
+        gauge.setTopUp(10)
+        _ = gauge.record(balance(3.5))
+        XCTAssertEqual(gauge.fraction(balance(3.5)), 0.35, accuracy: 1e-9)
+        XCTAssertEqual(gauge.display(balance(3.5)).menuLine, "DeepSeek bakiyesi: 3,50 USD (%35; son yükleme 10,00 USD)")
+        // Leftover and top-up together read as full, not more.
+        gauge.setTopUp(3)
+        XCTAssertEqual(gauge.fraction(balance(3.5)), 1)
+        gauge.setTopUp(nil)
+        XCTAssertFalse(gauge.topUpKnown)
+        gauge.setTopUp(0)
+        XCTAssertFalse(gauge.topUpKnown)
+    }
+
+    func testARiseIsTakenForTheTopUp() {
+        var gauge = DeepSeekBalanceGauge()
+        _ = gauge.record(balance(1.5))
+        XCTAssertNil(gauge.lastTopUp)
+        _ = gauge.record(balance(1.2))
+        XCTAssertNil(gauge.record(balance(11.2)))
+        XCTAssertEqual(gauge.lastTopUp ?? 0, 10, accuracy: 1e-9)
+        XCTAssertEqual(gauge.fraction(balance(5)), 0.5, accuracy: 1e-9)
+        // A rise past rounding only is no top-up.
+        _ = gauge.record(balance(5.005))
+        XCTAssertEqual(gauge.lastTopUp ?? 0, 10, accuracy: 1e-9)
+        // Topping up from nothing.
+        _ = gauge.record(balance(0, available: false))
+        _ = gauge.record(balance(20))
+        XCTAssertEqual(gauge.lastTopUp, 20)
+    }
+
+    func testReadsAGaugeSavedByAnEarlierVersion() throws {
+        let saved = #"{"peak":1.54,"currency":"USD","lowWarned":false,"outWarned":false}"#
+        let gauge = try JSONDecoder().decode(DeepSeekBalanceGauge.self, from: Data(saved.utf8))
+        XCTAssertEqual(gauge.peak, 1.54)
+        XCTAssertNil(gauge.lastTopUp)
+    }
+
+    func testLowIsMeasuredAgainstTheTopUp() {
+        var gauge = DeepSeekBalanceGauge()
+        gauge.setTopUp(10)
+        XCTAssertEqual(gauge.record(balance(1.54)), .low)
+        XCTAssertEqual(gauge.display(balance(1.54)).menuLine, "\u{26A0} DeepSeek bakiyesi azaldı: 1,54 USD (%15; son yükleme 10,00 USD)")
     }
 
     func testWarnsOnceWhenLowAndOnceWhenOut() {
@@ -111,7 +155,8 @@ final class DeepSeekBalanceTests: XCTestCase {
         XCTAssertEqual(gauge.record(balance(0.4)), .low)
         var cny = DeepSeekBalanceGauge()
         XCTAssertEqual(cny.record(balance(5, "CNY")), .low)
-        XCTAssertEqual(DeepSeekBalanceGauge.level(balance(5, "EUR"), peak: 5), .normal)
+        var eur = DeepSeekBalanceGauge()
+        XCTAssertNil(eur.record(balance(5, "EUR")))
     }
 
     func testAnotherCurrencyStartsTheRingOver() {
@@ -120,6 +165,7 @@ final class DeepSeekBalanceTests: XCTestCase {
         _ = gauge.record(balance(10, "USD"))
         XCTAssertEqual(gauge.peak, 10)
         XCTAssertEqual(gauge.currency, "USD")
+        XCTAssertNil(gauge.lastTopUp)
     }
 
     // MARK: Schedule
@@ -167,7 +213,10 @@ final class DeepSeekBalanceTests: XCTestCase {
         m.observe(backgroundRunning: true, now: t0)
         m.take(.success(balance(8)), now: t0)
         XCTAssertEqual(m.display?.level, .normal)
-        XCTAssertEqual(m.display?.menuLine, "DeepSeek bakiyesi: 8,00 USD (%100)")
+        XCTAssertEqual(m.display?.menuLine, "DeepSeek bakiyesi: 8,00 USD (son yükleme tutarı bilinmiyor)")
+        m.setTopUp(10)
+        XCTAssertEqual(m.topUp, 10)
+        XCTAssertEqual(m.display?.menuLine, "DeepSeek bakiyesi: 8,00 USD (%80; son yükleme 10,00 USD)")
         m.observe(backgroundRunning: false, now: t0.addingTimeInterval(15))
         XCTAssertNil(m.display)
         m.take(.success(balance(0)), now: t0.addingTimeInterval(70))
@@ -211,8 +260,8 @@ final class DeepSeekBalanceTests: XCTestCase {
     }
 
     func testMenuShowsTheBalanceLine() {
-        let low = DeepSeekBalanceDisplay(balance: balance(1.2), fraction: 0.12, level: .low)
+        let low = DeepSeekBalanceDisplay(balance: balance(1.2), fraction: 0.12, level: .low, topUp: balance(10))
         let items = StatusMenu.items(sessionActive: false, sleepHeld: false, deepSeekBalance: low, machine: nil, actions: nil, throttledBrowsers: [], error: nil)
-        XCTAssertEqual(items.first, StatusMenu.Item(title: "\u{26A0} DeepSeek bakiyesi azaldı: 1,20 USD (%12)", kind: .warning))
+        XCTAssertEqual(items.first, StatusMenu.Item(title: "\u{26A0} DeepSeek bakiyesi azaldı: 1,20 USD (%12; son yükleme 10,00 USD)", kind: .warning))
     }
 }

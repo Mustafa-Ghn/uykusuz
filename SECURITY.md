@@ -110,8 +110,9 @@ adresine çerezsiz, önbelleksiz bir HTTPS GET isteği gönderir: çalışma sü
 dakikada bir, bakiye bittiyse yüklenene kadar 15 dakikada bir. İstekte yalnızca
 `Authorization` başlığındaki anahtar bulunur; anahtar bellekte tutulmaz,
 Uykusuz'un dosyalarına ve günlüğe yazılmaz. Yanıttan para birimi, toplam bakiye
-ve hesabın kullanılabilir olup olmadığı okunur; halkanın ölçeği için en yüksek
-bakiye ve verilen uyarılar uygulama destek klasöründeki 0600 izinli
+ve hesabın kullanılabilir olup olmadığı okunur; halkanın ölçeği için son yüklenen
+tutar (Ayarlar'da yazılan ya da bakiyenin artışından çıkarılan), son okunan ve en
+yüksek bakiye ve verilen uyarılar uygulama destek klasöründeki 0600 izinli
 `deepseek-bakiye.json` dosyasına yazılır. Anahtar reddedilirse (401/403) altı
 saat boyunca yeniden istenmez. Anahtar dosyası yoksa hiçbir şey okunmaz ve
 gönderilmez.

@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.31.0 — 2026-12-06
+
+### Değişenler
+
+- **DeepSeek bakiye halkası son yüklenen tutara göre dolar.** 10 USD yüklediyseniz ve 3,50 USD kaldıysa halkanın %35'i doludur; sağ tık menüsü "DeepSeek bakiyesi: 3,50 USD (%35; son yükleme 10,00 USD)" yazar. Bakiye yükselince artış son yükleme sayılır; tutarı Ayarlar > Kota halkaları > Son yüklenen tutar alanına da yazabilirsiniz. Turuncu uyarı son yüklemenin %20'sinde gelir.
+
 ## 0.30.0 — 2026-12-06
 
 ### Eklenenler

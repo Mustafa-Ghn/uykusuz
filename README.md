@@ -349,7 +349,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Ajan uygulamaları | Hiçbir zaman dondurulmayan ya da kısıtlanmayan uygulamalar, App Nap |
 | Pil ve ısı | Düşük Güç Modu ve oturum sonu eşikleri, ısı kuralları |
 | Claude, kod modu ve ekran | Claude Code hook'ları, izin isteklerini otomatik onaylama, ağ kesintisinden duran oturumu kendiliğinden sürdürme, otomatik oturum, yanıt beklerken bitirme ve bekleme süresi, kod modu, boşta siyah ekran süreleri ve kilitleme |
-| Kota halkaları | ChatGPT çalışırken kotayı göster, arka planda DeepSeek çalışırken bakiyeyi göster |
+| Kota halkaları | ChatGPT çalışırken kotayı göster, arka planda DeepSeek çalışırken bakiyeyi göster, son yüklenen DeepSeek tutarı |
 | Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model ve eforu, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
 | Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, yanıt özetini yazan model ve eforu |
@@ -477,8 +477,12 @@ geçerlidir.
   yalnızca kendi çıktısına yazar. Bu yüzden böyle bir çalışma sürerken menü
   çubuğunda DeepSeek adının solunda kalan bakiyeyi gösteren bir halka belirir
   ("Claude ve ◯ DeepSeek"); bakiyenin
-  tamamı sağ tık menüsünde yazar. Halka, son yüklemeden bu yana görülen en
-  yüksek bakiyeye göre dolar. Bakiye bunun %20'sine ya da 1 USD (7 CNY) altına
+  tamamı sağ tık menüsünde yazar. DeepSeek önden ödemeli olduğu için halka,
+  son yüklenen tutara göre dolar: 10 USD yüklediyseniz ve 3,50 USD kaldıysa
+  halkanın %35'i doludur. Bakiye yükselince Uykusuz artışı son yükleme sayar;
+  ilk kullanımda ya da yüklediğiniz tutar farklıysa Ayarlar'daki **Son
+  yüklenen tutar** alanına yazın. Tutar bilinmezken halka, görülen en yüksek
+  bakiyeye göre dolar. Bakiye son yüklemenin %20'sine ya da 1 USD (7 CNY) altına
   inince halka turuncu olur ve bildirim gelir; bakiye bitince halka kırmızı
   olur, bildirim gelir ve kapak kapalıysa Uykusuz bunu sesle söyler. Kırmızı
   halka bakiye yüklenene kadar kalır. Bakiye, DeepSeek Harness'ın
