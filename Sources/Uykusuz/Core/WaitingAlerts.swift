@@ -5,7 +5,8 @@ import Observation
 /// is away from the Mac (the lid closed, the screen locked, or no input for
 /// `awayIdle`), a Claude Code session that starts to wait on them (a
 /// permission, a question, a plan to approve) or finishes its task is told
-/// to their iPhone as an iMessage, so they know to come back. A turn that
+/// to their iPhone, so they know to come back: as a reminder whose alert the
+/// iPhone shows (`ReminderSender`, the default) or as an iMessage. A turn that
 /// ends while work Claude started still runs in the background
 /// (`ClaudeBackgroundWork`) is not a finish, and one the user saw at the Mac
 /// is not told. With a Claude API key saved, Claude reads the turn, says
@@ -53,6 +54,7 @@ final class WaitingAlerts {
     /// The message, or nil when there is nothing for the user to do.
     @ObservationIgnored private let compose: @MainActor (_ session: String, _ event: Event) async -> String?
     @ObservationIgnored private let sender: any MessageSending
+    @ObservationIgnored private let reminders: any MessageSending
     @ObservationIgnored private let clock: @MainActor () -> Date
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var previous: [String: ClaudeTaskMarker] = [:]
@@ -84,6 +86,7 @@ final class WaitingAlerts {
         stillWorking: @escaping @MainActor (String) async -> Bool = { _ in false },
         compose: @escaping @MainActor (String, Event) async -> String?,
         sender: any MessageSending = IMessageSender(),
+        reminders: any MessageSending = ReminderSender(),
         clock: @escaping @MainActor () -> Date = { Date() }
     ) {
         self.config = config
@@ -94,6 +97,7 @@ final class WaitingAlerts {
         self.stillWorking = stillWorking
         self.compose = compose
         self.sender = sender
+        self.reminders = reminders
         self.clock = clock
     }
 
@@ -118,9 +122,7 @@ final class WaitingAlerts {
         guard !ticking else { return }
         ticking = true
         defer { ticking = false }
-        let c = config()
-        let handle = c.imessageHandle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard c.imessageAlerts, !handle.isEmpty else {
+        guard let handle = Self.target(config()) else {
             previous.removeAll()
             pending.removeAll()
             return
@@ -180,8 +182,7 @@ final class WaitingAlerts {
 
     /// Settings' test button.
     func sendTest() async {
-        let handle = config().imessageHandle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !handle.isEmpty, !isSendingTest else { return }
+        guard let handle = Self.target(config(), switchedOn: false), !isSendingTest else { return }
         isSendingTest = true
         defer { isSendingTest = false }
         await deliver(Self.testText, to: handle, at: clock(), what: "test")
@@ -189,14 +190,23 @@ final class WaitingAlerts {
 
     /// Sends a message that is not about a Claude session.
     func tell(_ text: String, what: String) async {
-        let handle = config().imessageHandle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !handle.isEmpty else { return }
+        guard let handle = Self.target(config(), switchedOn: false) else { return }
         await deliver(text, to: handle, at: clock(), what: what)
+    }
+
+    /// Where the messages go: the iMessage recipient, "" for Reminders, or
+    /// nil when they are turned off or iMessage has no recipient.
+    nonisolated static func target(_ c: Config, switchedOn: Bool = true) -> String? {
+        if switchedOn, !c.imessageAlerts { return nil }
+        guard c.phoneAlertRoute == .imessage else { return "" }
+        let handle = c.imessageHandle.trimmingCharacters(in: .whitespacesAndNewlines)
+        return handle.isEmpty ? nil : handle
     }
 
     private func deliver(_ text: String, to handle: String, at now: Date, what: String) async {
         do {
-            try await sender.send(text, to: handle)
+            let route = config().phoneAlertRoute
+            try await (route == .reminders ? reminders : sender).send(text, to: handle)
             lastResult = "\(Self.clockText(now)): gönderildi"
             Log.info("waiting alert sent (\(what))")
         } catch {

@@ -893,8 +893,11 @@ final class WaitingAlertsTests: XCTestCase {
     /// Sessions Claude finds nothing to tell about.
     private var nothingToDo: Set<String> = []
 
+    private let reminders = Sender()
+
     private func make() -> WaitingAlerts {
         config.imessageAlerts = true
+        config.phoneAlertRoute = .imessage
         config.imessageHandle = "+905550000000"
         return WaitingAlerts(
             config: { [unowned self] in self.config },
@@ -907,6 +910,7 @@ final class WaitingAlertsTests: XCTestCase {
                 self.nothingToDo.contains(id) ? nil : "\(id) \(event == .waiting ? "bekliyor" : "bitti")"
             },
             sender: sender,
+            reminders: reminders,
             clock: { [unowned self] in self.now }
         )
     }
@@ -1137,6 +1141,44 @@ final class WaitingAlertsTests: XCTestCase {
         config.imessageHandle = " "
         await alerts.tell("x", what: "docker finished")
         XCTAssertEqual(sender.sent.count, 1, "no one to tell")
+    }
+
+    func testRemindersNeedNoRecipientAndGoThroughReminders() async {
+        let alerts = make()
+        config.phoneAlertRoute = .reminders
+        config.imessageHandle = ""
+        await alerts.sendTest()
+        await alerts.tell("Uykusuz · Docker: iş bitti.", what: "docker finished")
+        XCTAssertEqual(reminders.sent.map(\.text), [WaitingAlerts.testText, "Uykusuz · Docker: iş bitti."])
+        XCTAssertTrue(sender.sent.isEmpty, "no iMessage")
+        reminders.fail = true
+        await alerts.sendTest()
+        XCTAssertTrue(alerts.lastResult?.contains("gönderilemedi: izin yok") ?? false, alerts.lastResult ?? "")
+    }
+
+    func testWhereTheMessagesGo() throws {
+        var c = Config()
+        XCTAssertNil(WaitingAlerts.target(c), "off")
+        XCTAssertEqual(WaitingAlerts.target(c, switchedOn: false), "", "the test button works before turning it on")
+        c.imessageAlerts = true
+        XCTAssertEqual(WaitingAlerts.target(c), "", "Reminders by default, no recipient needed")
+        c.phoneAlertRoute = .imessage
+        XCTAssertNil(WaitingAlerts.target(c), "iMessage needs a recipient")
+        c.imessageHandle = " +905550000000 "
+        XCTAssertEqual(WaitingAlerts.target(c), "+905550000000")
+        let old = try JSONDecoder().decode(Config.self, from: Data(#"{"imessageAlerts":true,"imessageHandle":"+905550000000"}"#.utf8))
+        XCTAssertEqual(old.phoneAlertRoute, .reminders, "a saved iMessage setup moves to Reminders")
+        XCTAssertEqual(old.imessageHandle, "+905550000000", "the recipient is kept for switching back")
+    }
+
+    func testOnlyUykusuzsOwnOldRemindersAreCleared() {
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let old = now.addingTimeInterval(-ReminderSender.keep - 1)
+        XCTAssertTrue(ReminderSender.isStale(url: ReminderSender.marker, created: old, now: now))
+        XCTAssertFalse(ReminderSender.isStale(url: ReminderSender.marker, created: now.addingTimeInterval(-60), now: now), "still fresh")
+        XCTAssertFalse(ReminderSender.isStale(url: nil, created: old, now: now), "the user's own reminder")
+        XCTAssertFalse(ReminderSender.isStale(url: URL(string: "https://example.com"), created: old, now: now))
+        XCTAssertFalse(ReminderSender.isStale(url: ReminderSender.marker, created: nil, now: now))
     }
 
     func testATurnThatEndsOnBackgroundWorkIsNoFinish() async {

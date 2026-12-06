@@ -108,7 +108,7 @@ Claude çalışırken bunu kendiliğinden de yapar.
 - **Claude sizi beklerken iPhone'a haber.** Kapak kapalıyken, ekran kilitliyken
   ya da Mac'e bir süredir dokunulmadıysa, bir Claude oturumu onay ya da yanıt
   beklemeye başlayınca veya işini gerçekten bitirince Uykusuz telefonunuza
-  iMessage gönderir. Arka planda bir iş sürerken ya da sizin yapacağınız bir şey
+  Anımsatıcılar ya da iMessage üzerinden haber verir. Arka planda bir iş sürerken ya da sizin yapacağınız bir şey
   yokken mesaj gitmez.
   Docker Desktop'ta bir iş sürerken ve o iş bitince de mesaj gelir.
 - **Kapak eylemleri.** Kapak kapanınca ekran ve klavye ışığı söner, seçili
@@ -153,7 +153,7 @@ kullanıldığında izin ister; hangisinin neden istendiği
 [Gerekli izinler](#gerekli-izinler) bölümündedir.
 
 <p align="center">
-  <img src="docs/assets/install-permissions.svg" alt="Kurulumdan ilk kullanıma üç adım: Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz; Aç, open komutundan sonra göz menü çubuğunda görünür; İzin ver, bir özellik ilk kullanılınca macOS izin ister, kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken sorulur; Konum, hotspot'un Wi-Fi ağ adını okumak için, hotspot kaydedilince sorulur; Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için, ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için, ilk mesajda sorulur; Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için, Ayarlar'daki düğmeyle sorulur. Her kartta Sistem Ayarları'ndaki yeri yazar. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir." width="880">
+  <img src="docs/assets/install-permissions.svg" alt="Kurulumdan ilk kullanıma üç adım: Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz; Aç, open komutundan sonra göz menü çubuğunda görünür; İzin ver, bir özellik ilk kullanılınca macOS izin ister, kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken sorulur; Konum, hotspot'un Wi-Fi ağ adını okumak için, hotspot kaydedilince sorulur; Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için, ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; Anımsatıcılar, iPhone'a anımsatıcıyla haber vermek için, ilk bildirimde sorulur; Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için, Ayarlar'daki düğmeyle sorulur. Her kartta Sistem Ayarları'ndaki yeri yazar. Yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir." width="880">
 </p>
 
 ### Terminalden
@@ -275,12 +275,14 @@ istenmez ve Uykusuz'un geri kalanı izinsiz çalışır.
 | Bildirimler | Oturum uyarıları ve "5 dakika kaldı" hatırlatması | İlk oturum başlarken | Sistem Ayarları > Bildirimler > Uykusuz |
 | Konum | Hotspot'un Wi-Fi ağ adını okumak; konumunuz hiçbir zaman istenmez | Hotspot kaydedilince ya da hotspot ayarlıyken oturum başlarken | Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri |
 | Ekran ve Sistem Sesi Kaydı | [Seçilen alanı dinleme](#seçilen-alanı-dinleme) ve okunan kelimenin ekranda işaretlenmesi | ⌃⌥S'ye ilk basışta; macOS sormaz, Sistem Ayarları açılır ve Uykusuz'u siz açarsınız | Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı |
-| Otomasyon (Mesajlar) | [Claude sizi beklerken iPhone'a haber](#claude-sizi-beklerken-iphonea-haber) | İlk iMessage gönderiminde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
+| Anımsatıcılar | [Claude sizi beklerken iPhone'a haber](#claude-sizi-beklerken-iphonea-haber) | İlk bildirimde | Sistem Ayarları > Gizlilik ve Güvenlik > Anımsatıcılar |
+| Otomasyon (Mesajlar) | Aynı haberin iMessage ile gitmesi, yalnızca iMessage seçiliyse | İlk iMessage gönderiminde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
 | Erişilebilirlik | ⌃⌥D'nin [Claude uygulamasının Chat sekmesindeki](#claudeun-yanıtını-dinleme) yanıtı okuması | Ayarlar > Claude'un yanıtını dinle'deki **Erişilebilirlik iznini ver** düğmesine basınca; macOS sorar, Uykusuz'u siz açarsınız | Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik |
 
 Her yeniden kurulum ya da güncelleme uygulamayı yeniden imzalar. Bu yüzden
 Ekran ve Sistem Sesi Kaydı izni ilk kullanımda yeniden istenir, Erişilebilirlik
-izni Ayarlar'daki düğmeyle yeniden verilir ve kayıtlı
+izni Ayarlar'daki düğmeyle yeniden verilir, Anımsatıcılar izni ilk bildirimde
+yeniden sorulabilir ve kayıtlı
 hotspot parolası Ayarlar'da ya da [terminalden](#parolaları-terminalden-girme)
 yeniden girilir. Claude Code hook'ları uygulama
 açılınca kendiliğinden yenilenir ve yalnızca sonradan açılan oturumlarda
@@ -355,7 +357,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, yanıt özetini yazan model ve eforu |
 | Seçilen alanı dinle | ⌃⌥S kısayolunu açıp kapatma |
 | Telefondan yanıt | Claude'un telefon bildirimleri yalnızca uzaktayken, yanıt için Mac'in uyanık kalacağı süre |
-| Claude sizi beklerken iPhone'a haber ver | iMessage gönder, alıcı (telefon numarası ya da Apple ID e-postası), deneme mesajı, Docker kullanılırken de haber ver |
+| Claude sizi beklerken iPhone'a haber ver | iPhone'a haber ver, nasıl (Anımsatıcılar ya da iMessage), iMessage alıcısı (telefon numarası ya da Apple ID e-postası), deneme bildirimi, Docker kullanılırken de haber ver |
 | Ağ yedekleme | iPhone kişisel erişim noktası, hotspot'u telefondan açtırma, bilinen Wi-Fi ağına geri dönüş, tmux dürtmesi |
 | Uygulama | Girişte aç, yapılandırma klasörü, kurulu sürüm |
 
@@ -608,14 +610,28 @@ uyanık kalacağını belirler.
 
 ### Claude sizi beklerken iPhone'a haber
 
-Ayarlar > Claude sizi beklerken iPhone'a haber ver bölümünde **iMessage gönder**'i
-açıp alıcıya telefon numaranızı ya da Apple ID e-postanızı yazın. Kapak
-kapalıyken, ekran kilitliyken ya da 10 dakikadır Mac'e dokunulmadıysa, bir Claude Code oturumu onay
-ya da yanıt beklemeye başlayınca (bir komut izni, bir soru, bir plan onayı) ya
-da işini bitirip yeni isteğinizi bekleyince Uykusuz bu alıcıya Mac'teki Mesajlar
-uygulaması üzerinden bir iMessage gönderir. Böylece Mac'e dönüp kaldığınız yerden
-devam edebilirsiniz. [Telefondan yanıt](#telefondan-yanıt) açıksa Claude'un kendi
-bildirimi de gelir; ikisini birden istemiyorsanız iMessage'ı kapatın.
+Ayarlar > Claude sizi beklerken iPhone'a haber ver bölümünde **iPhone'a haber
+ver**'i açın. Kapak kapalıyken, ekran kilitliyken ya da 10 dakikadır Mac'e
+dokunulmadıysa, bir Claude Code oturumu onay ya da yanıt beklemeye başlayınca
+(bir komut izni, bir soru, bir plan onayı) ya da işini bitirip yeni isteğinizi
+bekleyince Uykusuz telefonunuza haber verir. Böylece Mac'e dönüp kaldığınız
+yerden devam edebilirsiniz. [Telefondan yanıt](#telefondan-yanıt) açıksa
+Claude'un kendi bildirimi de gelir; ikisini birden istemiyorsanız bunu kapatın.
+
+- **Anımsatıcılar (varsayılan).** Mesaj, Anımsatıcılar'daki "Uykusuz" listesine
+  bir dakika sonra çalacak bir anımsatıcı olarak eklenir. iCloud Anımsatıcılar
+  açıksa iPhone anımsatıcıyı alır ve bildirim olarak gösterir; bir dakikalık pay,
+  iCloud'un anımsatıcıyı telefona taşıması içindir. Liste yoksa varsayılan
+  listenizin hesabında açılır. Uykusuz'un eklediği anımsatıcılar bir gün sonra,
+  yenileri gelirken silinir; listedeki başka anımsatıcılara dokunulmaz. İlk
+  bildirimde macOS Anımsatıcılar izni ister.
+- **iMessage.** Mesaj, yazdığınız alıcıya Mac'teki Mesajlar uygulaması üzerinden
+  gider. Mac'teki Mesajlar sizin Apple hesabınızla açıksa kendi numaranıza
+  gönderilen mesaj kendinizle olan sohbete düşer ve iPhone bunun için bildirim
+  göstermez; bu yol başka birine haber vermek içindir.
+
+**Deneme bildirimi gönder** düğmesiyle telefonunuzda bildirim gelip gelmediğine
+bakın.
 
 - **Mesajın içeriği.** Her mesaj, Claude uygulamasının kenar çubuğunda görünen
   oturum adıyla, ardından ne gerektiğiyle başlar: "Soru:", "Onay bekliyor:",
@@ -1112,7 +1128,8 @@ ağ istekleri yalnızca isteğe bağlı iki özelliktedir: Claude API anahtarı
 kaydettiyseniz "Sen yokken" özeti, iPhone'a gidecek mesaj ve defter için
 `api.anthropic.com`'a gidilir (bkz. [Sen yokken özeti](#sen-yokken-özeti) ve
 [Defter](#defter));
-iMessage'ı Mac'teki Mesajlar uygulaması gönderir (bkz.
+iPhone'a giden anımsatıcıyı iCloud Anımsatıcılar, iMessage'ı Mac'teki Mesajlar
+uygulaması taşır (bkz.
 [Claude sizi beklerken iPhone'a haber](#claude-sizi-beklerken-iphonea-haber)).
 Ağ kesintisinden duran bir Claude oturumu beklenirken ayrıca Claude'un API
 sunucusuna veri göndermeden bağlanmak denenir (bkz.

@@ -279,6 +279,14 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   başlattığı oturumların kaydında (`spawnedFrom`) yanıt bekleyen bir soru ya da
   plan varsa ⌃⌥D onu okur. Yalnızca o oturumların kayıt dosyası okunur; yeni
   izin, ağ isteği ya da kalıcı bileşen yoktur.
+- **iPhone'a Anımsatıcılar'la haber (0.32.0):** iPhone'a haber vermenin
+  varsayılan yolu artık Anımsatıcılar'dır: EventKit ile "Uykusuz" listesine bir
+  dakika sonra çalan bir anımsatıcı eklenir, iCloud onu telefona taşır. Yeni izin
+  Anımsatıcılar'a tam erişimdir (`NSRemindersFullAccessUsageDescription`), ilk
+  bildirimde sorulur; Uykusuz yalnızca kendi listesini okur ve yalnızca
+  `uykusuz://alert` işaretli, bir günden eski anımsatıcıları siler. Uykusuz'un
+  kendi ağ isteği, `sudo` komutu ya da kalıcı bileşen yoktur; iMessage yolu
+  seçilebilir olarak kalır.
 - **Chat sekmesini dinleme (0.26.0):** Claude uygulamasında Chat sekmesi açıksa
   ⌃⌥D son mesajı macOS Erişilebilirlik arayüzüyle Claude penceresinden okur. Bu
   sürümle gelen yeni izin budur: Erişilebilirlik, yalnızca kullanıcı Ayarlar'daki

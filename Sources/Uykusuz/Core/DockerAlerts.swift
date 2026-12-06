@@ -1,7 +1,7 @@
 import Foundation
 
 /// "Docker is in use" and "its work is done" on the phone (fork addition),
-/// by the same iMessage as `WaitingAlerts`: one message for a stretch of work
+/// the same way as `WaitingAlerts` (a reminder or an iMessage): one message for a stretch of work
 /// however many containers come and go in it, and one when it ends.
 ///
 /// The work has to last `settle`, so a quick command tells nothing, and has
@@ -67,7 +67,7 @@ final class DockerAlerts {
         ticking = true
         defer { ticking = false }
         let c = config()
-        guard c.imessageAlerts, c.dockerAlerts, !c.imessageHandle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard c.dockerAlerts, WaitingAlerts.target(c) != nil else {
             busySince = nil
             idleSince = nil
             told = false

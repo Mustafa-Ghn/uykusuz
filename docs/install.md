@@ -63,7 +63,8 @@ kullanmadığınız bir özelliğin izni hiç istenmez:
 | Bildirimler | Oturum uyarıları ve "5 dakika kaldı" hatırlatması | İlk oturum başlarken | Sistem Ayarları > Bildirimler > Uykusuz |
 | Konum | Hotspot'un Wi-Fi ağ adını okumak; konumunuz hiçbir zaman istenmez | Hotspot kaydedilince ya da hotspot ayarlıyken oturum başlarken | Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri |
 | Ekran ve Sistem Sesi Kaydı | Seçilen alanı dinleme ve okunan kelimenin ekranda işaretlenmesi | ⌃⌥S'ye ilk basışta | Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı |
-| Otomasyon (Mesajlar) | Claude sizi beklerken iPhone'a iMessage | İlk gönderimde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
+| Anımsatıcılar | Claude sizi beklerken iPhone'a anımsatıcıyla haber | İlk bildirimde | Sistem Ayarları > Gizlilik ve Güvenlik > Anımsatıcılar |
+| Otomasyon (Mesajlar) | Aynı haber, yalnızca iMessage seçiliyse | İlk iMessage gönderiminde | Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon |
 
 macOS 26 ekran kaydı için iletişim kutusu göstermez: Uykusuz Sistem
 Ayarları'nın ilgili bölümünü açar, Uykusuz'u orada siz açarsınız ve macOS

@@ -472,12 +472,19 @@ struct SettingsView: View {
 
     private var waitingAlertsSection: some View {
         Section("Claude sizi beklerken iPhone'a haber ver") {
-            Toggle("iMessage gönder", isOn: bind(\.imessageAlerts))
-            TextField("Alıcı: telefon numarası ya da Apple ID e-postası", text: bind(\.imessageHandle))
+            Toggle("iPhone'a haber ver", isOn: bind(\.imessageAlerts))
+            Picker("Nasıl", selection: bind(\.phoneAlertRoute)) {
+                ForEach(PhoneAlertRoute.allCases, id: \.self) { route in
+                    Text(route.title).tag(route)
+                }
+            }
+            if manager.config.phoneAlertRoute == .imessage {
+                TextField("Alıcı: telefon numarası ya da Apple ID e-postası", text: bind(\.imessageHandle))
+            }
             if let waitingAlerts {
                 HStack {
-                    Button("Deneme mesajı gönder") { Task { await waitingAlerts.sendTest() } }
-                        .disabled(manager.config.imessageHandle.trimmingCharacters(in: .whitespaces).isEmpty || waitingAlerts.isSendingTest)
+                    Button("Deneme bildirimi gönder") { Task { await waitingAlerts.sendTest() } }
+                        .disabled(WaitingAlerts.target(manager.config, switchedOn: false) == nil || waitingAlerts.isSendingTest)
                     if let result = waitingAlerts.lastResult {
                         Text(result)
                             .font(.callout)
@@ -489,7 +496,7 @@ struct SettingsView: View {
             Text("Docker Desktop'ta bir iş sürerken (yeni açılan ya da yoğun çalışan bir kapsayıcı, docker build, pull ya da push) Mac'in başında değilseniz bir mesaj, iş bitince bir mesaj daha gönderilir. Boşta açık duran kapsayıcılar için mesaj gitmez.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Text("Kapak kapalıyken, ekran kilitliyken ya da 10 dakikadır Mac'e dokunulmadıysa, bir Claude Code oturumu onay ya da yanıt beklemeye başlayınca ya da işini bitirip yeni isteğinizi bekleyince Uykusuz bu alıcıya Mesajlar üzerinden iMessage gönderir. Claude arka planda başlattığı bir komutun, testin ya da alt ajanın bitmesini bekliyorsa iş bitmiş sayılmaz ve mesaj gitmez; siz Mac'in başındayken gördüğünüz bir şey için de mesaj gitmez. Mesaj ne gerektiğiyle başlar: Soru, Onay bekliyor, Bitti ya da Durdu. API anahtarı kayıtlıysa Claude son turu okur, sizin yapacağınız bir şey yoksa mesaj göndermez, varsa mesajı yazar; anahtar yoksa sorunun kendisi ya da Claude'un son mesajının son paragrafı gider. Her oturum için en çok 10 dakikada bir mesaj gönderilir. İlk gönderimde macOS, Uykusuz'un Mesajlar'ı denetlemesine izin vermenizi ister. Kendi numaranıza gönderirseniz mesaj kendinizle olan sohbete düşer; deneme mesajıyla telefonunuzda bildirim gelip gelmediğine bakın. Telefondan yanıt açıksa Claude'un kendi bildirimi de gelir; ikisini birden istemiyorsanız bunu kapatın.")
+            Text("Kapak kapalıyken, ekran kilitliyken ya da 10 dakikadır Mac'e dokunulmadıysa, bir Claude Code oturumu onay ya da yanıt beklemeye başlayınca ya da işini bitirip yeni isteğinizi bekleyince Uykusuz iPhone'unuza haber verir. Claude arka planda başlattığı bir komutun, testin ya da alt ajanın bitmesini bekliyorsa iş bitmiş sayılmaz ve mesaj gitmez; siz Mac'in başındayken gördüğünüz bir şey için de mesaj gitmez. Mesaj ne gerektiğiyle başlar: Soru, Onay bekliyor, Bitti ya da Durdu. API anahtarı kayıtlıysa Claude son turu okur, sizin yapacağınız bir şey yoksa mesaj göndermez, varsa mesajı yazar; anahtar yoksa sorunun kendisi ya da Claude'un son mesajının son paragrafı gider. Her oturum için en çok 10 dakikada bir mesaj gönderilir. Anımsatıcılar seçiliyken mesaj, Anımsatıcılar'daki “Uykusuz” listesine bir dakika sonra çalacak bir anımsatıcı olarak eklenir; iCloud Anımsatıcılar açıksa iPhone bunu bildirim olarak gösterir. Uykusuz'un eklediği anımsatıcılar bir gün sonra yenileri gelirken silinir; listedeki başka anımsatıcılara dokunulmaz. İlk gönderimde macOS Anımsatıcılar izni ister. iMessage seçiliyken mesaj bu alıcıya Mesajlar üzerinden gider ve ilk gönderimde macOS, Uykusuz'un Mesajlar'ı denetlemesine izin vermenizi ister; kendi numaranıza gönderilen mesaj kendinizle olan sohbete düşer ve iPhone bunun için bildirim göstermez. Deneme bildirimiyle telefonunuzda bildirim gelip gelmediğine bakın. Telefondan yanıt açıksa Claude'un kendi bildirimi de gelir; ikisini birden istemiyorsanız bunu kapatın.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

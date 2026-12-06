@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1364" height="640" viewBox="0 0 1364 640" role="img" aria-labelledby="ip-title ip-desc">
   <title id="ip-title">Kurulumdan ilk kullanıma Uykusuz ve izinleri</title>
-  <desc id="ip-desc">Sadeleştirilmiş bir çizim. Üstte üç adım: 1 Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz. 2 Aç, open "$HOME/Applications/Uykusuz.app" komutundan sonra göz menü çubuğunda görünür. 3 İzin ver, bir özellik ilk kullanılınca macOS izin ister; kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken macOS sorar, yeri Sistem Ayarları > Bildirimler. Konum, hotspot'un Wi-Fi ağ adını okumak için, konum istenmez; hotspot kaydedilince macOS sorar, yeri Gizlilik ve Güvenlik > Konum Servisleri. Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için; ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; yeri Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı. Otomasyon (Mesajlar), iPhone'a iMessage ile haber vermek için; ilk mesajda macOS sorar; yeri Gizlilik ve Güvenlik > Otomasyon. Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için; Ayarlar'daki düğmeyle macOS sorar, siz açarsınız; yeri Gizlilik ve Güvenlik > Erişilebilirlik. En altta: yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir.</desc>
+  <desc id="ip-desc">Sadeleştirilmiş bir çizim. Üstte üç adım: 1 Kur, Terminal'de ./scripts/install.sh çalışır ve yönetici parolasını bir kez siz girersiniz. 2 Aç, open "$HOME/Applications/Uykusuz.app" komutundan sonra göz menü çubuğunda görünür. 3 İzin ver, bir özellik ilk kullanılınca macOS izin ister; kullanmadığınız özelliğin izni hiç istenmez. Altta macOS'in isteyebileceği beş izin: Bildirimler, oturum uyarıları ve 5 dakika kaldı hatırlatması için, ilk oturum başlarken macOS sorar, yeri Sistem Ayarları > Bildirimler. Konum, hotspot'un Wi-Fi ağ adını okumak için, konum istenmez; hotspot kaydedilince macOS sorar, yeri Gizlilik ve Güvenlik > Konum Servisleri. Ekran ve Sistem Sesi Kaydı, ekrandaki yazıyı okuyup işaretlemek için; ⌃⌥S'ye ilk basışta Sistem Ayarları açılır ve Uykusuz'u siz açarsınız; yeri Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı. Anımsatıcılar, iPhone'a anımsatıcıyla haber vermek için; ilk bildirimde macOS sorar; yeri Gizlilik ve Güvenlik > Anımsatıcılar. Erişilebilirlik, Claude'un Chat sekmesindeki yanıtı ⌃⌥D ile okumak için; Ayarlar'daki düğmeyle macOS sorar, siz açarsınız; yeri Gizlilik ve Güvenlik > Erişilebilirlik. En altta: yeniden kurulumdan sonra Ekran ve Sistem Sesi Kaydı ile Erişilebilirlik izinleri yeniden istenir.</desc>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; }
     .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
@@ -160,24 +160,26 @@
     <text class="t" x="590" y="560" font-size="13">Ekran ve Sistem Sesi Kaydı</text>
   </g>
 
-  <!-- Otomasyon -->
+  <!-- Anımsatıcılar -->
   <g>
     <rect class="panel" x="824" y="300" width="244" height="284" rx="16"/>
     <g transform="translate(844 316)">
-      <path class="ic" d="M5 4.5 H19 A2 2 0 0 1 21 6.5 V14.5 A2 2 0 0 1 19 16.5 H11 L6 20.5 V16.5 H5 A2 2 0 0 1 3 14.5 V6.5 A2 2 0 0 1 5 4.5 Z"/>
+      <circle class="ic" cx="5" cy="6" r="1.8"/>
+      <circle class="ic" cx="5" cy="12" r="1.8"/>
+      <circle class="ic" cx="5" cy="18" r="1.8"/>
+      <path class="ic" d="M10 6 H21 M10 12 H21 M10 18 H21"/>
     </g>
-    <text class="t" x="878" y="335" font-size="17" font-weight="700">Otomasyon</text>
-    <text class="m" x="878" y="357" font-size="15">Mesajlar</text>
+    <text class="t" x="878" y="335" font-size="17" font-weight="700">Anımsatıcılar</text>
     <path class="sep" d="M844 372 H1048"/>
     <text class="m" x="844" y="396" font-size="13">Ne için</text>
-    <text class="t" x="844" y="418" font-size="15">iPhone'a iMessage ile</text>
+    <text class="t" x="844" y="418" font-size="15">iPhone'a anımsatıcıyla</text>
     <text class="t" x="844" y="438" font-size="15">haber vermek</text>
     <text class="m" x="844" y="466" font-size="13">Ne zaman</text>
-    <text class="t" x="844" y="488" font-size="15">İlk mesajda;</text>
+    <text class="t" x="844" y="488" font-size="15">İlk bildirimde;</text>
     <text class="t" x="844" y="508" font-size="15">macOS sorar</text>
     <rect class="chip" x="844" y="524" width="204" height="44" rx="8"/>
     <text class="m" x="854" y="542" font-size="12">Gizlilik ve Güvenlik</text>
-    <text class="t" x="854" y="560" font-size="13">Otomasyon</text>
+    <text class="t" x="854" y="560" font-size="13">Anımsatıcılar</text>
   </g>
 
   <!-- Erişilebilirlik -->

@@ -42,8 +42,9 @@ Anahtar ve hotspot parolası terminalden de girilebilir (`Uykusuz
 yalnızca denetleyen terminalden okunur, argüman ya da standart girdi kabul
 edilmez ve kaydı Ayarlar'la aynı uygulama programı yazar.
 Anahtar kayıtlı değilse özet ve mesaj yerelde yazılır ve hiçbir istek
-yapılmaz. iMessage'ı Uykusuz değil Mac'teki Mesajlar uygulaması gönderir
-(aşağıdaki "iPhone'a iMessage").
+yapılmaz. iPhone'a giden anımsatıcıyı iCloud Anımsatıcılar, iMessage'ı Mac'teki
+Mesajlar uygulaması taşır; Uykusuz kendisi ağa çıkmaz (aşağıdaki "iPhone'a
+iMessage").
 `NWPathMonitor` yalnızca Wi-Fi bağlantısının durumunu izler.
 
 **Yerel veriler.** Uygulama korumalı alanda (sandbox) çalışmaz; yerel
@@ -286,7 +287,14 @@ yanıtı hiçbir komut çalıştırmaz.
 
 "Claude sizi beklerken iPhone'a haber ver" açıksa Uykusuz, kullanıcı Mac'ten
 uzaktayken bir Claude oturumu onay ya da yanıt beklemeye başlayınca veya işini
-bitirince Ayarlar'da yazılan alıcıya Mesajlar üzerinden iMessage gönderir. Mesaj
+bitirince telefona haber verir. 0.32.0'dan beri varsayılan yol Anımsatıcılar'dır:
+EventKit ile Anımsatıcılar'daki "Uykusuz" listesine (yoksa varsayılan listenin
+hesabında açılır) bir dakika sonra çalan bir anımsatıcı eklenir ve iCloud onu
+iPhone'a taşır. macOS ilk bildirimde Anımsatıcılar'a tam erişim iznini sorar;
+Uykusuz bu izinle yalnızca o listeyi okur. Eklediği anımsatıcılar
+`uykusuz://alert` adresiyle işaretlenir ve bir günü geçince silinir; bu işareti
+taşımayan anımsatıcılara dokunulmaz. iMessage seçiliyse mesaj Ayarlar'da
+yazılan alıcıya Mesajlar üzerinden gider. iMessage
 `osascript` ile Mesajlar'ın kendi `send` komutuyla gider; metin ve alıcı betiğe
 gömülmez, argüman olarak verilir. Uykusuz ekranı ya da klavyeyi denetlemez ve
 Erişilebilirlik izni istemez; macOS ilk gönderimde Mesajlar'ı denetleme iznini

@@ -153,10 +153,14 @@ struct Config: Codable, Equatable, Sendable {
     var naturalVoice: Bool = true
     /// How loud the natural voice plays (`VoiceLevel`).
     var voiceLevel: VoiceLevel = .normal
-    /// While the user is away, tell their iPhone by iMessage when a Claude
-    /// session starts to wait on them or finishes (`WaitingAlerts`), to
-    /// `imessageHandle` (a phone number or an Apple ID e-mail).
+    /// While the user is away, tell their iPhone when a Claude session
+    /// starts to wait on them or finishes (`WaitingAlerts`). The key keeps
+    /// its old name so saved settings carry over; it is the switch for
+    /// either route.
     var imessageAlerts: Bool = false
+    /// How the phone is told (`PhoneAlertRoute`).
+    var phoneAlertRoute: PhoneAlertRoute = .reminders
+    /// The iMessage recipient (a phone number or an Apple ID e-mail).
     var imessageHandle: String = ""
     /// With `imessageAlerts` on, also tell when Docker Desktop starts being
     /// used while the user is away, and when that work ends (`DockerAlerts`).
@@ -302,6 +306,7 @@ struct Config: Codable, Equatable, Sendable {
         returnToKnownWiFi = try c.decodeIfPresent(Bool.self, forKey: .returnToKnownWiFi) ?? d.returnToKnownWiFi
         wakeHotspot = try c.decodeIfPresent(Bool.self, forKey: .wakeHotspot) ?? d.wakeHotspot
         imessageAlerts = try c.decodeIfPresent(Bool.self, forKey: .imessageAlerts) ?? d.imessageAlerts
+        phoneAlertRoute = (try? c.decodeIfPresent(PhoneAlertRoute.self, forKey: .phoneAlertRoute)) ?? d.phoneAlertRoute
         imessageHandle = try c.decodeIfPresent(String.self, forKey: .imessageHandle) ?? d.imessageHandle
         dockerAlerts = try c.decodeIfPresent(Bool.self, forKey: .dockerAlerts) ?? d.dockerAlerts
         phoneReplies = try c.decodeIfPresent(Bool.self, forKey: .phoneReplies) ?? d.phoneReplies
@@ -426,6 +431,22 @@ extension Config {
         }
         guard (lowPowerFloor, endFloor) != before else { return nil }
         return "battery floors corrected: lowPowerFloor \(before.0) -> \(lowPowerFloor), endFloor \(before.1) -> \(endFloor)"
+    }
+}
+
+/// How a message reaches the user's iPhone. iMessage to the user's own
+/// number lands in the chat with themselves and the phone shows no
+/// notification for it, so Reminders is the default: a reminder in the
+/// iCloud list "Uykusuz" whose alert the iPhone shows.
+enum PhoneAlertRoute: String, Codable, CaseIterable, Sendable {
+    case reminders
+    case imessage
+
+    var title: String {
+        switch self {
+        case .reminders: "Anımsatıcılar"
+        case .imessage: "iMessage"
+        }
     }
 }
 

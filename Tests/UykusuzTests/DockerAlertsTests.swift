@@ -242,6 +242,7 @@ final class DockerAlertsTests: XCTestCase {
 
     private func make() -> DockerAlerts {
         config.imessageAlerts = true
+        config.phoneAlertRoute = .imessage
         config.imessageHandle = "+905550000000"
         return DockerAlerts(
             config: { [unowned self] in self.config },
@@ -365,6 +366,7 @@ final class DockerAlertsTests: XCTestCase {
     func testTurnedOffNothingIsToldAndDockerIsNotAsked() async {
         var asked = 0
         config.imessageAlerts = true
+        config.phoneAlertRoute = .imessage
         config.imessageHandle = "+905550000000"
         let alerts = DockerAlerts(
             config: { [unowned self] in self.config },
@@ -392,6 +394,12 @@ final class DockerAlertsTests: XCTestCase {
         config.imessageHandle = " "
         await run(alerts, for: 3600)
         XCTAssertEqual(what, ["docker active"])
+        config.phoneAlertRoute = .reminders
+        reading = quiet
+        await run(alerts, for: 3600)
+        reading = busy
+        await run(alerts, for: DockerAlerts.settle)
+        XCTAssertEqual(what, ["docker active", "docker active"], "Reminders need no recipient")
     }
 
     func testNoAnswerChangesNothing() async {

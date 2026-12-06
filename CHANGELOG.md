@@ -4,6 +4,16 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.32.0 — 2026-12-06
+
+### Eklenenler
+
+- **iPhone'a Anımsatıcılar'la haber.** Claude sizi beklerken ya da işini bitirince Uykusuz, Anımsatıcılar'daki "Uykusuz" listesine bir dakika sonra çalan bir anımsatıcı ekler; iCloud Anımsatıcılar açıksa iPhone bunu bildirim olarak gösterir. Uykusuz'un eklediği anımsatıcılar bir gün sonra silinir; ilk bildirimde macOS Anımsatıcılar izni ister.
+
+### Değişenler
+
+- **Varsayılan yol Anımsatıcılar.** Kendi numaranıza giden iMessage telefonda bildirim göstermediği için iPhone'a haber artık Anımsatıcılar'la gider; Ayarlar'daki "Nasıl" seçeneğiyle iMessage'a dönülebilir, kayıtlı alıcı korunur. Düğmenin adı "Deneme bildirimi gönder" oldu.
+
 ## 0.31.2 — 2026-12-06
 
 ### Değişenler
