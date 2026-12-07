@@ -153,6 +153,10 @@ struct Config: Codable, Equatable, Sendable {
     var naturalVoice: Bool = true
     /// How loud the natural voice plays (`VoiceLevel`).
     var voiceLevel: VoiceLevel = .normal
+    /// While Uykusuz reads aloud, pause the sound another app is playing (a
+    /// video in the browser, music) and play it again when the window
+    /// closes (`ReadingMediaPause`).
+    var pauseMediaWhileReading: Bool = true
     /// While the user is away, tell their iPhone when a Claude session
     /// starts to wait on them or finishes (`WaitingAlerts`). The key keeps
     /// its old name so saved settings carry over; it is the switch for
@@ -321,6 +325,7 @@ struct Config: Codable, Equatable, Sendable {
         followOnScreen = try c.decodeIfPresent(Bool.self, forKey: .followOnScreen) ?? d.followOnScreen
         naturalVoice = try c.decodeIfPresent(Bool.self, forKey: .naturalVoice) ?? d.naturalVoice
         voiceLevel = (try? c.decodeIfPresent(VoiceLevel.self, forKey: .voiceLevel)) ?? d.voiceLevel
+        pauseMediaWhileReading = try c.decodeIfPresent(Bool.self, forKey: .pauseMediaWhileReading) ?? d.pauseMediaWhileReading
         endWhileWaiting = try c.decodeIfPresent(Bool.self, forKey: .endWhileWaiting) ?? d.endWhileWaiting
         approvalWaitGrace = try c.decodeIfPresent(TimeInterval.self, forKey: .approvalWaitGrace) ?? d.approvalWaitGrace
         autoApprovePermissions = try c.decodeIfPresent(Bool.self, forKey: .autoApprovePermissions) ?? d.autoApprovePermissions

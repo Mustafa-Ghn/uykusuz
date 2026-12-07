@@ -59,10 +59,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.naturalVoice = { [manager] in manager.config.naturalVoice }
         panel.naturalOutput = { [manager] in EngineOutput(volume: manager.config.voiceLevel.gain) }
         panel.followOnScreen = { [manager] in manager.config.followOnScreen }
+        panel.mediaPause = ReadingMediaPause { [manager] in manager.config.pauseMediaWhileReading }
         awaySummary = AwaySummary(
             config: { [manager] in manager.config },
             present: { text, told in await panel.show(text, told: told) },
-            dismiss: { panel.close() }
+            // The user left: the lid closed or the screen locked.
+            dismiss: { panel.close(media: .leavePaused) }
         )
         let keys = awaySummary.keyStore
         let paths = Paths.fromEnvironment()

@@ -245,7 +245,9 @@ tıklanınca kutuları kapatmak için yalnızca fare tıklamalarını dinler. Ek
 ve klavye parlaklığı için macOS'in özel DisplayServices ve CoreBrightness,
 hotspot katılma ayarını okumak için CoreWiFi, kapalı duran hotspot'u telefondan
 açtırmak için Sharing, kararmış ekranı kilitlemek için
-login çerçeveleri sabit sistem yollarından `dlopen` ile yüklenir; bunların
+login, okurken arka plandaki videoyu ya da müziği duraklatıp yeniden başlatmak
+için MediaRemote (0.33.0) çerçeveleri sabit sistem yollarından `dlopen` ile
+yüklenir; bunların
 dışında dışarıdan kod yüklenmez. Kilitleme, Denetim Merkezi'ndeki Ekranı Kilitle
 ile aynı çağrıdır (`SACLockScreenImmediate`) ve yalnızca ekran karardıktan sonra
 Ayarlar'daki süre (varsayılan 15 dakika) boyunca girdi olmazsa yapılır. Doğal ses
@@ -253,6 +255,12 @@ kapalıysa ya da çalışamazsa uyarılar `/usr/bin/say` ile söylenir, özet ve
 `AVSpeechSynthesizer` ile okunur; metin `say` komutuna tek bir argüman olarak, `--`
 ayıracından sonra verilir. Bu durumda ses, Mac'te kurulu sesler arasından seçilen
 en iyi Türkçe sestir; listesi sistemden (`AVSpeechSynthesisVoice`) yalnızca okunur.
+Okuma başlarken başka bir uygulamanın ses çalıp çalmadığı CoreAudio'nun süreç
+listesinden (`kAudioHardwarePropertyProcessObjectList`) okunur: yalnızca
+çıkışının çalışıp çalışmadığı ve paket kimliği; ses verisi okunmaz. Duraklatma
+ve yeniden başlatma MediaRemote'un oynat ve duraklat komutlarıdır (geçiş değil);
+macOS'in o an medya oynatan saydığı uygulamaya gider, başka hiçbir şeye
+dokunmaz ve hiçbir şey saklanmaz.
 
 ## Defter
 

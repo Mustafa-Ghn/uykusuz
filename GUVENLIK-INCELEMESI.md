@@ -279,6 +279,13 @@ macOS'un sorduğu Otomasyon (Mesajlar) iznidir.
   başlattığı oturumların kaydında (`spawnedFrom`) yanıt bekleyen bir soru ya da
   plan varsa ⌃⌥D onu okur. Yalnızca o oturumların kayıt dosyası okunur; yeni
   izin, ağ isteği ya da kalıcı bileşen yoktur.
+- **Okurken arka plandaki sesi duraklatma (0.33.0):** Uykusuz sesli okumaya
+  başlarken CoreAudio'nun süreç listesinden yalnızca hangi süreçlerin ses
+  çıkışının çalıştığını ve paket kimliklerini okur; bir uygulama ya da onun
+  yardımcısı ses çalıyorsa MediaRemote'un (özel çerçeve, `dlopen`) duraklat
+  komutunu, okuma penceresi kapanınca oynat komutunu gönderir. Komutlar geçiş
+  değildir; macOS'in medya oynatan saydığı uygulamaya gider. Yeni izin, ağ
+  isteği, `sudo` komutu ya da kalıcı bileşen yoktur; Ayarlar'dan kapatılabilir.
 - **iPhone'a Anımsatıcılar'la haber (0.32.0):** iPhone'a haber vermenin
   varsayılan yolu artık Anımsatıcılar'dır: EventKit ile "Uykusuz" listesine bir
   dakika sonra çalan bir anımsatıcı eklenir, iCloud onu telefona taşır. Yeni izin

@@ -354,7 +354,7 @@ Ayarlar penceresi göze sağ tıklayınca açılan menüden (⌘,) açılır:
 | Kota halkaları | ChatGPT çalışırken kotayı göster, arka planda DeepSeek çalışırken bakiyeyi göster, son yüklenen DeepSeek tutarı |
 | Sen yokken özeti | Kapak ya da kilit açılınca özet penceresi, Claude API anahtarı, özeti yazan model ve eforu, son 2 saati şimdi özetle |
 | Defter | Mac'i arada bir gözden geçirip öneriyi deftere yazma, Defteri aç, Şimdi bak |
-| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, yanıt özetini yazan model ve eforu |
+| Claude'un yanıtını dinle | ⌃⌥D kısayolunu açıp kapatma, Chat sekmesi için Erişilebilirlik izni, okunan kelimeyi ekrandaki yazının üzerinde işaretleme, okurken arka plandaki videoyu ya da müziği duraklatma, yanıt özetini yazan model ve eforu |
 | Seçilen alanı dinle | ⌃⌥S kısayolunu açıp kapatma |
 | Telefondan yanıt | Claude'un telefon bildirimleri yalnızca uzaktayken, yanıt için Mac'in uyanık kalacağı süre |
 | Claude sizi beklerken iPhone'a haber ver | iPhone'a haber ver, nasıl (Anımsatıcılar ya da iMessage), iMessage alıcısı (telefon numarası ya da Apple ID e-postası), deneme bildirimi, Docker kullanılırken de haber ver |
@@ -841,6 +841,16 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
 - **Yeniden basınca.** Aynı sohbette okuma sürerken basmak okumayı durdurur.
   Başka bir sohbete geçip basmak o sohbetin yanıtını okur; Claude bu arada yeni
   bir şey yazdıysa yenisi okunur.
+- **Arka plandaki video ya da müzik.** Okuma başlarken başka bir uygulama ses
+  çalıyorsa (tarayıcıda bir video, müzik) Uykusuz onu duraklatır. Okuma penceresi
+  kapanınca duraklattığı şeyi yeniden başlatır: pencereyi siz kapatınca ya da
+  okuma bitip pencere birkaç saniye sonra kendiliğinden kapanınca. Penceredeki
+  **Durdur** yalnızca okumayı durdurur, videoyu yeniden başlatmaz; dinlemeye
+  devam edebilirsiniz. Kapak kapanır ya da ekran kilitlenirse duraklatılan şey
+  yeniden başlamaz; siz bu arada başka bir şey başlattıysanız ona dokunulmaz.
+  Duraklatma, macOS'in medya tuşlarının yönettiği uygulamaya gider. Ayarlar >
+  Claude'un yanıtını dinle'den kapatılabilir; seçilen alanı dinlerken ve "Sen
+  yokken" özetinde de aynı kural geçerlidir.
 - **Ne okunur.** Markdown işaretleri okunmaz. Kod blokları "Kod bloğu atlandı"
   diye geçilir, bağlantı adresleri okunmaz, dosya yollarının yalnızca dosya adı
   söylenir. Parantez içindeki kod adları atlanır.

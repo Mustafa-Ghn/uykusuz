@@ -638,8 +638,15 @@ struct SettingsView: View {
             Text(Self.followOnScreenNote)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            Toggle(Self.pauseMediaTitle, isOn: bind(\.pauseMediaWhileReading))
+            Text(Self.pauseMediaNote)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
+
+    static let pauseMediaTitle = "Okurken arka plandaki videoyu ya da müziği duraklat"
+    static let pauseMediaNote = "Uykusuz okumaya başlarken başka bir uygulama ses çalıyorsa (tarayıcıda bir video, müzik) onu duraklatır. Okuma penceresi kapanınca (siz kapatınca ya da Claude'un yanıtı veya seçilen alan okunup bitince birkaç saniye sonra) duraklattığı şeyi yeniden başlatır. Penceredeki Durdur yalnızca okumayı durdurur, videoyu yeniden başlatmaz: dinlemeye devam edebilirsiniz. Kapak kapanır ya da ekran kilitlenirse duraklatılan şey yeniden başlamaz. Siz bu arada başka bir şey başlattıysanız ona dokunulmaz. Duraklatma, macOS'in medya tuşlarının yönettiği uygulamaya gider."
 
     static let chatTabGranted = "Chat sekmesi de okunur: Erişilebilirlik izni verildi."
     static let chatTabMissing = "Chat sekmesini okumak için Erişilebilirlik izni gerekir."

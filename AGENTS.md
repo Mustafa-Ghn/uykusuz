@@ -96,7 +96,8 @@ güncellemesiyle bozulabilir:
 
 - macOS'in belgelenmemiş arayüzleri: hotspot'u telefondan açtırma (Sharing),
   hotspot katılma ayarını okuma (CoreWiFi), ekran ve klavye parlaklığı
-  (DisplayServices, CoreBrightness), kararmış ekranı kilitleme (login).
+  (DisplayServices, CoreBrightness), kararmış ekranı kilitleme (login),
+  okurken arka plandaki sesi duraklatma (MediaRemote).
   Hotspot'u açtırma iPhone'un iOS sürümüne de bağlıdır.
 - Claude Code'un hook sözleşmesi: ağ kesintisinden sonra sürdürme, `StopFailure`
   hook'unun `asyncRewake` ile arka planda çalışmasına ve çıkış kodu 2'nin yeni

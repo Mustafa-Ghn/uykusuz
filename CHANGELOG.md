@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.33.0 — 2026-12-07
+
+### Eklenenler
+
+- **Okurken arka plandaki video ya da müzik duraklar.** ⌃⌥D, seçilen alanı dinleme ya da özet okumaya başlarken başka bir uygulama ses çalıyorsa (tarayıcıda bir video, müzik) duraklatılır ve okuma penceresi kapanınca yeniden başlar. Penceredeki Durdur videoyu yeniden başlatmaz; kapak kapanır ya da ekran kilitlenirse de yeniden başlamaz. Ayarlar > Claude'un yanıtını dinle'den kapatılabilir.
+
 ## 0.32.0 — 2026-12-06
 
 ### Eklenenler

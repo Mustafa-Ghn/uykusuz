@@ -25,6 +25,8 @@ final class SummaryPlayer {
     let paragraphs: [NSRange]
     /// Called when a reading gets to the end, not when it is stopped.
     @ObservationIgnored var onFinish: (@MainActor () -> Void)?
+    /// Called just before a reading starts or goes on, before any sound.
+    @ObservationIgnored var onPlay: (@MainActor () -> Void)?
     /// Called when the word being read changes, or the reading stops or starts.
     @ObservationIgnored var onChange: (@MainActor () -> Void)?
     private(set) var isPlaying = false {
@@ -74,6 +76,8 @@ final class SummaryPlayer {
     }
 
     func play() {
+        guard !words.isEmpty else { return }
+        onPlay?()
         if paused {
             paused = false
             if backend.resume() {
@@ -398,6 +402,8 @@ final class SummaryPanel {
     var naturalVoice: @MainActor () -> Bool = { false }
     /// Whether the settings ask for the word to be marked on the screen (`Config.followOnScreen`).
     var followOnScreen: @MainActor () -> Bool = { false }
+    /// Pauses other apps' sound while a reading plays (`ReadingMediaPause`).
+    var mediaPause: ReadingMediaPause?
     /// Where the natural voice's sound goes; nil for the speakers.
     var naturalOutput: (@MainActor () -> any ReadingOutput)?
 
@@ -416,9 +422,12 @@ final class SummaryPanel {
         onClose: (@MainActor () -> Void)? = nil
     ) async {
         let voice: SummaryPlayer.Voice = naturalVoice() ? .natural : .system(identifier: await TurkishVoice.current().identifier)
-        close()
+        // A window replaced by the next one: what it paused stays paused
+        // until that one goes.
+        close(media: .keepPaused)
         let player = SummaryPlayer(text: text, voice: voice, naturalOutput: naturalOutput)
         player.onFinish = onFinish
+        player.onPlay = { [weak self] in self?.mediaPause?.readingStarts() }
         let clock = DateFormatter()
         clock.locale = Locale(identifier: "tr_TR")
         clock.dateFormat = "HH:mm"
@@ -491,15 +500,28 @@ final class SummaryPanel {
         panel.setFrame(NSRect(x: frame.maxX - size.width, y: frame.maxY - size.height, width: size.width, height: size.height), display: true)
     }
 
-    func close() {
+    /// What becomes of other apps' sound paused for the reading.
+    enum MediaOnClose {
+        /// Played again: the user is done listening.
+        case resume
+        /// Left paused and not played later: the user left (the lid
+        /// closed, the screen locked).
+        case leavePaused
+        /// Still to be played when the next window goes.
+        case keepPaused
+    }
+
+    func close(media: MediaOnClose = .resume) {
         follower?.stop()
         follower = nil
         player?.onChange = nil
         player?.onFinish = nil
+        player?.onPlay = nil
         player?.stop()
         player = nil
         panel?.orderOut(nil)
         panel = nil
+        if media != .keepPaused { mediaPause?.windowCloses(resume: media == .resume) }
         let closed = onClose
         onClose = nil
         closed?()
