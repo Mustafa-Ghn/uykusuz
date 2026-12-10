@@ -5,11 +5,14 @@ import XCTest
 final class ReadingMediaPauseTests: XCTestCase {
     final class Media: BackgroundMediaControlling, @unchecked Sendable {
         var playing: String?
+        /// Whether a pause stops the sound: false for an app that keeps a
+        /// silent output open with no media in it.
+        var pauseStopsSound = true
         var calls: [String] = []
-        func playingApp() -> String? { playing }
+        func playingApps() -> [String] { playing.map { [$0] } ?? [] }
         func pause() {
             calls.append("pause")
-            playing = nil
+            if pauseStopsSound { playing = nil }
         }
         func play() { calls.append("play") }
     }
@@ -18,13 +21,14 @@ final class ReadingMediaPauseTests: XCTestCase {
     private var enabled = true
 
     private func make() -> ReadingMediaPause {
-        ReadingMediaPause(media: media) { [unowned self] in self.enabled }
+        ReadingMediaPause(media: media, sleep: { _ in await Task.yield() }) { [unowned self] in self.enabled }
     }
 
-    func testAVideoIsPausedForTheReadingAndPlayedWhenTheWindowCloses() {
+    func testAVideoIsPausedForTheReadingAndPlayedWhenTheWindowCloses() async {
         let pause = make()
         media.playing = "com.example.Browser"
         pause.readingStarts()
+        await pause.settled()
         XCTAssertEqual(media.calls, ["pause"])
         XCTAssertEqual(pause.paused, "com.example.Browser")
         pause.windowCloses(resume: true)
@@ -39,10 +43,11 @@ final class ReadingMediaPauseTests: XCTestCase {
         XCTAssertEqual(media.calls, [], "no pause, and no play that would start something the user paused")
     }
 
-    func testStoppingAndGoingOnWithTheReadingDoesNotPlayTheVideo() {
+    func testStoppingAndGoingOnWithTheReadingDoesNotPlayTheVideo() async {
         let pause = make()
         media.playing = "com.example.Browser"
         pause.readingStarts()
+        await pause.settled()
         // Durdur, then Dinle: the window is still up.
         pause.readingStarts()
         XCTAssertEqual(media.calls, ["pause"])
@@ -54,10 +59,12 @@ final class ReadingMediaPauseTests: XCTestCase {
         XCTAssertEqual(media.calls, ["pause", "pause", "play"], "played once, when the window goes")
     }
 
-    func testLeavingTheMacPlaysNothing() {
+    func testLeavingTheMacPlaysNothing() async {
         let pause = make()
         media.playing = "com.example.Music"
         pause.readingStarts()
+        await pause.settled()
+        XCTAssertEqual(pause.paused, "com.example.Music")
         pause.windowCloses(resume: false)
         XCTAssertEqual(media.calls, ["pause"])
         XCTAssertNil(pause.paused, "forgotten: a later window does not play it")
@@ -65,13 +72,35 @@ final class ReadingMediaPauseTests: XCTestCase {
         XCTAssertEqual(media.calls, ["pause"])
     }
 
-    func testSomethingTheUserStartedMeanwhileIsLeftAlone() {
+    func testSomethingTheUserStartedMeanwhileIsLeftAlone() async {
         let pause = make()
         media.playing = "com.example.Browser"
         pause.readingStarts()
+        await pause.settled()
         media.playing = "com.example.Music"
         pause.windowCloses(resume: true)
         XCTAssertEqual(media.calls, ["pause"], "no play: it would go to whatever is playing now")
+    }
+
+    func testASilentOutputWithNoMediaIsNeverPlayed() async {
+        let pause = make()
+        media.playing = "com.example.Browser"
+        media.pauseStopsSound = false
+        pause.readingStarts()
+        await pause.settled()
+        XCTAssertNil(pause.paused, "its sound did not stop: nothing was paused")
+        media.playing = nil
+        pause.windowCloses(resume: true)
+        XCTAssertEqual(media.calls, ["pause"], "no play: with no paused media macOS would open the Music app")
+    }
+
+    func testAWindowClosedBeforeThePauseIsSeenPlaysNothing() {
+        let pause = make()
+        media.playing = "com.example.Browser"
+        pause.readingStarts()
+        pause.windowCloses(resume: true)
+        XCTAssertEqual(media.calls, ["pause"])
+        XCTAssertNil(pause.paused)
     }
 
     func testTurnedOff() {

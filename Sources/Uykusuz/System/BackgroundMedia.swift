@@ -4,8 +4,8 @@ import Foundation
 
 /// Other apps' sound, paused while Uykusuz reads aloud (fork addition).
 protocol BackgroundMediaControlling: Sendable {
-    /// The app making sound now, other than Uykusuz; nil when none is.
-    func playingApp() -> String?
+    /// The apps making sound now, other than Uykusuz.
+    func playingApps() -> [String]
     func pause()
     func play()
 }
@@ -23,17 +23,18 @@ struct SystemBackgroundMedia: BackgroundMediaControlling {
     static let pauseCommand: UInt32 = 1
     static let playCommand: UInt32 = 0
 
-    func playingApp() -> String? {
+    func playingApps() -> [String] {
         let apps = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular }
             .compactMap(\.bundleIdentifier)
         let own = ProcessInfo.processInfo.processIdentifier
+        var found: [String] = []
         for process in Self.processes() where process.pid != own && process.isOutputting {
-            if let id = process.bundleID, let app = Self.app(for: id, among: apps), app != Bundle.main.bundleIdentifier {
-                return app
+            if let id = process.bundleID, let app = Self.app(for: id, among: apps), app != Bundle.main.bundleIdentifier, !found.contains(app) {
+                found.append(app)
             }
         }
-        return nil
+        return found
     }
 
     func pause() { Self.send(Self.pauseCommand) }
@@ -72,7 +73,7 @@ struct SystemBackgroundMedia: BackgroundMediaControlling {
         }
     }
 
-    private static func value<T>(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector, _ initial: T) -> T? {
+    private static func value<T: BitwiseCopyable>(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector, _ initial: T) -> T? {
         var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
         var result = initial
         var size = UInt32(MemoryLayout<T>.size)
@@ -95,37 +96,80 @@ struct SystemBackgroundMedia: BackgroundMediaControlling {
 /// closes, plays it again, but only what Uykusuz paused and only if nothing
 /// else has started making sound since. Pausing the reading itself
 /// (Durdur) leaves the other app paused: the user may go on listening.
+///
+/// An app can keep its sound output open with nothing playing (a browser
+/// tab with a silent stream), and macOS gives a play command with no paused
+/// media to the Music app, which opens. So a pause only counts once the
+/// app's sound has stopped within `confirmWithin`; when it has not, nothing
+/// was paused and nothing is played later. The wait is long because a
+/// browser keeps its output running for some seconds after its media
+/// pauses; a window closed before the check ends plays nothing.
 @MainActor
 final class ReadingMediaPause {
+    static let confirmWithin: Duration = .seconds(15)
+    static let checkEvery: Duration = .milliseconds(250)
+
     private let media: any BackgroundMediaControlling
     private let enabled: @MainActor () -> Bool
-    /// The app Uykusuz paused, until it is played again.
+    private let sleep: @Sendable (Duration) async -> Void
+    /// The app Uykusuz paused, once its sound stopped, until it is played again.
     private(set) var paused: String?
+    private var confirming: Task<Void, Never>?
 
-    init(media: any BackgroundMediaControlling = SystemBackgroundMedia(), enabled: @escaping @MainActor () -> Bool) {
+    init(
+        media: any BackgroundMediaControlling = SystemBackgroundMedia(),
+        sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) },
+        enabled: @escaping @MainActor () -> Bool
+    ) {
         self.media = media
+        self.sleep = sleep
         self.enabled = enabled
     }
 
     /// A reading is starting, or going on after Durdur: an app the user
     /// played again meanwhile is paused again.
     func readingStarts() {
-        guard enabled(), let app = media.playingApp() else { return }
+        guard enabled(), let app = media.playingApps().first else { return }
         media.pause()
-        if paused == nil { paused = app }
-        Log.info("media: paused \(app) for the reading")
+        Log.info("media: \(app) was making sound; pause sent")
+        guard paused == nil else { return }
+        confirming?.cancel()
+        confirming = Task { [weak self, sleep] in
+            var waited: Duration = .zero
+            while waited < Self.confirmWithin {
+                await sleep(Self.checkEvery)
+                waited += Self.checkEvery
+                guard !Task.isCancelled, let self else { return }
+                if !self.media.playingApps().contains(app) {
+                    self.paused = app
+                    self.confirming = nil
+                    Log.info("media: \(app) stopped for the reading")
+                    return
+                }
+            }
+            guard !Task.isCancelled else { return }
+            self?.confirming = nil
+            Log.info("media: \(app) kept making sound; nothing was paused, nothing will be played")
+        }
+    }
+
+    /// Waits for the check after a pause. For tests.
+    func settled() async {
+        await confirming?.value
     }
 
     /// The window is going. `resume` false: it goes because the user left
     /// (the lid closed, the screen locked), so nothing is played.
     func windowCloses(resume: Bool) {
+        confirming?.cancel()
+        confirming = nil
         guard let app = paused else { return }
         paused = nil
         guard resume else {
             Log.info("media: \(app) stays paused, the user left")
             return
         }
-        if let other = media.playingApp() {
+        if let other = media.playingApps().first {
             Log.info("media: \(app) stays paused, \(other) is playing now")
             return
         }

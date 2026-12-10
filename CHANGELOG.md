@@ -4,6 +4,12 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.33.1 — 2026-12-10
+
+### Düzeltilenler
+
+- **Video yokken Müzik uygulaması açılmaz.** Sesi açık kalan ama bir şey çalmayan bir sekme video sanılıyordu; okuma bitince giden "oynat" komutunu alacak bir şey olmadığı için macOS Müzik uygulamasını açıyordu. Artık yalnızca sesi 15 saniye içinde gerçekten kesilen uygulama yeniden başlatılır.
+
 ## 0.33.0 — 2026-12-07
 
 ### Eklenenler

@@ -259,7 +259,8 @@ Okuma başlarken başka bir uygulamanın ses çalıp çalmadığı CoreAudio'nun
 listesinden (`kAudioHardwarePropertyProcessObjectList`) okunur: yalnızca
 çıkışının çalışıp çalışmadığı ve paket kimliği; ses verisi okunmaz. Duraklatma
 ve yeniden başlatma MediaRemote'un oynat ve duraklat komutlarıdır (geçiş değil);
-macOS'in o an medya oynatan saydığı uygulamaya gider, başka hiçbir şeye
+macOS'in o an medya oynatan saydığı uygulamaya gider; oynat komutu yalnızca
+duraklatılan uygulamanın sesi gerçekten kesildiyse gönderilir, başka hiçbir şeye
 dokunmaz ve hiçbir şey saklanmaz.
 
 ## Defter

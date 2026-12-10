@@ -848,6 +848,9 @@ adımlar ve araç çıktıları okunmaz. Siz istemeden hiçbir şey okunmaz.
   **Durdur** yalnızca okumayı durdurur, videoyu yeniden başlatmaz; dinlemeye
   devam edebilirsiniz. Kapak kapanır ya da ekran kilitlenirse duraklatılan şey
   yeniden başlamaz; siz bu arada başka bir şey başlattıysanız ona dokunulmaz.
+  Yeniden başlatma, yalnızca duraklatılan uygulamanın sesi 15 saniye içinde
+  gerçekten kesildiyse yapılır; ses çıkışı açık kalan ama bir şey çalmayan bir
+  sekme için hiçbir şey başlatılmaz.
   Duraklatma, macOS'in medya tuşlarının yönettiği uygulamaya gider. Ayarlar >
   Claude'un yanıtını dinle'den kapatılabilir; seçilen alanı dinlerken ve "Sen
   yokken" özetinde de aynı kural geçerlidir.
