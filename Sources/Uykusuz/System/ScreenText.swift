@@ -124,7 +124,9 @@ enum ScreenText {
     /// and the app that was in front back.
     static func read(_ area: AreaPicker.Area) async throws -> String {
         try await Task.sleep(for: .milliseconds(150))
-        return try await read(capture(area))
+        let image = try await capture(area)
+        if #available(macOS 26, *) { return try await read(image) }
+        return try readLines(image)
     }
 
     private static func capture(_ area: AreaPicker.Area) async throws -> CGImage {
@@ -187,6 +189,7 @@ enum ScreenText {
 
     /// What the picture says, ready to read: the document request sorts out
     /// columns, lists and table cells, each becoming a line of its own.
+    @available(macOS 26, *)
     static func read(_ image: CGImage) async throws -> String {
         var request = RecognizeDocumentsRequest()
         request.textRecognitionOptions.useLanguageCorrection = true
@@ -199,6 +202,54 @@ enum ScreenText {
                 return line.topCandidates(1).first?.string
             }
         })
+    }
+
+    /// The same before macOS 26, which has no document request: the text
+    /// request gives lines only, and a gap taller than a line between two of
+    /// them starts a new paragraph. Columns and tables are not sorted out.
+    static func readLines(_ image: CGImage) throws -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        let supported = (try? request.supportedRecognitionLanguages()) ?? []
+        request.recognitionLanguages = ["tr-TR", "en-US"].filter(supported.contains)
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let lines = (request.results ?? []).map { line in
+            Line(
+                top: 1 - line.boundingBox.maxY,
+                bottom: line.boundingBox.minY,
+                confidence: line.confidence,
+                text: line.topCandidates(1).first?.string
+            )
+        }
+        return speech(paragraphs(lines))
+    }
+
+    /// One recognized line, from the top of the picture down, in 0...1.
+    struct Line {
+        var top: CGFloat
+        var bottom: CGFloat
+        var confidence: Float
+        var text: String?
+    }
+
+    /// Lines top to bottom, cut ones out, split where the gap above a line is
+    /// taller than the line before it or where a list item starts: list items
+    /// sit as close together as the lines of a paragraph.
+    static func paragraphs(_ lines: [Line]) -> [[String]] {
+        var result: [[String]] = []
+        var previous: Line?
+        for line in lines.sorted(by: { $0.top < $1.top }) {
+            guard let text = line.text, !isCut(top: line.top, bottom: line.bottom, confidence: line.confidence) else { continue }
+            let item = text.first == "•" || text.hasPrefix("- ")
+            if !item, let previous, line.top - (1 - previous.bottom) <= (1 - previous.bottom) - previous.top, !result.isEmpty {
+                result[result.count - 1].append(text)
+            } else {
+                result.append([text])
+            }
+            previous = line
+        }
+        return result
     }
 
     /// A line the area's edge runs through reads as noise: it touches the top

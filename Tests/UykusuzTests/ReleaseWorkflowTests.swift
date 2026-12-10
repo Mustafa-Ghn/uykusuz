@@ -404,7 +404,7 @@ final class ReleaseWorkflowTests: XCTestCase {
     /// Mac.
     func testTheNotesAndTheReadmeStateTheAppleSiliconRequirement() throws {
         for id in ["stable", "nightly"] {
-            XCTAssertTrue(try job(id).joined(separator: "\n").contains(#"echo "Uykusuz $VERSION for Apple Silicon Macs with macOS 26 or later."#), "the \(id) notes' first line")
+            XCTAssertTrue(try job(id).joined(separator: "\n").contains(#"echo "Uykusuz $VERSION for Apple Silicon Macs with macOS 15 or later."#), "the \(id) notes' first line")
         }
         XCTAssertTrue(try readmeSection("Gereksinimler").contains("Apple Silicon"), "the README's Requirements section")
     }

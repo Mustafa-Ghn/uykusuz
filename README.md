@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="macOS 26 ve üstü" src="https://img.shields.io/badge/macOS-26%2B-1d1d1f?logo=apple&logoColor=white">
+  <img alt="macOS 15 ve üstü" src="https://img.shields.io/badge/macOS-15%2B-1d1d1f?logo=apple&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-1d1d1f">
   <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="Arayüz: Türkçe" src="https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e-c8102e">
@@ -138,7 +138,11 @@ Claude çalışırken bunu kendiliğinden de yapar.
 
 ## Gereksinimler
 
-- macOS 26 ya da üstü.
+- macOS 15 ya da üstü. macOS 15'te üç özellik kendiliğinden kapalı kalır,
+  çünkü dayandıkları belgelenmemiş macOS arayüzleri yalnızca macOS 26'da
+  ölçüldü: hotspot'u telefondan açtırma, hotspot katılma ayarını okuma ve
+  ekran parlaklığını kısma. ⌃⌥S macOS 15'te de okur ama sütunları ve
+  tabloları macOS 26'daki kadar düzgün ayıramaz.
 - Apple Silicon (Apple çipli) bir Mac. Intel bir Mac'te kaynaktan derleme
   denenmemiştir.
 - Swift 6.2 ya da üstünü içeren Xcode.

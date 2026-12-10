@@ -4,6 +4,13 @@ Uykusuz'un sürümleri, en yenisi en üstte. Sürüm numarası
 `Resources/Info.plist` dosyasından gelir; kurulu sürüm Ayarlar > Uygulama'da
 görünür.
 
+## 0.34.0 — 2026-12-10
+
+### Değişenler
+
+- **macOS 15'te de çalışır.** Uykusuz artık macOS 15 ya da üstü bir Apple Silicon Mac'e kurulabilir. macOS 15'te hotspot'u telefondan açtırma, hotspot katılma ayarını okuma ve ekran parlaklığını kısma kapalı kalır: dayandıkları belgelenmemiş macOS arayüzleri yalnızca macOS 26'da ölçüldü.
+- **⌃⌥S macOS 15'te de okur.** macOS 15'te alandaki yazı satır satır tanınır ve aralıklarına göre paragraflara ayrılır; sütunlar ve tablolar macOS 26'daki kadar düzgün ayrılmaz.
+
 ## 0.33.1 — 2026-12-10
 
 ### Düzeltilenler

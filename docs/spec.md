@@ -32,7 +32,10 @@ closed bag. Its design goals are to:
 
 ## Platform
 
-- macOS 26 on Apple Silicon (built and tested on MacBook Pro M5).
+- macOS 15 or later on Apple Silicon (built and tested on macOS 26, MacBook Pro
+  M5). On macOS 15 the private paths measured only on 26 stay off, and area
+  reading falls back from `RecognizeDocumentsRequest` (26+) to
+  `VNRecognizeTextRequest` lines grouped into paragraphs by their gaps.
 - Swift 6, SwiftUI content hosted in a custom `NSStatusItem`, Swift Package.
   No Xcode project.
 - `build-app.sh` assembles a minimal `Uykusuz.app` bundle (`LSUIElement =

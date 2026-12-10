@@ -7730,7 +7730,7 @@ private final class ScriptFixture {
         posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
-        posix_spawn_file_actions_addchdir(&actions, root.path)
+        posix_spawn_file_actions_addchdir_np(&actions, root.path)
 
         var attr: posix_spawnattr_t?
         posix_spawnattr_init(&attr)

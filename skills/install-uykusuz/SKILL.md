@@ -14,8 +14,10 @@ izleyin. `sudo` komutunu asla kendiniz çalıştırmayın ve ona asla parola
 vermeyin. Bir adım yönetici parolası gerektirdiğinde kullanıcıya Terminal'de
 çalıştıracağı komutun tam hâlini verin ve bittiğini söylemesini bekleyin.
 
-1. **Mac'i denetleyin.** Uykusuz macOS 26 ya da üstünü gerektirir
-   (`sw_vers -productVersion`). Apple Silicon bir Mac'te
+1. **Mac'i denetleyin.** Uykusuz macOS 15 ya da üstünü gerektirir
+   (`sw_vers -productVersion`). macOS 15'te hotspot'u telefondan açtırma,
+   hotspot katılma ayarını okuma ve ekran parlaklığını kısma kapalı kalır;
+   kullanıcıya bunu söyleyin. Apple Silicon bir Mac'te
    `sysctl -n hw.optional.arm64` komutu `1` yazdırır. Intel bir Mac'te
    kaynaktan derleme denenmemiştir; kullanıcıya bunu söyleyin. Derleme için
    Swift 6.2 ya da üstünü içeren Xcode gerekir (`swift --version`).

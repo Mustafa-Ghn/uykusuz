@@ -286,6 +286,19 @@ final class ScreenTextTests: XCTestCase {
         )
     }
 
+    /// Before macOS 26: lines come unsorted, a gap taller than a line starts a
+    /// paragraph, and a line the edge cuts through is dropped.
+    func testLinesBecomeParagraphsBeforeMacOS26() {
+        let lines = [
+            ScreenText.Line(top: 0.35, bottom: 0.55, confidence: 1, text: "Beş altı."),
+            ScreenText.Line(top: 0.10, bottom: 0.80, confidence: 1, text: "üç dört."),
+            ScreenText.Line(top: 0.00, bottom: 0.95, confidence: 0.5, text: "kesik"),
+            ScreenText.Line(top: 0.02, bottom: 0.88, confidence: 1, text: "Bir iki"),
+            ScreenText.Line(top: 0.50, bottom: 0.40, confidence: 1, text: nil),
+        ]
+        XCTAssertEqual(ScreenText.paragraphs(lines), [["Bir iki", "üç dört."], ["Beş altı."]])
+    }
+
     func testNoTextIsNoText() {
         XCTAssertEqual(ScreenText.speech([]), "")
         XCTAssertEqual(ScreenText.speech([[], ["  "]]), "")
@@ -299,6 +312,7 @@ final class ScreenTextTests: XCTestCase {
     }
 
     /// Vision itself, on a picture of the kind the screen gives.
+    @available(macOS 26, *)
     func testTurkishOnADarkWindowIsRead() async throws {
         let body = NSFont.systemFont(ofSize: 14)
         let picture = try XCTUnwrap(Self.picture(width: 620, dark: true, paragraphs: [
@@ -316,10 +330,34 @@ final class ScreenTextTests: XCTestCase {
         XCTAssertFalse(text.contains("•"), text)
     }
 
+    @available(macOS 26, *)
     func testAPictureWithNoTextIsNoText() async throws {
         let picture = try XCTUnwrap(Self.picture(width: 200, dark: true, paragraphs: []))
         let text = try await ScreenText.read(picture)
         XCTAssertEqual(text, "")
+    }
+
+    /// The text request macOS 15 reads with, on the same picture.
+    func testTurkishOnADarkWindowIsReadLineByLine() throws {
+        let body = NSFont.systemFont(ofSize: 14)
+        let picture = try XCTUnwrap(Self.picture(width: 620, dark: true, paragraphs: [
+            ("Kurulum notları", NSFont.boldSystemFont(ofSize: 18)),
+            ("README dosyasını güncelledim, API anahtarı artık Keychain'den okunuyor ve günlüğe hiçbir şey yazılmıyor. Çığ düşmüş, ağaçlar eğilmişti. Işıklar söndüğünde köyde üşüyen çocuklar şöminenin önünde toplandı.", body),
+            ("• Pil yüzde 18'e düştü", body),
+            ("• Sürüm 0.10.4 yayımlandı", body),
+        ]))
+        let text = try ScreenText.readLines(picture)
+        let lines = text.components(separatedBy: "\n")
+        XCTAssertEqual(lines.first, "Kurulum notları", text)
+        XCTAssertTrue(text.contains("Çığ düşmüş, ağaçlar eğilmişti. Işıklar söndüğünde köyde üşüyen çocuklar şöminenin önünde toplandı."), text)
+        XCTAssertTrue(lines.contains("Pil yüzde 18'e düştü."), text)
+        XCTAssertTrue(lines.contains("Sürüm 0.10.4 yayımlandı."), text)
+        XCTAssertFalse(text.contains("•"), text)
+    }
+
+    func testAPictureWithNoTextIsNoTextLineByLine() throws {
+        let picture = try XCTUnwrap(Self.picture(width: 200, dark: true, paragraphs: []))
+        XCTAssertEqual(try ScreenText.readLines(picture), "")
     }
 
     private static func picture(width: CGFloat, dark: Bool, paragraphs: [(String, NSFont)]) -> CGImage? {

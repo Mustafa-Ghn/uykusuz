@@ -5,7 +5,10 @@ adımın neyi denetlediğini anlatır. Bir kodlama ajanı, bu sayfadaki adımlar
 kullanan [skills/install-uykusuz](../skills/install-uykusuz/SKILL.md)
 talimatlarını izleyebilir.
 
-**macOS 26 ya da üstü ve Apple Silicon bir Mac** gerekir.
+**macOS 15 ya da üstü ve Apple Silicon bir Mac** gerekir. macOS 15'te
+hotspot'u telefondan açtırma, hotspot katılma ayarını okuma ve ekran
+parlaklığını kısma kapalı kalır; ayrıntısı README'nin Gereksinimler
+bölümündedir.
 
 ## Kaynaktan derleme
 
